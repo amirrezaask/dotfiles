@@ -1,9 +1,9 @@
 function sai --description "Run Claude Code against the Snapp AI Anthropic gateway"
     # ---- config (edit here) -------------------------------------------------
     set -l keyfile ~/.config/sai/sai.key
-    set -l m_main surplus/claude-sonnet-5.5 # default + "sonnet" and "haiku" tiers (gateway has no haiku)
-    set -l m_opus surplus/claude-opus-5.5
-    set -l m_fable surplus/claude-fable-5.1
+    set -l m_opus surplus/kimi-k3.1-pro # "opus" and "fable" tiers
+    set -l m_sonnet surplus/deepseek-v4-pro # default + "sonnet" tier
+    set -l m_haiku surplus/deepseek-v4.1-flash-1017 # "haiku" tier + background calls
     # -------------------------------------------------------------------------
 
     if not test -r $keyfile
@@ -14,12 +14,13 @@ function sai --description "Run Claude Code against the Snapp AI Anthropic gatew
     set -lx ANTHROPIC_BASE_URL https://ai.snapp.tech/anthropic
     set -lx ANTHROPIC_AUTH_TOKEN (string trim -- (cat $keyfile))
     set -lx ANTHROPIC_API_KEY ""
-    set -lx ANTHROPIC_MODEL $m_main
-    set -lx ANTHROPIC_SMALL_FAST_MODEL $m_main
-    set -lx ANTHROPIC_DEFAULT_SONNET_MODEL $m_main
-    set -lx ANTHROPIC_DEFAULT_HAIKU_MODEL $m_main
+    set -lx ANTHROPIC_MODEL $m_sonnet
+    set -lx ANTHROPIC_SMALL_FAST_MODEL $m_haiku
+    set -lx ANTHROPIC_DEFAULT_SONNET_MODEL $m_sonnet
+    set -lx ANTHROPIC_DEFAULT_HAIKU_MODEL $m_haiku
     set -lx ANTHROPIC_DEFAULT_OPUS_MODEL $m_opus
-    set -lx ANTHROPIC_DEFAULT_FABLE_MODEL $m_fable
+    set -lx ANTHROPIC_DEFAULT_FABLE_MODEL $m_opus
+    set -lx CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS 1
 
     claude $argv
 end
