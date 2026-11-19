@@ -1,6 +1,6 @@
 # Dotfiles
 
-Personal configuration for Neovim, Ghostty, Kitty, Alacritty, tmux, Fish, Nushell, Zsh, VS Code/Cursor, Sublime Text, Git, Herdr, and Pi.
+Personal configuration for Neovim, Rex, Ghostty, Kitty, Alacritty, tmux, Fish, Nushell, Zsh, VS Code/Cursor, Sublime Text, Git, Herdr, and Pi.
 
 ## Install
 

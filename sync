@@ -128,6 +128,7 @@ fi
 
 # Shells, terminals, editors, and shared configuration.
 link_config "$DOTFILES_DIR/nvim" "$XDG_CONFIG/nvim"
+link_config "$DOTFILES_DIR/rex" "$XDG_CONFIG/rex"
 link_config "$DOTFILES_DIR/ghostty" "$XDG_CONFIG/ghostty"
 link_config "$DOTFILES_DIR/starship/starship.toml" "$XDG_CONFIG/starship.toml"
 link_config "$DOTFILES_DIR/.gitconfig" "$HOME/.gitconfig"
