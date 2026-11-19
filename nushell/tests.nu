@@ -69,7 +69,8 @@ try {
         assert equal (nu-git-branch) feature/prompt
         $env.LAST_EXIT_CODE = 17
         let prompt = (do $env.PROMPT_COMMAND | ansi strip)
-        assert ($prompt | str ends-with " (feature/prompt)")
+        assert ($prompt | str ends-with "\u{f126} feature/prompt\n")
+        assert (do $env.PROMPT_COMMAND_RIGHT | ansi strip | str contains "✘ 17")
         assert equal $env.LAST_EXIT_CODE 17
         mkdir nested
         cd nested
@@ -77,15 +78,26 @@ try {
         cd $repository
         ^git -c user.name="Nu Tests" -c user.email="nu-tests@example.invalid" -c commit.gpgsign=false commit --allow-empty --quiet -m fixture
         assert equal $env.LAST_EXIT_CODE 0
+        "a" | save staged.txt
+        ^git add staged.txt
+        "b" | save untracked.txt
+        assert ((nu-prompt-git | ansi strip) == "  \u{f126} feature/prompt +1 ?1")
+        ^git -c user.name="Nu Tests" -c user.email="nu-tests@example.invalid" -c commit.gpgsign=false commit --quiet -m staged
+        rm untracked.txt
+        assert equal $env.LAST_EXIT_CODE 0
         ^git checkout --detach --quiet
         assert equal $env.LAST_EXIT_CODE 0
         assert equal (nu-git-branch) ""
         assert not (do $env.PROMPT_COMMAND | ansi strip | str contains "feature/prompt")
+        assert (nu-prompt-git | ansi strip | str contains $"@(^git rev-parse --short=7 HEAD | str trim)")
         cd $scratch
         assert equal (nu-git-branch) ""
-        assert not (do $env.PROMPT_COMMAND | ansi strip | str contains " ()")
+        assert not (do $env.PROMPT_COMMAND | ansi strip | str contains "\u{f126}")
     }
-    print "PASS: branch prompt, nested directories, detached HEAD, non-repository, exit status"
+    assert equal (nu-prompt-duration 1999) ""
+    assert equal (nu-prompt-duration 4250 | ansi strip) "\u{f252} 4.3s"
+    assert equal (nu-prompt-duration 125000 | ansi strip) "\u{f252} 2m5s"
+    print "PASS: branch prompt, status counts, nested directories, detached HEAD, non-repository, exit status, duration"
 
     # A fake executable records each step; no real commits or pushes occur here.
     let fake_bin = ($scratch | path join bin)
