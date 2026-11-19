@@ -285,3 +285,6 @@ if [ -f "/Users/amirrezaask/.local/share/retcomm/toolchains/cmake-clang-v1/path.
   . "/Users/amirrezaask/.local/share/retcomm/toolchains/cmake-clang-v1/path.sh"
 fi
 # <<< retcomm-toolchain (cmake-clang-v1) <<<
+
+# Added by Kiri: its docker and kiri commands (kiri setup --uninstall removes this)
+case ":$PATH:" in *":$HOME/.kiri/bin:"*) ;; *) export PATH="$PATH:$HOME/.kiri/bin" ;; esac

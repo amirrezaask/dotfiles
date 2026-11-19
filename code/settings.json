@@ -91,7 +91,6 @@
   "cursor.composer.queueMessageDefaultBehavior": "steer",
   "workbench.colorTheme": "Light 2026",
   "workbench.activityBar.location": "hidden",
-  "workbench.statusBar.visible": false,
   "workbench.iconTheme": "vscode-modern-icons",
   "workbench.preferredLightColorTheme": "Light 2026",
   "workbench.preferredDarkColorTheme": "Dark Modern",
