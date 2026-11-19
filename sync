@@ -77,10 +77,6 @@ install_platform() {
 		. "$HOME/.cargo/env"
 	fi
 
-	if ! command -v eza >/dev/null 2>&1; then
-		cargo install eza
-	fi
-
 	local plugin_dir="$HOME/.zsh-plugins"
 	mkdir -p "$plugin_dir"
 	install_zsh_plugin https://github.com/zsh-users/zsh-syntax-highlighting.git \
@@ -150,6 +146,7 @@ if [[ "$OS" == macos ]]; then
 	APP_SUPPORT="$HOME/Library/Application Support"
 	link_config "$DOTFILES_DIR/nushell/config.nu" "$APP_SUPPORT/nushell/config.nu"
 	link_config "$DOTFILES_DIR/nushell/env.nu" "$APP_SUPPORT/nushell/env.nu"
+	link_config "$DOTFILES_DIR/nushell/modules" "$APP_SUPPORT/nushell/modules"
 	link_config "$DOTFILES_DIR/sublime" "$APP_SUPPORT/Sublime Text/Packages/User"
 	for app in Code Cursor Antigravity; do
 		link_config "$DOTFILES_DIR/code/settings.json" "$APP_SUPPORT/$app/User/settings.json"
@@ -158,6 +155,7 @@ if [[ "$OS" == macos ]]; then
 else
 	link_config "$DOTFILES_DIR/nushell/config.nu" "$XDG_CONFIG/nushell/config.nu"
 	link_config "$DOTFILES_DIR/nushell/env.nu" "$XDG_CONFIG/nushell/env.nu"
+	link_config "$DOTFILES_DIR/nushell/modules" "$XDG_CONFIG/nushell/modules"
 	for app in Code Cursor Antigravity; do
 		link_config "$DOTFILES_DIR/code/settings.json" "$XDG_CONFIG/$app/User/settings.json"
 		link_config "$DOTFILES_DIR/code/keybindings.json" "$XDG_CONFIG/$app/User/keybindings.json"

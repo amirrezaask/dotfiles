@@ -25,3 +25,9 @@ $env.PATH = ($fish_paths | append ($env.PATH | where {|entry| $entry not-in $fis
 if $cargo_bin not-in $env.PATH {
     $env.PATH = ($env.PATH | prepend $cargo_bin)
 }
+
+# Added by Kiri in fish/conf.d/kiri.fish: its docker and kiri commands.
+let kiri_bin = ($nu.home-dir | path join ".kiri" "bin")
+if $kiri_bin not-in $env.PATH {
+    $env.PATH = ($env.PATH | append $kiri_bin)
+}

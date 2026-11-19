@@ -14,13 +14,17 @@ Personal configuration for Neovim, Rex, Ghostty, Kitty, Alacritty, tmux, Fish, N
 ./sync --force
 ```
 
-Use `./sync --with-platform` to install Rust/eza and the configured Zsh plugins. Other optional tools used by these configs include `fzf`, `fd`, `rg`, `jq`, `starship`, `nvim`, and `hunk`.
+Use `./sync --with-platform` to install Rust and the configured Zsh plugins. Other optional tools used by these configs include `fzf`, `fd`, `rg`, `jq`, `starship`, `nvim`, and `hunk`.
 
 ## Nushell
 
-The prompt shows the current directory and Git branch. Use Tab for fuzzy path completion; install `carapace` (`brew install carapace` on macOS) for command flags and arguments, including Git aliases.
+`nushell/config.nu` sources one file per concern from `nushell/modules/` (prompt, title, completion, history, keys, git, aliases, ai), with matching tests in `nushell/tests/`. `sync` links `modules/` next to each `config.nu` link, so add new files there.
 
-Press Ctrl-R to search history from the current directory, or Ctrl-Alt-R to search all directories. Both menus show unique commands in order of their most recent use. Run `reload` after changing the configuration.
+The two-line prompt shows the directory, Git branch and status counts, the last exit code, slow command durations and the time; it needs a Nerd Font. The tab title is the folder name, plus the running program. Use Tab for fuzzy path completion; install `carapace` (`brew install carapace` on macOS) for command flags and arguments, including Git aliases.
+
+Press Ctrl-R to search history from the current directory, or Ctrl-Alt-R to search all directories. Both menus show unique commands in order of their most recent use. Ctrl-T inserts files picked with fzf, Alt-C changes into a picked folder, and Space after an alias name expands it in place, like fish abbreviations. Run `reload` after changing the configuration.
+
+`sai`, `hr` and `codex-raskarpour`/`codex-amirov` are ported from fish; keep their model ids in sync with `fish/functions/`.
 
 `wip` stages changes, commits with the message `wip`, and pushes the current branch. It stops and reports an error if any step fails.
 
