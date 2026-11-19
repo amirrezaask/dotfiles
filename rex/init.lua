@@ -93,3 +93,6 @@ rex.action({
 })
 
 rex.bind("cmd+p", "project")
+
+-- Give every pane in the current tab an equal share of the window.
+rex.bind("alt+cmd+=", "pane.balance")
