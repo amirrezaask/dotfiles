@@ -3,8 +3,8 @@
 $env.config.show_banner = false
 
 # ---- Prompt ----------------------------------------------------------
-# p10k "lean" style: two lines, Nerd Font glyphs, right prompt on line one.
-#   ~/dev/dotfiles  master ⇣1 ⇡2 +1 !3 ?2              ✘ 1  4.2s  14:02:11
+# p10k "lean" style: two lines, Nerd Font glyphs, status at the end of line one.
+#   ~/dev/dotfiles  master ⇣1 ⇡2 +1 !3 ?2  ✘ 1  4.2s  14:02:11
 #   ❯
 # One `git status` call per prompt supplies branch, ahead/behind and counts.
 def nu-git-status [] {
@@ -73,13 +73,17 @@ def nu-prompt-duration [milliseconds: int] {
     $"(ansi yellow)\u{f252} ($text)(ansi reset)"
 }
 
-$env.PROMPT_COMMAND = {|| $"(nu-prompt-directory)(nu-prompt-git)(ansi reset)\n" }
-$env.PROMPT_COMMAND_RIGHT = {||
+def nu-prompt-status [] {
     let exit = if $env.LAST_EXIT_CODE == 0 { "" } else { $"(ansi red)✘ ($env.LAST_EXIT_CODE)(ansi reset)" }
     let duration = (nu-prompt-duration ($env.CMD_DURATION_MS? | default "0" | into int))
     let time = $"(ansi dark_gray)\u{f017} (date now | format date '%H:%M:%S')(ansi reset)"
     [$exit $duration $time] | where {|part| not ($part | is-empty) } | str join "  "
 }
+
+# No right prompt: its padding fills the line to the terminal width, so any
+# shrink (zoom, split) reflows it into stray copies of the prompt.
+$env.PROMPT_COMMAND = {|| $"(nu-prompt-directory)(nu-prompt-git)(ansi reset)  (nu-prompt-status)\n" }
+$env.PROMPT_COMMAND_RIGHT = ""
 $env.PROMPT_INDICATOR = {||
     let color = if $env.LAST_EXIT_CODE == 0 { "green_bold" } else { "red_bold" }
     $"(ansi $color)❯ (ansi reset)"

@@ -69,8 +69,7 @@ try {
         assert equal (nu-git-branch) feature/prompt
         $env.LAST_EXIT_CODE = 17
         let prompt = (do $env.PROMPT_COMMAND | ansi strip)
-        assert ($prompt | str ends-with "\u{f126} feature/prompt\n")
-        assert (do $env.PROMPT_COMMAND_RIGHT | ansi strip | str contains "✘ 17")
+        assert ($prompt | str contains "\u{f126} feature/prompt  ✘ 17  \u{f017} ")
         assert equal $env.LAST_EXIT_CODE 17
         mkdir nested
         cd nested
