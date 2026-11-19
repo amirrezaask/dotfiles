@@ -10,9 +10,33 @@ rex.action({
 	end,
 })
 
--- One tab per project under ~/dev. The tab is labelled with the folder name,
--- so the picker jumps to that tab when it exists and opens a shell there otherwise.
+-- One tab per project under ~/dev. The switcher remembers which window it opened
+-- for each project (by window ID, so renaming the tab doesn't matter), jumps to it
+-- while it exists, and opens a new shell tab there otherwise.
 local projects_dir = os.getenv("HOME") .. "/dev"
+local state_dir = (os.getenv("XDG_STATE_HOME") or (os.getenv("HOME") .. "/.local/state")) .. "/rex"
+local state_file = state_dir .. "/projects.json"
+
+local function load_tabs()
+	local f = io.open(state_file, "r")
+	if f == nil then
+		return {}
+	end
+	local ok, tabs = pcall(rex.json.decode, f:read("*a"))
+	f:close()
+	return ok and type(tabs) == "table" and tabs or {}
+end
+
+local function save_tabs(tabs)
+	rex.exec({ "mkdir", "-p", state_dir })
+	local f = io.open(state_file, "w")
+	if f == nil then
+		rex.log("warn", "project: cannot write " .. state_file)
+		return
+	end
+	f:write(rex.json.encode(tabs))
+	f:close()
+end
 
 local function list_projects()
 	local r = rex.exec({ "find", projects_dir, "-mindepth", "1", "-maxdepth", "1", "-type", "d", "-not", "-name", ".*" })
@@ -38,27 +62,33 @@ rex.action({
 		if dir == nil then
 			return
 		end
-		local name = dir:match("([^/]+)$")
 
 		local view, err = rex.session.view({})
 		if view == nil then
 			rex.log("warn", "project: " .. tostring(err))
 			return
 		end
+		local tabs = load_tabs()
 		for _, window in ipairs(view.windows) do
-			if window.label == name then
+			if window.window_id == tabs[dir] then
 				rex.session.focus_window({ window_id = window.window_id })
 				return
 			end
 		end
 
-		rex.session.new_window({
-			window_label = name,
+		local created, create_err = rex.session.new_window({
+			window_label = dir:match("([^/]+)$"),
 			layout = rex.layout.block({
 				flavor = "com.superlogical.terminal.shell",
 				options = { cwd = dir },
 			}),
 		})
+		if created == nil then
+			rex.log("warn", "project: " .. tostring(create_err))
+			return
+		end
+		tabs[dir] = created.window_id
+		save_tabs(tabs)
 	end,
 })
 
