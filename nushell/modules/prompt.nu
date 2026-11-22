@@ -1,6 +1,6 @@
 # ---- Prompt ----------------------------------------------------------
 # p10k "lean" style: two lines, Nerd Font glyphs, status at the end of line one.
-#   ~/dev/dotfiles  master ⇣1 ⇡2 +1 !3 ?2  ✘ 1  4.2s  14:02:11
+#   ~/dev/dotfiles  master ⇣1 ⇡2 +1 !3  ✘ 1  4.2s  14:02:11
 #   ❯
 # Walk up for `.git` (a directory, or a file in worktrees) so prompts outside
 # repositories never start git.
@@ -14,11 +14,11 @@ def nu-in-git-repo [] {
     }
 }
 
-# One `git status` call per prompt supplies branch, ahead/behind and counts.
+# Skip untracked files and submodule working trees on each prompt redraw.
 def nu-git-status [] {
     if not (nu-in-git-repo) { return null }
     let result = (try {
-        do { ^git --no-optional-locks status --porcelain=v2 --branch } | complete
+        do { ^git --no-optional-locks status --porcelain=v2 --branch --untracked-files=no --ignore-submodules=dirty } | complete
     } catch { {exit_code: 1} })
     if $result.exit_code != 0 { return null }
     let lines = ($result.stdout | lines)
@@ -38,7 +38,6 @@ def nu-git-status [] {
         staged: ($changes | where {|xy| ($xy | str substring 0..0) != "." } | length)
         modified: ($changes | where {|xy| ($xy | str substring 1..1) != "." } | length)
         conflicted: ($lines | where {|line| $line starts-with "u " } | length)
-        untracked: ($lines | where {|line| $line starts-with "? " } | length)
     }
 }
 
@@ -52,7 +51,7 @@ def nu-prompt-git [] {
     let name = if $status.branch == null { $"@($status.commit)" } else { $status.branch }
     let counts = (
         [[$status.behind "⇣" cyan] [$status.ahead "⇡" cyan] [$status.conflicted "~" red]
-         [$status.staged "+" yellow] [$status.modified "!" yellow] [$status.untracked "?" blue]]
+         [$status.staged "+" yellow] [$status.modified "!" yellow]]
         | where {|count| $count.0 > 0 }
         | each {|count| $"(ansi $count.2)($count.1)($count.0)" }
     )

@@ -25,9 +25,12 @@ try {
         "a" | save staged.txt
         ^git add staged.txt
         "b" | save untracked.txt
-        assert ((nu-prompt-git | ansi strip) == "  \u{f126} feature/prompt +1 ?1")
+        assert equal (nu-prompt-git | ansi strip) "  \u{f126} feature/prompt +1"
         ^git -c user.name="Nu Tests" -c user.email="nu-tests@example.invalid" -c commit.gpgsign=false commit --quiet -m staged
         assert equal $env.LAST_EXIT_CODE 0
+        "changed" | save --force staged.txt
+        assert equal (nu-prompt-git | ansi strip) "  \u{f126} feature/prompt !1"
+        ^git restore staged.txt
         rm untracked.txt
         ^git checkout --detach --quiet
         assert equal $env.LAST_EXIT_CODE 0

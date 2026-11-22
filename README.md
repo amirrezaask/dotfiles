@@ -20,7 +20,7 @@ Use `./sync --with-platform` to install Rust and the configured Zsh plugins. Oth
 
 `nushell/config.nu` sources one file per concern from `nushell/modules/` (prompt, title, completion, history, keys, git, aliases, ai), with matching tests in `nushell/tests/`. `sync` links `modules/` next to each `config.nu` link, so add new files there.
 
-The two-line prompt shows the directory, Git branch and status counts, the last exit code, slow command durations and the time; it needs a Nerd Font. The tab title is the folder name, plus the running program. Use Tab for fuzzy path completion; install `carapace` (`brew install carapace` on macOS) for command flags and arguments, including Git aliases.
+The two-line prompt shows the directory, Git branch and tracked change counts, the last exit code, slow command durations and the time; it needs a Nerd Font. Run `gs` for full Git status, including untracked files and edits within submodules. The tab title is the folder name, plus the running program. Use Tab for fuzzy path completion; install `carapace` (`brew install carapace` on macOS) for command flags and arguments, including Git aliases.
 
 Press Ctrl-R to search history from the current directory, or Ctrl-Alt-R to search all directories. Both menus show unique commands in order of their most recent use. Ctrl-T inserts files picked with fzf, Alt-C changes into a picked folder, and Space after an alias name expands it in place, like fish abbreviations. Run `reload` after changing the configuration.
 
