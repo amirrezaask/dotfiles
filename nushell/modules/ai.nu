@@ -14,7 +14,7 @@ def --wrapped sai [...args] {
     # ---- config (edit here) -------------------------------------------------
     let keyfile = ($env.HOME | path join .config sai sai.key)
     let m_opus = "surplus/kimi-k3.1-pro" # "opus" and "fable" tiers
-    let m_sonnet = "surplus/deepseek-v4-pro" # default + "sonnet" tier
+    let m_sonnet = "anthropic/claude-sonnet-5.5" # default + "sonnet" tier
     let m_haiku = "surplus/deepseek-v4.1-flash-1017" # "haiku" tier + background calls
     # -------------------------------------------------------------------------
 
