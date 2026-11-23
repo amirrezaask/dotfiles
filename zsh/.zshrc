@@ -280,3 +280,10 @@ fi
 
 # Added by Kiri: its docker and kiri commands (kiri setup --uninstall removes this)
 case ":$PATH:" in *":$HOME/.kiri/bin:"*) ;; *) export PATH="$PATH:$HOME/.kiri/bin" ;; esac
+
+if [[ -r "$HOME/.local/share/vp-run/env" ]]; then
+  source "$HOME/.local/share/vp-run/env"
+fi
+
+# Unity CLI
+if [ -f "/Users/amirrezaask/.unity/env" ]; then . "/Users/amirrezaask/.unity/env"; fi
