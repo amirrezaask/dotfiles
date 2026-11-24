@@ -17,7 +17,17 @@ The restore replaces the selected profile under `${DSH_HOME:-$HOME/.dsh}/profile
 
 The personal profile intentionally preserves the current **full-access, no-approval** default. Sign into DSH and the Codex CLI separately on a new machine; supply `HORMOZ_API_KEY` outside Git if using that provider. Tokens, `.env` files, logs, and session data do not belong in this repo. Home-level DSH overrides, if present, still take precedence.
 
-## Experiment without touching Desktop
+## Preview without touching Desktop
+
+```sh
+npm run preview -- amirreza-desktop
+```
+
+This restores a Web-based profile in a fresh temporary DSH home, starts it on a free local port, and opens the default browser. Press Ctrl+C in the terminal to stop DSH and remove its temporary profile, sessions, and settings. Closing the browser tab alone does not stop the server. Add `--no-open` to skip opening the browser and use the URL printed by DSH instead.
+
+The preview doesn’t read the live profile or copy its credentials. It is not a filesystem sandbox: plugins still run as your user and can access files outside the temporary home.
+
+## Keep a separate profile
 
 ```sh
 npm run restore -- amirreza-desktop --target try-ui

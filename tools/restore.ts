@@ -14,6 +14,7 @@ import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { Schema } from "effect";
+import { dshCommand } from "./dsh-command.ts";
 
 const root = resolve(import.meta.dirname, "..");
 const templates = ["web", "headless", "acp", "sdk", "sdk-minimal"] as const;
@@ -31,7 +32,6 @@ const pluginManifest = Schema.Struct({
   }),
 });
 
-const desktopCli = "/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh";
 const usage = "npm run restore -- <saved-profile> [--target <installed-profile>] [--override]";
 
 function samePath(left: string, right: string): boolean {
@@ -65,7 +65,7 @@ function checkDesktopStopped(home: string): void {
 }
 
 function runDsh(home: string, args: string[], quiet = false): void {
-  execFileSync(existsSync(desktopCli) ? desktopCli : "dsh", args, {
+  execFileSync(dshCommand, args, {
     env: { ...process.env, DSH_HOME: home },
     stdio: ["ignore", quiet ? "ignore" : "inherit", "inherit"],
   });

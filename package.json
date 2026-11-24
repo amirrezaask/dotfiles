@@ -4,8 +4,9 @@
   "type": "module",
   "scripts": {
     "restore": "node tools/restore.ts",
-    "test": "node --test tools/restore.test.ts",
-    "lint": "oxlint --deny-warnings tools/restore.ts tools/restore.test.ts && oxfmt --check"
+    "preview": "node tools/preview.ts",
+    "test": "node --test tools/*.test.ts",
+    "lint": "oxlint --deny-warnings tools/*.ts && oxfmt --check"
   },
   "dependencies": {
     "effect": "4.1.5"
