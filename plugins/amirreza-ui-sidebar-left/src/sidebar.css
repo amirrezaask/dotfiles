@@ -38,6 +38,7 @@
 .dsh-threads {
   --threads-muted: var(--dsw-alias-label-secondary, #71717a);
   --threads-border: var(--dsw-alias-border-l4, #e4e4e7);
+  --threads-group-row-height: 38px;
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
@@ -91,10 +92,11 @@ html[data-platform="darwin"]:not([data-fullscreen]) .dsh-threads-titlebar {
   font-variant-numeric: tabular-nums;
 }
 .dsh-threads-group > summary {
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: 7px;
-  min-height: 32px;
+  min-height: var(--threads-group-row-height);
   border-radius: 7px;
   padding: 3px 7px;
   color: var(--threads-muted);
@@ -106,6 +108,13 @@ html[data-platform="darwin"]:not([data-fullscreen]) .dsh-threads-titlebar {
   > .dsh-threads-group
   > summary {
   padding-inline-end: 36px;
+}
+.dsh-core-ui-group-with-action:has(> .dsh-threads-group) > .dsh-core-ui-group-action {
+  inset-block-start: 0;
+  display: flex;
+  align-items: center;
+  block-size: var(--threads-group-row-height);
+  pointer-events: none;
 }
 @media (hover: hover) {
   .dsh-core-ui-group-with-action:has(> .dsh-threads-group) > .dsh-core-ui-group-action > button {
