@@ -295,6 +295,7 @@ window.__ModuleLoader__.load({
                 }}
               >
                 <style>{css}</style>
+                <div className="dsh-threads-titlebar" data-window-drag="" aria-hidden="true" />
                 <header className="dsh-threads-header">
                   {!compact && (
                     <SearchInput

@@ -15,6 +15,13 @@
   font-size: 13px;
   line-height: 1.4;
 }
+.dsh-threads-titlebar {
+  display: none;
+}
+html[data-platform="darwin"]:not([data-fullscreen]) .dsh-threads-titlebar {
+  display: block;
+  flex: 0 0 var(--dsh-frame-top-clearance, 48px);
+}
 .dsh-threads-header {
   display: flex;
   align-items: center;
