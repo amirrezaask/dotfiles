@@ -97,6 +97,11 @@ html[data-platform="darwin"]:not([data-fullscreen]) .dsh-threads-titlebar {
   cursor: pointer;
   list-style: none;
 }
+.dsh-core-ui-group-with-action:has(.dsh-core-ui-group-action > button)
+  > .dsh-threads-group
+  > summary {
+  padding-inline-end: 48px;
+}
 .dsh-threads-group > summary::-webkit-details-marker {
   display: none;
 }
@@ -167,6 +172,11 @@ html[data-platform="darwin"]:not([data-fullscreen]) .dsh-threads-titlebar {
   padding: 5px 13px;
   color: var(--threads-muted);
   font-size: 11px;
+}
+.dsh-threads-footer-count {
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 .dsh-threads[data-compact="true"] .dsh-threads-footer {
   justify-content: center;

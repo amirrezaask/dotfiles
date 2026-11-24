@@ -36,6 +36,8 @@ type MenuTarget =
 type SidebarProps = {
   wide: boolean;
   useContextMenu(): { getTriggerProps(target: MenuTarget): MenuTrigger };
+  useRemoteAccess(action: "session/create"): boolean;
+  useWorkspaceAccess(workspaceId: string, action: "session/create"): boolean;
   useSessions: Selector<SessionList>;
   useSessionStatus: Selector<ReadonlyMap<string, SessionStatus>>;
   useWorkspaces: Selector<WorkspaceList>;
@@ -62,7 +64,7 @@ type ClientContext = {
     }): Dispose;
   };
   coreUi: {
-    Button: ComponentType<ComponentProps<"button">>;
+    Button: ComponentType<ComponentProps<"button"> & { size?: "icon-sm" | "xs" }>;
     SearchInput: ComponentType<Omit<ComponentProps<"input">, "type">>;
     SidebarThreadCard: ComponentType<
       ComponentProps<"button"> & {
@@ -74,7 +76,9 @@ type ClientContext = {
         isActive?: boolean;
       }
     >;
-    SidebarGroup: ComponentType<ComponentProps<"details"> & { label: ReactNode }>;
+    SidebarGroup: ComponentType<
+      ComponentProps<"details"> & { label: ReactNode; action?: ReactNode }
+    >;
   };
   slots: {
     inject(slot: string, register: () => Dispose): Dispose;
@@ -84,7 +88,7 @@ type ClientContext = {
     ): Dispose;
   };
   layout: { toggleSidebar(): void };
-  uiWorkspace: { openSession(id: string): void };
+  uiWorkspace: { openSession(id: string): void; startSession(workspaceId?: string): void };
 };
 
 declare const window: Window & {
@@ -116,6 +120,7 @@ window.__ModuleLoader__.load({
       branch:
         "M6 7v6m8-5v1a5 5 0 0 1-5 5H8 M6 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm8-9a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
       chevron: "m6 8 4 4 4-4",
+      plus: "M10 4v12M4 10h12",
     };
 
     function Icon({ name }: { name: keyof typeof icons }) {
@@ -219,14 +224,43 @@ window.__ModuleLoader__.load({
           );
         }
 
+        function WorkspaceNew({
+          workspaceId,
+          title,
+          useWorkspaceAccess,
+        }: {
+          workspaceId: string;
+          title: string;
+          useWorkspaceAccess: SidebarProps["useWorkspaceAccess"];
+        }) {
+          const allowed = useWorkspaceAccess(workspaceId, "session/create");
+          const label = `New thread in ${title}`;
+
+          if (!allowed) return null;
+
+          return (
+            <Button
+              size="xs"
+              aria-label={label}
+              title={label}
+              onClick={() => ctx.uiWorkspace.startSession(workspaceId)}
+            >
+              New
+            </Button>
+          );
+        }
+
         function Threads({
           wide,
           useContextMenu,
+          useRemoteAccess,
+          useWorkspaceAccess,
           useSessions,
           useSessionStatus,
           useWorkspaces,
           usePanelInfo,
         }: SidebarProps) {
+          const canStart = useRemoteAccess("session/create");
           const sessions = useSessions((snapshot) => snapshot);
           const statuses = useSessionStatus((snapshot) => snapshot);
           const workspaces = useWorkspaces((snapshot) => snapshot);
@@ -362,7 +396,7 @@ window.__ModuleLoader__.load({
                       <p className="dsh-threads-empty" role="status">
                         Loading threads…
                       </p>
-                    ) : groups.length === 0 ? (
+                    ) : (flat ? count === 0 : groups.length === 0) ? (
                       <div className="dsh-threads-empty" role="status">
                         <strong>{filtering ? "No matching threads" : "No threads yet"}</strong>
                         {filtering
@@ -377,6 +411,15 @@ window.__ModuleLoader__.load({
                           key={`${group.id}:${filtering}`}
                           open
                           className="dsh-threads-group"
+                          action={
+                            group.workspaceId !== undefined && (
+                              <WorkspaceNew
+                                workspaceId={group.workspaceId}
+                                title={group.title}
+                                useWorkspaceAccess={useWorkspaceAccess}
+                              />
+                            )
+                          }
                           label={
                             <>
                               <Icon name="chevron" />
@@ -388,14 +431,28 @@ window.__ModuleLoader__.load({
                             </>
                           }
                         >
-                          {renderRows(group.sessions)}
+                          {group.sessions.length > 0 && renderRows(group.sessions)}
                         </SidebarGroup>
                       ))
                     )}
                   </div>
                 )}
                 <footer className="dsh-threads-footer">
-                  {wide && <span>{ready && `${count} ${count === 1 ? "thread" : "threads"}`}</span>}
+                  {wide && (
+                    <div className="dsh-threads-footer-count">
+                      {flat && canStart && (
+                        <Button
+                          size="xs"
+                          aria-label="New thread"
+                          title="New thread"
+                          onClick={() => ctx.uiWorkspace.startSession()}
+                        >
+                          <Icon name="plus" />
+                        </Button>
+                      )}
+                      <span>{ready && `${count} ${count === 1 ? "thread" : "threads"}`}</span>
+                    </div>
+                  )}
                   <span ref={setFooter} />
                 </footer>
               </nav>

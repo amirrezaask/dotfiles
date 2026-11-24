@@ -22,7 +22,13 @@ export type WorkspaceList = {
   archivedSessionIds: readonly string[];
 };
 
-type Group = { id: string; title: string; path?: string; sessions: Session[] };
+type Group = {
+  id: string;
+  title: string;
+  path?: string;
+  workspaceId?: string;
+  sessions: Session[];
+};
 
 export type SessionStatus = {
   running?: boolean;
@@ -102,6 +108,7 @@ export function groupThreads(workspaces: WorkspaceList, sessions: SessionList, q
   for (const workspace of workspaces.items) {
     const group = {
       id: `workspace:${workspace.workspaceId}`,
+      workspaceId: workspace.workspaceId,
       title: workspace.title,
       sessions: [],
     };
@@ -137,7 +144,7 @@ export function groupThreads(workspaces: WorkspaceList, sessions: SessionList, q
   }
 
   return [...groups.values()].flatMap((group) => {
-    if (!group.sessions.length) return [];
+    if (!group.sessions.length && (group.workspaceId === undefined || terms.length)) return [];
     group.sessions.sort(newestFirst);
 
     return [group];

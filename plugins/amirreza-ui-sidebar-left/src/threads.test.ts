@@ -51,6 +51,15 @@ test("groups workspaces and unfiled folders, showing visible drafts and newest t
   );
 });
 
+test("keeps empty saved workspaces available for their first thread", () => {
+  const empty: SessionList = { phase: "ready", ids: [], byId: {} };
+  const groups = groupThreads(workspaces, empty, "");
+
+  assert.equal(groups[0]?.workspaceId, "dev");
+  assert.deepEqual(recentlyUpdated(groups), []);
+  assert.deepEqual(groupThreads(workspaces, empty, "not a match"), []);
+});
+
 test("filters across title and workspace without losing the group", () => {
   assert.deepEqual(
     groupThreads(workspaces, sessions, "WORKBENCH api").flatMap((group) =>

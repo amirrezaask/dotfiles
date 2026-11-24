@@ -171,14 +171,24 @@ export function createComponents(React: typeof import("react")) {
 
   function SidebarGroup({
     label,
+    action,
     children,
     ...props
-  }: ComponentProps<"details"> & { label: ReactNode }) {
-    return (
+  }: ComponentProps<"details"> & { label: ReactNode; action?: ReactNode }) {
+    const disclosure = (
       <details {...props} data-slot="sidebar-group" data-dsh-animate-in="disclosure">
         <summary>{label}</summary>
         <div data-dsh-disclosure-content="">{children}</div>
       </details>
+    );
+
+    return action ? (
+      <div className="dsh-core-ui-group-with-action">
+        {disclosure}
+        <div className="dsh-core-ui-group-action">{action}</div>
+      </div>
+    ) : (
+      disclosure
     );
   }
 

@@ -237,3 +237,11 @@
 .dsh-core-ui-thread-status[data-tone="finished"] {
   color: color-mix(in srgb, #31ac88 72%, var(--dsw-alias-label-primary, CanvasText));
 }
+.dsh-core-ui-group-with-action {
+  position: relative;
+}
+.dsh-core-ui-group-action {
+  position: absolute;
+  inset-block-start: 4px;
+  inset-inline-end: 4px;
+}
