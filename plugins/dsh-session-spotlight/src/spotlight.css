@@ -31,6 +31,8 @@
   font-size: 21px;
 }
 .dsh-spotlight-results {
+  display: grid;
+  gap: 2px;
   overflow: auto;
   overscroll-behavior: contain;
   min-height: 0;
@@ -42,35 +44,25 @@
   padding: 0;
 }
 .dsh-spotlight-results li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 44px;
+  min-width: 0;
+}
+.dsh-spotlight-results .dsh-core-ui-thread-card {
   box-sizing: border-box;
-  padding: 5px 12px;
-  border-radius: 8px;
+  width: 100%;
   cursor: pointer;
-  font-size: 14px;
 }
-.dsh-spotlight-results li:hover,
-.dsh-spotlight-results li[aria-selected="true"] {
+.dsh-spotlight-results .dsh-core-ui-thread-card[aria-selected="true"] {
   background: var(--dsw-alias-interactive-bg-hover);
-}
-.dsh-spotlight-results li[aria-selected="true"] {
   box-shadow: inset 2px 0 var(--dsw-alias-state-business-primary);
 }
-.dsh-spotlight-labels {
-  min-width: 0;
-  display: grid;
-  gap: 2px;
-}
-.dsh-spotlight-labels > * {
-  overflow: hidden;
-  text-overflow: ellipsis;
+.dsh-spotlight-current {
+  border: 1px solid var(--dsw-alias-border-l4);
+  border-radius: 999px;
+  padding: 0 5px;
+  font-size: 10px;
+  line-height: 14px;
   white-space: nowrap;
 }
-.dsh-spotlight-results small,
 .dsh-spotlight-message,
 .dsh-spotlight-footer {
   color: var(--dsw-alias-label-secondary);

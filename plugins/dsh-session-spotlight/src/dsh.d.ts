@@ -1,4 +1,4 @@
-import type { ComponentProps, ComponentType, RefObject } from "react";
+import type { ComponentProps, ComponentType, ReactNode, RefObject } from "react";
 
 declare global {
   interface Window {
@@ -26,6 +26,16 @@ type SpotlightContext = {
   coreUi: {
     Button: ComponentType<ComponentProps<"button">>;
     Input: ComponentType<ComponentProps<"input">>;
+    SidebarThreadCard: ComponentType<
+      ComponentProps<"button"> & {
+        title: string;
+        workspace: string;
+        badge: { initials: string; tone: number };
+        activity: ReactNode;
+        detail?: ReactNode;
+        isActive?: boolean;
+      }
+    >;
     Dialog: ComponentType<
       Omit<ComponentProps<"dialog">, "open" | "ref" | "onCancel" | "onClick"> & {
         initialFocusRef?: RefObject<HTMLElement | null>;

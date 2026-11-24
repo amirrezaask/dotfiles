@@ -10,3 +10,7 @@ export type SessionSelectorRequired = RequiresSelector<
 export type WorkspaceSelectorRequired = RequiresSelector<
   [] extends Parameters<PaletteProps["useWorkspaces"]> ? false : true
 >;
+
+export type SessionStatusSelectorRequired = RequiresSelector<
+  [] extends Parameters<PaletteProps["useSessionStatus"]> ? false : true
+>;

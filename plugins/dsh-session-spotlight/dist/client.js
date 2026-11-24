@@ -1,7 +1,34 @@
 "use strict";
 (() => {
   // src/sessions.ts
-  function recentSessions(sessions, workspaces) {
+  function threadActivity(session, status) {
+    switch (status?.pendingInteraction?.kind) {
+      case "approval":
+        return { key: "approval", tone: "warning" };
+      case "plan-review":
+        return { key: "review", tone: "warning" };
+      case "question":
+        return { key: "question", tone: "warning" };
+    }
+    if (status?.running ?? session.running) return { key: "running", tone: "running" };
+    if (status?.completionUnread) return { key: "finished", tone: "finished" };
+    return void 0;
+  }
+  function threadAge(updatedAt, now) {
+    const minutes = Math.floor((now - updatedAt) / 6e4);
+    if (minutes < 1) return "Now";
+    if (minutes < 60) return `${minutes}m`;
+    if (minutes < 1440) return `${Math.floor(minutes / 60)}h`;
+    return `${Math.floor(minutes / 1440)}d`;
+  }
+  function workspaceMark(title) {
+    const words = title.match(/[\p{L}\p{N}]+/gu) ?? [];
+    const initials = words.length > 1 ? words.slice(0, 2).map((word) => Array.from(word)[0]).join("") : Array.from(words[0] ?? "\u2013").slice(0, 2).join("");
+    let tone = 0;
+    for (const letter of title) tone = (tone * 31 + (letter.codePointAt(0) ?? 0)) % 4;
+    return { initials: initials.toUpperCase(), tone };
+  }
+  function recentSessions(sessions, workspaces, statuses) {
     const archived = new Set(workspaces.archivedSessionIds);
     const workspaceNames = /* @__PURE__ */ new Map();
     for (const workspace of workspaces.items) {
@@ -12,13 +39,17 @@
       if (!session || archived.has(id2) || session.origin === "subagent") return [];
       const current = (session.retainedBy.mainView ?? 0) > 0;
       if (session.blank && !current) return [];
+      const workspace = workspaceNames.get(id2) || session.cwd?.split(/[/\\]/u).filter(Boolean).at(-1) || "";
+      const activity = threadActivity(session, statuses.get(id2));
       return [
         {
           id: id2,
           title: session.displayTitle,
-          workspace: workspaceNames.get(id2) || session.cwd?.split(/[/\\]/).filter(Boolean).at(-1) || "",
+          workspace,
           updatedAt: session.updatedAt,
-          current
+          current,
+          badge: workspaceMark(workspace),
+          activity
         }
       ];
     }).sort((a, b) => Number(a.current) - Number(b.current) || b.updatedAt - a.updatedAt);
@@ -33,7 +64,7 @@
   }
 
   // src/spotlight.css
-  var spotlight_default = '.dsh-spotlight {\n  width: min(580px, calc(100% - 32px));\n  max-height: calc(100dvh - 32px);\n}\n.dsh-spotlight-content {\n  display: flex;\n  flex-direction: column;\n  max-height: min(520px, calc(100dvh - 36px));\n}\n.dsh-spotlight-search {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  padding: 12px 14px 12px 18px;\n  border-bottom: 1px solid var(--dsw-alias-border-l4);\n  color: var(--dsw-alias-label-secondary);\n}\n.dsh-spotlight-search .dsh-spotlight-input {\n  flex: 1;\n  padding: 5px 0;\n  border: 0;\n  outline: none;\n  color: var(--dsw-alias-label-primary);\n  font-size: 17px;\n}\n.dsh-spotlight-search:has(.dsh-spotlight-input:focus-visible) {\n  box-shadow: inset 0 -2px var(--dsw-alias-state-business-primary);\n}\n.dsh-spotlight-search .dsh-spotlight-close {\n  color: var(--dsw-alias-label-secondary);\n  font-size: 21px;\n}\n.dsh-spotlight-results {\n  overflow: auto;\n  overscroll-behavior: contain;\n  min-height: 0;\n  margin: 0;\n  padding: 6px;\n  list-style: none;\n}\n.dsh-spotlight-results:empty {\n  padding: 0;\n}\n.dsh-spotlight-results li {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  min-height: 44px;\n  box-sizing: border-box;\n  padding: 5px 12px;\n  border-radius: 8px;\n  cursor: pointer;\n  font-size: 14px;\n}\n.dsh-spotlight-results li:hover,\n.dsh-spotlight-results li[aria-selected="true"] {\n  background: var(--dsw-alias-interactive-bg-hover);\n}\n.dsh-spotlight-results li[aria-selected="true"] {\n  box-shadow: inset 2px 0 var(--dsw-alias-state-business-primary);\n}\n.dsh-spotlight-labels {\n  min-width: 0;\n  display: grid;\n  gap: 2px;\n}\n.dsh-spotlight-labels > * {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.dsh-spotlight-results small,\n.dsh-spotlight-message,\n.dsh-spotlight-footer {\n  color: var(--dsw-alias-label-secondary);\n}\n.dsh-spotlight-message {\n  margin: 0;\n  padding: 15px 18px;\n  font-size: 14px;\n}\n.dsh-spotlight-footer {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 8px 14px;\n  padding: 9px 18px;\n  border-top: 1px solid var(--dsw-alias-border-l4);\n  font-size: 12px;\n}\n.dsh-spotlight-footer kbd {\n  border: 1px solid var(--dsw-alias-border-l4);\n  border-radius: 4px;\n  padding: 0 4px;\n  font: inherit;\n}\n';
+  var spotlight_default = '.dsh-spotlight {\n  width: min(580px, calc(100% - 32px));\n  max-height: calc(100dvh - 32px);\n}\n.dsh-spotlight-content {\n  display: flex;\n  flex-direction: column;\n  max-height: min(520px, calc(100dvh - 36px));\n}\n.dsh-spotlight-search {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  padding: 12px 14px 12px 18px;\n  border-bottom: 1px solid var(--dsw-alias-border-l4);\n  color: var(--dsw-alias-label-secondary);\n}\n.dsh-spotlight-search .dsh-spotlight-input {\n  flex: 1;\n  padding: 5px 0;\n  border: 0;\n  outline: none;\n  color: var(--dsw-alias-label-primary);\n  font-size: 17px;\n}\n.dsh-spotlight-search:has(.dsh-spotlight-input:focus-visible) {\n  box-shadow: inset 0 -2px var(--dsw-alias-state-business-primary);\n}\n.dsh-spotlight-search .dsh-spotlight-close {\n  color: var(--dsw-alias-label-secondary);\n  font-size: 21px;\n}\n.dsh-spotlight-results {\n  display: grid;\n  gap: 2px;\n  overflow: auto;\n  overscroll-behavior: contain;\n  min-height: 0;\n  margin: 0;\n  padding: 6px;\n  list-style: none;\n}\n.dsh-spotlight-results:empty {\n  padding: 0;\n}\n.dsh-spotlight-results li {\n  min-width: 0;\n}\n.dsh-spotlight-results .dsh-core-ui-thread-card {\n  box-sizing: border-box;\n  width: 100%;\n  cursor: pointer;\n}\n.dsh-spotlight-results .dsh-core-ui-thread-card[aria-selected="true"] {\n  background: var(--dsw-alias-interactive-bg-hover);\n  box-shadow: inset 2px 0 var(--dsw-alias-state-business-primary);\n}\n.dsh-spotlight-current {\n  border: 1px solid var(--dsw-alias-border-l4);\n  border-radius: 999px;\n  padding: 0 5px;\n  font-size: 10px;\n  line-height: 14px;\n  white-space: nowrap;\n}\n.dsh-spotlight-message,\n.dsh-spotlight-footer {\n  color: var(--dsw-alias-label-secondary);\n}\n.dsh-spotlight-message {\n  margin: 0;\n  padding: 15px 18px;\n  font-size: 14px;\n}\n.dsh-spotlight-footer {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 8px 14px;\n  padding: 9px 18px;\n  border-top: 1px solid var(--dsw-alias-border-l4);\n  font-size: 12px;\n}\n.dsh-spotlight-footer kbd {\n  border: 1px solid var(--dsw-alias-border-l4);\n  border-radius: 4px;\n  padding: 0 4px;\n  font: inherit;\n}\n';
 
   // src/client.tsx
   var id = "@local/dsh-session-spotlight";
@@ -46,6 +77,11 @@
     empty: "No sessions to switch to.",
     noMatches: "No matching sessions.",
     current: "Current",
+    approval: "Approval",
+    review: "Review",
+    question: "Question",
+    running: "Running",
+    finished: "Finished",
     close: "Close",
     navigate: "Navigate",
     open: "Open",
@@ -58,6 +94,11 @@
     empty: "\u6CA1\u6709\u53EF\u5207\u6362\u7684\u4F1A\u8BDD\u3002",
     noMatches: "\u6CA1\u6709\u5339\u914D\u7684\u4F1A\u8BDD\u3002",
     current: "\u5F53\u524D",
+    approval: "\u5F85\u6279\u51C6",
+    review: "\u5F85\u5BA1\u9605",
+    question: "\u5F85\u56DE\u7B54",
+    running: "\u8FD0\u884C\u4E2D",
+    finished: "\u5DF2\u5B8C\u6210",
     close: "\u5173\u95ED",
     navigate: "\u9009\u62E9",
     open: "\u6253\u5F00",
@@ -88,7 +129,7 @@
       return {
         inject: ["slots", "locale", "shortcuts", "uiSession", "uiWorkspace", "coreUi"],
         apply(ctx) {
-          const { Button, Input, Dialog } = ctx.coreUi;
+          const { Button, Input, Dialog, SidebarThreadCard } = ctx.coreUi;
           let open = false;
           const listeners = /* @__PURE__ */ new Set();
           const subscribe = (listener) => {
@@ -106,11 +147,15 @@
           const close = () => {
             setOpen(false);
           };
-          function Palette({ t: t2, useSessions, useWorkspaces }) {
+          function Palette({ t: t2, useSessions, useSessionStatus, useWorkspaces }) {
             const sessions = useSessions((snapshot) => snapshot);
+            const statuses = useSessionStatus((snapshot) => snapshot);
             const workspaces = useWorkspaces((snapshot) => snapshot);
             const ready = sessions.phase === "ready" && workspaces.phase === "ready";
-            const all = useMemo(() => recentSessions(sessions, workspaces), [sessions, workspaces]);
+            const all = useMemo(
+              () => recentSessions(sessions, workspaces, statuses),
+              [sessions, statuses, workspaces]
+            );
             const [query, setQuery] = useState("");
             const [selectedId, setSelectedId] = useState();
             const [failed, setFailed] = useState(false);
@@ -118,6 +163,7 @@
             const selected = rows.find((row) => row.id === selectedId) ?? rows[0];
             const input = useRef(null);
             const activeOption = useRef(null);
+            const now = Date.now();
             const listId = useId();
             const optionId = (sessionId) => `${listId}-${sessionId}`;
             useLayoutEffect(() => {
@@ -196,24 +242,42 @@
                   "aria-label": t2("title"),
                   className: "dsh-spotlight-results"
                 },
-                rows.map((row) => /* @__PURE__ */ React.createElement(
-                  "li",
+                rows.map((row) => /* @__PURE__ */ React.createElement("li", { key: row.id, role: "presentation" }, /* @__PURE__ */ React.createElement(
+                  SidebarThreadCard,
                   {
-                    key: row.id,
                     id: optionId(row.id),
                     role: "option",
                     "aria-selected": row === selected,
+                    "aria-current": row.current ? "page" : void 0,
+                    tabIndex: -1,
                     ref: row === selected ? activeOption : void 0,
+                    isActive: row.current,
                     onMouseDown: (event) => {
                       event.preventDefault();
                     },
                     onClick: () => {
                       select(row.id);
-                    }
-                  },
-                  /* @__PURE__ */ React.createElement("span", { className: "dsh-spotlight-labels" }, /* @__PURE__ */ React.createElement("span", { title: row.title }, row.title), row.workspace && /* @__PURE__ */ React.createElement("small", { title: row.workspace }, row.workspace)),
-                  row.current && /* @__PURE__ */ React.createElement("small", null, t2("current"))
-                ))
+                    },
+                    title: row.title,
+                    workspace: row.workspace,
+                    badge: row.badge,
+                    activity: /* @__PURE__ */ React.createElement(React.Fragment, null, row.activity ? /* @__PURE__ */ React.createElement(
+                      "span",
+                      {
+                        className: "dsh-core-ui-thread-status",
+                        "data-tone": row.activity.tone
+                      },
+                      t2(row.activity.key)
+                    ) : /* @__PURE__ */ React.createElement(
+                      "time",
+                      {
+                        dateTime: new Date(row.updatedAt).toISOString(),
+                        title: new Date(row.updatedAt).toLocaleString()
+                      },
+                      threadAge(row.updatedAt, now)
+                    ), row.current && /* @__PURE__ */ React.createElement("span", { className: "dsh-spotlight-current" }, t2("current")))
+                  }
+                )))
               ), !rows.length && /* @__PURE__ */ React.createElement("p", { className: "dsh-spotlight-message", role: "status" }, t2(!ready ? "loading" : query.trim() ? "noMatches" : "empty")), failed && /* @__PURE__ */ React.createElement("p", { className: "dsh-spotlight-message", role: "alert" }, t2("failed")), /* @__PURE__ */ React.createElement("footer", { className: "dsh-spotlight-footer", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("kbd", null, "\u2191"), " ", /* @__PURE__ */ React.createElement("kbd", null, "\u2193"), " ", t2("navigate")), /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("kbd", null, "\u21B5"), " ", t2("open")), /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("kbd", null, "Esc"), " ", t2("close"))))
             );
           }

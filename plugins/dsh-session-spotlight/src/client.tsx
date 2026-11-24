@@ -1,6 +1,6 @@
 import type { KeyboardEvent } from "react";
-import type { SessionList, WorkspaceList } from "./sessions.ts";
-import { recentSessions, searchSessions } from "./sessions.ts";
+import type { SessionList, SessionStatus, WorkspaceList } from "./sessions.ts";
+import { recentSessions, searchSessions, threadAge } from "./sessions.ts";
 import css from "./spotlight.css";
 
 const id = "@local/dsh-session-spotlight";
@@ -14,6 +14,11 @@ const en = {
   empty: "No sessions to switch to.",
   noMatches: "No matching sessions.",
   current: "Current",
+  approval: "Approval",
+  review: "Review",
+  question: "Question",
+  running: "Running",
+  finished: "Finished",
   close: "Close",
   navigate: "Navigate",
   open: "Open",
@@ -27,6 +32,11 @@ const zh = {
   empty: "没有可切换的会话。",
   noMatches: "没有匹配的会话。",
   current: "当前",
+  approval: "待批准",
+  review: "待审阅",
+  question: "待回答",
+  running: "运行中",
+  finished: "已完成",
   close: "关闭",
   navigate: "选择",
   open: "打开",
@@ -41,6 +51,7 @@ type SnapshotSelector<Snapshot> = <Selected>(select: (snapshot: Snapshot) => Sel
 
 export type PaletteProps = Props & {
   useSessions: SnapshotSelector<SessionList>;
+  useSessionStatus: SnapshotSelector<ReadonlyMap<string, SessionStatus>>;
   useWorkspaces: SnapshotSelector<WorkspaceList>;
 };
 
@@ -71,7 +82,7 @@ window.__ModuleLoader__.load({
     return {
       inject: ["slots", "locale", "shortcuts", "uiSession", "uiWorkspace", "coreUi"],
       apply(ctx) {
-        const { Button, Input, Dialog } = ctx.coreUi;
+        const { Button, Input, Dialog, SidebarThreadCard } = ctx.coreUi;
         let open = false;
         const listeners = new Set<() => void>();
 
@@ -96,18 +107,25 @@ window.__ModuleLoader__.load({
           setOpen(false);
         };
 
-        function Palette({ t, useSessions, useWorkspaces }: PaletteProps) {
+        function Palette({ t, useSessions, useSessionStatus, useWorkspaces }: PaletteProps) {
           const sessions = useSessions((snapshot) => snapshot);
+          const statuses = useSessionStatus((snapshot) => snapshot);
           const workspaces = useWorkspaces((snapshot) => snapshot);
           const ready = sessions.phase === "ready" && workspaces.phase === "ready";
-          const all = useMemo(() => recentSessions(sessions, workspaces), [sessions, workspaces]);
+
+          const all = useMemo(
+            () => recentSessions(sessions, workspaces, statuses),
+            [sessions, statuses, workspaces],
+          );
+
           const [query, setQuery] = useState("");
           const [selectedId, setSelectedId] = useState<string>();
           const [failed, setFailed] = useState(false);
           const rows = ready ? searchSessions(all, query) : [];
           const selected = rows.find((row) => row.id === selectedId) ?? rows[0];
           const input = useRef<HTMLInputElement>(null);
-          const activeOption = useRef<HTMLLIElement>(null);
+          const activeOption = useRef<HTMLButtonElement>(null);
+          const now = Date.now();
           const listId = useId();
           const optionId = (sessionId: string) => `${listId}-${sessionId}`;
 
@@ -194,24 +212,47 @@ window.__ModuleLoader__.load({
                   className="dsh-spotlight-results"
                 >
                   {rows.map((row) => (
-                    <li
-                      key={row.id}
-                      id={optionId(row.id)}
-                      role="option"
-                      aria-selected={row === selected}
-                      ref={row === selected ? activeOption : undefined}
-                      onMouseDown={(event) => {
-                        event.preventDefault();
-                      }}
-                      onClick={() => {
-                        select(row.id);
-                      }}
-                    >
-                      <span className="dsh-spotlight-labels">
-                        <span title={row.title}>{row.title}</span>
-                        {row.workspace && <small title={row.workspace}>{row.workspace}</small>}
-                      </span>
-                      {row.current && <small>{t("current")}</small>}
+                    <li key={row.id} role="presentation">
+                      <SidebarThreadCard
+                        id={optionId(row.id)}
+                        role="option"
+                        aria-selected={row === selected}
+                        aria-current={row.current ? "page" : undefined}
+                        tabIndex={-1}
+                        ref={row === selected ? activeOption : undefined}
+                        isActive={row.current}
+                        onMouseDown={(event) => {
+                          event.preventDefault();
+                        }}
+                        onClick={() => {
+                          select(row.id);
+                        }}
+                        title={row.title}
+                        workspace={row.workspace}
+                        badge={row.badge}
+                        activity={
+                          <>
+                            {row.activity ? (
+                              <span
+                                className="dsh-core-ui-thread-status"
+                                data-tone={row.activity.tone}
+                              >
+                                {t(row.activity.key)}
+                              </span>
+                            ) : (
+                              <time
+                                dateTime={new Date(row.updatedAt).toISOString()}
+                                title={new Date(row.updatedAt).toLocaleString()}
+                              >
+                                {threadAge(row.updatedAt, now)}
+                              </time>
+                            )}
+                            {row.current && (
+                              <span className="dsh-spotlight-current">{t("current")}</span>
+                            )}
+                          </>
+                        }
+                      />
                     </li>
                   ))}
                 </ul>
