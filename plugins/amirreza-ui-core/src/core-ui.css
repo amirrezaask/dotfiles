@@ -145,7 +145,7 @@
   gap: 2px;
   min-height: 54px;
   border: 1px solid transparent;
-  border-radius: 7px;
+  border-radius: 12px;
   padding: 6px 7px;
   color: var(--dsw-alias-label-primary, CanvasText);
 }
