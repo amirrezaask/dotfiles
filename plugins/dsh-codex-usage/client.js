@@ -106,7 +106,7 @@ window.__ModuleLoader__.load({
             return h(React.Fragment, { key: i },
               h('button', { type: 'button', popovertarget: popoverId, style: quotaButton }, remaining,
                 h('span', { 'aria-hidden': true, style: { marginInlineStart: 4 } }, '▾')),
-              h('div', { id: popoverId, popover: 'auto', style: resetPopover }, reset));
+              h('div', { id: popoverId, popover: 'auto', 'data-dsh-animate-in': 'popover', style: resetPopover }, reset));
           }) : [h('span', { key: 'status' }, t(snapshot.status))];
           if (snapshot.stale) {
             pieces.push(h('span', { key: 'stale' }, interpolate(t('stale'), {

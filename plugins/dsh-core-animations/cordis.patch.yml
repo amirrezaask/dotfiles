@@ -1,0 +1,4 @@
+- insert:
+    - id: core-animations
+      name: "@local/dsh-core-animations"
+      config: {}

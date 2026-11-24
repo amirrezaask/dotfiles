@@ -64,7 +64,7 @@ test("protects and replaces built-in profiles only with --override", () => {
   assert.equal(readFileSync(join(home.path, "profiles", "web", patch), "utf8"), savedPatch);
 });
 
-test("restores Desktop and both live bundle links, retaining its previous profile", () => {
+test("restores Desktop and all live bundle links, retaining its previous profile", () => {
   using home = mkdtempDisposableSync(join(tmpdir(), "amirreza-dsh-"));
   const profiles = join(home.path, "profiles");
   const target = join(profiles, "desktop");
@@ -81,10 +81,10 @@ test("restores Desktop and both live bundle links, retaining its previous profil
   assert.equal(readFileSync(join(target, patch), "utf8"), savedPatch);
   assert.match(
     readFileSync(join(target, "package.json"), "utf8"),
-    /"@local\/dsh-codex-usage",\s+"@local\/dsh-session-spotlight"/,
+    /"@local\/dsh-core-animations",\s+"@local\/dsh-codex-usage",\s+"@local\/dsh-session-spotlight"/,
   );
 
-  for (const plugin of ["dsh-codex-usage", "dsh-session-spotlight"]) {
+  for (const plugin of ["dsh-core-animations", "dsh-codex-usage", "dsh-session-spotlight"]) {
     assert.equal(
       realpathSync(join(target, "node_modules/@local", plugin)),
       realpathSync(join(root, "plugins", plugin)),

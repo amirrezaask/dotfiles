@@ -1,6 +1,6 @@
 # Amirreza’s DeepSeek Harness setup
 
-This repo is a collection of DeepSeek Harness profiles and reusable plugins. The current `amirreza-desktop` profile preserves the Desktop setup, including Codex Usage and Session Spotlight. The repo does not sync changes made in the running app back to Git.
+This repo is a collection of DeepSeek Harness profiles and reusable plugins. The current `amirreza-desktop` profile preserves the Desktop setup, including Core Animations, Codex Usage, and Session Spotlight. The repo does not sync changes made in the running app back to Git.
 
 ## Install and restore
 
@@ -38,7 +38,15 @@ Omit `--target` to install using the saved name (`amirreza-desktop`). A custom t
 
 To save a new profile in Git, copy `profiles/amirreza-desktop` to a new lowercase name under `profiles/`. Its `profile.json` specifies a DSH template and the plugin directory names from `plugins/` in load order. Keep only that profile’s settings in `cordis.patch.yml` (use `[]` for no overrides). A built-in target must match the saved template; `desktop` accepts Web-based setups.
 
-The Session Spotlight snapshot includes its source and the tracked runtime build from commit `75eb9d0bafd61808667d7cd017860990c6b27c41`. Restoring links the ready-to-use bundle; it does not build it or run its tests.
+The Session Spotlight snapshot is based on commit `75eb9d0bafd61808667d7cd017860990c6b27c41` and includes the local animation opt-in in its source and tracked runtime build. Restoring links the ready-to-use bundle; it does not build it or run its tests.
+
+## Plugin animations
+
+Core Animations uses [Motion](https://motion.dev/) to fade and scale in the Session Spotlight dialog and slide and fade in the Codex Usage reset popover. To turn off both effects in a saved profile, remove `dsh-core-animations` from its plugin list. Both plugins still work, and Core Animations also honors the system's Reduce Motion setting.
+
+Other plugins can opt in by adding `data-dsh-animate-in="dialog"` to a native dialog opened with `showModal()`, or `data-dsh-animate-in="popover"` to a native popover. Only entrances animate; closing and focus behavior stay native.
+
+The animation client is bundled for offline use. After editing it, run `npm ci --prefix plugins/dsh-core-animations` and `npm run build --prefix plugins/dsh-core-animations`, then commit the rebuilt bundle.
 
 ## Verify
 

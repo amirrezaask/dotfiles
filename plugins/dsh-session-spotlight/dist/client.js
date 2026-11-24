@@ -164,6 +164,7 @@
                 role: "dialog",
                 "aria-modal": "true",
                 "data-shortcut-modal": modalId,
+                "data-dsh-animate-in": "dialog",
                 "aria-label": t2("title"),
                 onCancel: (event) => {
                   event.preventDefault();

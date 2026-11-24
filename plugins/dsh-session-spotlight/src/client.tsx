@@ -163,6 +163,7 @@ window.__ModuleLoader__.load({
               role="dialog"
               aria-modal="true"
               data-shortcut-modal={modalId}
+              data-dsh-animate-in="dialog"
               aria-label={t("title")}
               onCancel={(event) => {
                 event.preventDefault();
