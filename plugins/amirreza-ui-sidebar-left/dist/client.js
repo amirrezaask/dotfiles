@@ -56,6 +56,13 @@ html[data-platform="darwin"]:not([data-fullscreen]) .dsh-threads-titlebar {
   display: block;
   flex: 0 0 var(--dsh-frame-top-clearance, 48px);
 }
+/* Ride the titlebar band beside the traffic lights (Desktop puts their 52px
+   group at x 16, y 18): tuck the row over the spacer and clear the lights. */
+html[data-platform="darwin"]:not([data-fullscreen]) .dsh-threads-brand {
+  height: var(--dsh-frame-top-clearance, 48px);
+  margin-top: calc(-1 * var(--dsh-frame-top-clearance, 48px));
+  padding: 0 10px 0 76px;
+}
 .dsh-threads-brand {
   box-sizing: border-box;
   display: flex;
