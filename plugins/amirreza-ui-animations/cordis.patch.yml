@@ -1,0 +1,4 @@
+- insert:
+    - id: amirreza-ui-animations
+      name: "@local/amirreza-ui-animations"
+      config: {}

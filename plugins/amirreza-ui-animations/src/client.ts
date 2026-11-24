@@ -93,7 +93,7 @@ function installAnimations() {
 }
 
 window.__ModuleLoader__.load({
-  id: "@local/dsh-core-animations",
+  id: "@local/amirreza-ui-animations",
   factory() {
     return {
       apply(ctx) {

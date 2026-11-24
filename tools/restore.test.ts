@@ -81,11 +81,11 @@ test("restores Desktop and all live bundle links, retaining its previous profile
   assert.equal(readFileSync(join(target, patch), "utf8"), savedPatch);
   assert.match(
     readFileSync(join(target, "package.json"), "utf8"),
-    /"@local\/dsh-core-animations",\s+"@local\/amirreza-ui-core",\s+"@local\/dsh-codex-usage",\s+"@local\/dsh-session-spotlight",\s+"@local\/amirreza-ui-sidebar-left"/,
+    /"@local\/amirreza-ui-animations",\s+"@local\/amirreza-ui-core",\s+"@local\/dsh-codex-usage",\s+"@local\/dsh-session-spotlight",\s+"@local\/amirreza-ui-sidebar-left"/,
   );
 
   for (const plugin of [
-    "dsh-core-animations",
+    "amirreza-ui-animations",
     "amirreza-ui-core",
     "dsh-codex-usage",
     "dsh-session-spotlight",

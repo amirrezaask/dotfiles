@@ -44,7 +44,7 @@ The Session Spotlight snapshot is based on commit `75eb9d0bafd61808667d7cd017860
 
 Session Spotlight and Codex Usage require `amirreza-ui-core` in their profiles. Core UI adapts [shadcn/ui Button and Input](https://ui.shadcn.com/docs/components) to DSH theme tokens with scoped CSS. Its Dialog and Popover wrap native elements to keep keyboard handling, focus, dismissal, and top-layer positioning native.
 
-Core UI's overlays opt into [Motion](https://motion.dev/) automatically: Session Spotlight fades and scales in, and the Codex Usage reset popover slides and fades in. Remove `dsh-core-animations` from the profile to turn off both effects without removing Core UI. Motion also honors the system's Reduce Motion setting.
+Core UI's overlays opt into [Motion](https://motion.dev/) automatically: Session Spotlight fades and scales in, and the Codex Usage reset popover slides and fades in. Remove `amirreza-ui-animations` from the profile to turn off both effects without removing Core UI. Motion also honors the system's Reduce Motion setting.
 
 To use Core UI in another plugin, add `@local/amirreza-ui-core` to the client manifest’s `inject` list and add `coreUi` to the client factory’s `inject` list. The components are available at `ctx.coreUi`. Plugins with their own native dialogs or popovers can still use `data-dsh-animate-in="dialog"` or `data-dsh-animate-in="popover"` directly.
 
