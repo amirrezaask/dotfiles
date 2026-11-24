@@ -33,7 +33,7 @@
   }
 
   // src/spotlight.css
-  var spotlight_default = '.dsh-spotlight-close {\n  display: inline-grid;\n  place-items: center;\n  flex: none;\n  width: 32px;\n  height: 32px;\n  padding: 0;\n  border: 0;\n  border-radius: 8px;\n  background: transparent;\n  color: var(--dsw-alias-label-secondary);\n  cursor: pointer;\n}\n.dsh-spotlight-close:hover {\n  background: var(--dsw-alias-interactive-bg-hover);\n}\n.dsh-spotlight-close:focus-visible {\n  outline: 2px solid var(--dsw-alias-state-business-primary);\n  outline-offset: -2px;\n}\n.dsh-spotlight {\n  box-sizing: border-box;\n  width: min(580px, calc(100% - 32px));\n  max-height: calc(100dvh - 32px);\n  margin: auto;\n  padding: 0;\n  border: 1px solid var(--dsw-alias-border-l4);\n  border-radius: 16px;\n  background: var(--dsw-alias-bg-base);\n  color: var(--dsw-alias-label-primary);\n  font: inherit;\n  pointer-events: auto;\n}\n.dsh-spotlight::backdrop {\n  background: var(--dsw-alias-bg-mask-1);\n}\n.dsh-spotlight-content {\n  display: flex;\n  flex-direction: column;\n  max-height: min(520px, calc(100dvh - 36px));\n}\n.dsh-spotlight-search {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  padding: 12px 14px 12px 18px;\n  border-bottom: 1px solid var(--dsw-alias-border-l4);\n  color: var(--dsw-alias-label-secondary);\n}\n.dsh-spotlight-search input {\n  flex: 1;\n  min-width: 0;\n  padding: 5px 0;\n  border: 0;\n  outline: none;\n  background: transparent;\n  color: var(--dsw-alias-label-primary);\n  font: inherit;\n  font-size: 17px;\n}\n.dsh-spotlight-search:has(input:focus-visible) {\n  box-shadow: inset 0 -2px var(--dsw-alias-state-business-primary);\n}\n.dsh-spotlight-search input::placeholder {\n  color: var(--dsw-alias-label-secondary);\n}\n.dsh-spotlight-close {\n  font-size: 21px;\n}\n.dsh-spotlight-results {\n  overflow: auto;\n  overscroll-behavior: contain;\n  min-height: 0;\n  margin: 0;\n  padding: 6px;\n  list-style: none;\n}\n.dsh-spotlight-results:empty {\n  padding: 0;\n}\n.dsh-spotlight-results li {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  min-height: 44px;\n  box-sizing: border-box;\n  padding: 5px 12px;\n  border-radius: 8px;\n  cursor: pointer;\n  font-size: 14px;\n}\n.dsh-spotlight-results li:hover,\n.dsh-spotlight-results li[aria-selected="true"] {\n  background: var(--dsw-alias-interactive-bg-hover);\n}\n.dsh-spotlight-results li[aria-selected="true"] {\n  box-shadow: inset 2px 0 var(--dsw-alias-state-business-primary);\n}\n.dsh-spotlight-labels {\n  min-width: 0;\n  display: grid;\n  gap: 2px;\n}\n.dsh-spotlight-labels > * {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.dsh-spotlight-results small,\n.dsh-spotlight-message,\n.dsh-spotlight-footer {\n  color: var(--dsw-alias-label-secondary);\n}\n.dsh-spotlight-message {\n  margin: 0;\n  padding: 15px 18px;\n  font-size: 14px;\n}\n.dsh-spotlight-footer {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 8px 14px;\n  padding: 9px 18px;\n  border-top: 1px solid var(--dsw-alias-border-l4);\n  font-size: 12px;\n}\n.dsh-spotlight-footer kbd {\n  border: 1px solid var(--dsw-alias-border-l4);\n  border-radius: 4px;\n  padding: 0 4px;\n  font: inherit;\n}\n';
+  var spotlight_default = '.dsh-spotlight {\n  width: min(580px, calc(100% - 32px));\n  max-height: calc(100dvh - 32px);\n}\n.dsh-spotlight-content {\n  display: flex;\n  flex-direction: column;\n  max-height: min(520px, calc(100dvh - 36px));\n}\n.dsh-spotlight-search {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  padding: 12px 14px 12px 18px;\n  border-bottom: 1px solid var(--dsw-alias-border-l4);\n  color: var(--dsw-alias-label-secondary);\n}\n.dsh-spotlight-search .dsh-spotlight-input {\n  flex: 1;\n  padding: 5px 0;\n  border: 0;\n  outline: none;\n  color: var(--dsw-alias-label-primary);\n  font-size: 17px;\n}\n.dsh-spotlight-search:has(.dsh-spotlight-input:focus-visible) {\n  box-shadow: inset 0 -2px var(--dsw-alias-state-business-primary);\n}\n.dsh-spotlight-search .dsh-spotlight-close {\n  color: var(--dsw-alias-label-secondary);\n  font-size: 21px;\n}\n.dsh-spotlight-results {\n  overflow: auto;\n  overscroll-behavior: contain;\n  min-height: 0;\n  margin: 0;\n  padding: 6px;\n  list-style: none;\n}\n.dsh-spotlight-results:empty {\n  padding: 0;\n}\n.dsh-spotlight-results li {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  min-height: 44px;\n  box-sizing: border-box;\n  padding: 5px 12px;\n  border-radius: 8px;\n  cursor: pointer;\n  font-size: 14px;\n}\n.dsh-spotlight-results li:hover,\n.dsh-spotlight-results li[aria-selected="true"] {\n  background: var(--dsw-alias-interactive-bg-hover);\n}\n.dsh-spotlight-results li[aria-selected="true"] {\n  box-shadow: inset 2px 0 var(--dsw-alias-state-business-primary);\n}\n.dsh-spotlight-labels {\n  min-width: 0;\n  display: grid;\n  gap: 2px;\n}\n.dsh-spotlight-labels > * {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.dsh-spotlight-results small,\n.dsh-spotlight-message,\n.dsh-spotlight-footer {\n  color: var(--dsw-alias-label-secondary);\n}\n.dsh-spotlight-message {\n  margin: 0;\n  padding: 15px 18px;\n  font-size: 14px;\n}\n.dsh-spotlight-footer {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 8px 14px;\n  padding: 9px 18px;\n  border-top: 1px solid var(--dsw-alias-border-l4);\n  font-size: 12px;\n}\n.dsh-spotlight-footer kbd {\n  border: 1px solid var(--dsw-alias-border-l4);\n  border-radius: 4px;\n  padding: 0 4px;\n  font: inherit;\n}\n';
 
   // src/client.tsx
   var id = "@local/dsh-session-spotlight";
@@ -86,8 +86,9 @@
         );
       }
       return {
-        inject: ["slots", "locale", "shortcuts", "uiSession", "uiWorkspace"],
+        inject: ["slots", "locale", "shortcuts", "uiSession", "uiWorkspace", "coreUi"],
         apply(ctx) {
+          const { Button, Input, Dialog } = ctx.coreUi;
           let open = false;
           const listeners = /* @__PURE__ */ new Set();
           const subscribe = (listener) => {
@@ -115,19 +116,10 @@
             const [failed, setFailed] = useState(false);
             const rows = ready ? searchSessions(all, query) : [];
             const selected = rows.find((row) => row.id === selectedId) ?? rows[0];
-            const dialog = useRef(null);
             const input = useRef(null);
             const activeOption = useRef(null);
             const listId = useId();
             const optionId = (sessionId) => `${listId}-${sessionId}`;
-            useLayoutEffect(() => {
-              const element = dialog.current;
-              element?.showModal();
-              input.current?.focus();
-              return () => {
-                element?.close();
-              };
-            }, []);
             useLayoutEffect(() => {
               activeOption.current?.scrollIntoView({ block: "nearest" });
             }, [selected?.id, query]);
@@ -157,26 +149,18 @@
               setFailed(false);
             }
             return /* @__PURE__ */ React.createElement(
-              "dialog",
+              Dialog,
               {
-                ref: dialog,
                 className: "dsh-spotlight",
-                role: "dialog",
-                "aria-modal": "true",
+                initialFocusRef: input,
                 "data-shortcut-modal": modalId,
-                "data-dsh-animate-in": "dialog",
                 "aria-label": t2("title"),
-                onCancel: (event) => {
-                  event.preventDefault();
-                  close();
-                },
-                onClick: (event) => {
-                  if (event.target === event.currentTarget) close();
-                }
+                onDismiss: close
               },
               /* @__PURE__ */ React.createElement("div", { className: "dsh-spotlight-content" }, /* @__PURE__ */ React.createElement("div", { className: "dsh-spotlight-search" }, /* @__PURE__ */ React.createElement(SearchIcon, null), /* @__PURE__ */ React.createElement(
-                "input",
+                Input,
                 {
+                  className: "dsh-spotlight-input",
                   ref: input,
                   role: "combobox",
                   "aria-label": t2("search"),
@@ -196,9 +180,8 @@
                   }
                 }
               ), /* @__PURE__ */ React.createElement(
-                "button",
+                Button,
                 {
-                  type: "button",
                   className: "dsh-spotlight-close",
                   "aria-label": t2("close"),
                   title: t2("close"),

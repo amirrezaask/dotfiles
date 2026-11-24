@@ -1,4 +1,4 @@
 {
   "template": "web",
-  "plugins": ["dsh-core-animations", "dsh-codex-usage", "dsh-session-spotlight"]
+  "plugins": ["dsh-core-animations", "dsh-core-ui", "dsh-codex-usage", "dsh-session-spotlight"]
 }

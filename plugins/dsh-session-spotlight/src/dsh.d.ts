@@ -1,4 +1,4 @@
-import type { ComponentType } from "react";
+import type { ComponentProps, ComponentType, RefObject } from "react";
 
 declare global {
   interface Window {
@@ -23,6 +23,16 @@ type Modifier = "primary" | "alt" | "shift";
 type Binding = { code: "KeyK"; modifiers: Modifier[] };
 
 type SpotlightContext = {
+  coreUi: {
+    Button: ComponentType<ComponentProps<"button">>;
+    Input: ComponentType<ComponentProps<"input">>;
+    Dialog: ComponentType<
+      Omit<ComponentProps<"dialog">, "open" | "ref" | "onCancel" | "onClick"> & {
+        initialFocusRef?: RefObject<HTMLElement | null>;
+        onDismiss: () => void;
+      }
+    >;
+  };
   effect(effect: () => Dispose, name: string): void;
   locale: {
     register(namespace: string, dictionaries: { en: Dictionary; zh: Dictionary }): Dispose;

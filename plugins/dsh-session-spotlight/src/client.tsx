@@ -69,8 +69,9 @@ window.__ModuleLoader__.load({
     }
 
     return {
-      inject: ["slots", "locale", "shortcuts", "uiSession", "uiWorkspace"],
+      inject: ["slots", "locale", "shortcuts", "uiSession", "uiWorkspace", "coreUi"],
       apply(ctx) {
+        const { Button, Input, Dialog } = ctx.coreUi;
         let open = false;
         const listeners = new Set<() => void>();
 
@@ -105,21 +106,11 @@ window.__ModuleLoader__.load({
           const [failed, setFailed] = useState(false);
           const rows = ready ? searchSessions(all, query) : [];
           const selected = rows.find((row) => row.id === selectedId) ?? rows[0];
-          const dialog = useRef<HTMLDialogElement>(null);
           const input = useRef<HTMLInputElement>(null);
           const activeOption = useRef<HTMLLIElement>(null);
           const listId = useId();
           const optionId = (sessionId: string) => `${listId}-${sessionId}`;
 
-          useLayoutEffect(() => {
-            const element = dialog.current;
-            element?.showModal();
-            input.current?.focus();
-
-            return () => {
-              element?.close();
-            };
-          }, []);
           useLayoutEffect(() => {
             activeOption.current?.scrollIntoView({ block: "nearest" });
           }, [selected?.id, query]);
@@ -157,26 +148,18 @@ window.__ModuleLoader__.load({
           }
 
           return (
-            <dialog
-              ref={dialog}
+            <Dialog
               className="dsh-spotlight"
-              role="dialog"
-              aria-modal="true"
+              initialFocusRef={input}
               data-shortcut-modal={modalId}
-              data-dsh-animate-in="dialog"
               aria-label={t("title")}
-              onCancel={(event) => {
-                event.preventDefault();
-                close();
-              }}
-              onClick={(event) => {
-                if (event.target === event.currentTarget) close();
-              }}
+              onDismiss={close}
             >
               <div className="dsh-spotlight-content">
                 <div className="dsh-spotlight-search">
                   <SearchIcon />
-                  <input
+                  <Input
+                    className="dsh-spotlight-input"
                     ref={input}
                     role="combobox"
                     aria-label={t("search")}
@@ -195,15 +178,14 @@ window.__ModuleLoader__.load({
                       setFailed(false);
                     }}
                   />
-                  <button
-                    type="button"
+                  <Button
                     className="dsh-spotlight-close"
                     aria-label={t("close")}
                     title={t("close")}
                     onClick={close}
                   >
                     ×
-                  </button>
+                  </Button>
                 </div>
                 <ul
                   id={listId}
@@ -255,7 +237,7 @@ window.__ModuleLoader__.load({
                   </span>
                 </footer>
               </div>
-            </dialog>
+            </Dialog>
           );
         }
 

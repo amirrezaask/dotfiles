@@ -24,25 +24,10 @@ window.__ModuleLoader__.load({
       display: 'flex', alignItems: 'baseline', flexWrap: 'wrap', columnGap: 9, rowGap: 2,
       minWidth: 0, color: colors.text, fontSize: 11, lineHeight: '16px', fontVariantNumeric: 'tabular-nums',
     };
-    const quotaButton = {
-      appearance: 'none', font: 'inherit', color: 'inherit', cursor: 'pointer',
-      background: 'var(--dsw-alias-interactive-bg-hover)', border: 0, borderRadius: 'var(--dsw-radius-sm)',
-      padding: '2px 6px', minHeight: 24, pointerEvents: 'auto',
-    };
-    const resetPopover = {
-      position: 'fixed', positionAnchor: 'auto', top: 12, right: 12,
-      bottom: 'max(12px, calc(anchor(top, 24px) + 6px))',
-      left: 'max(12px, min(anchor(left, 12px), calc(100% - 252px)))',
-      alignSelf: 'end', justifySelf: 'start', width: 'max-content', maxWidth: 'min(240px, calc(100% - 24px))',
-      boxSizing: 'border-box', margin: 0, padding: '6px 10px',
-      border: '1px solid var(--dsw-alias-border-l1)', borderRadius: 'var(--dsw-radius-lg)',
-      background: 'var(--dsw-specific-menu)', backdropFilter: 'var(--dsw-menu-backdrop-filter)',
-      boxShadow: 'var(--dsw-elevation-prominent)', color: 'var(--dsw-alias-label-secondary)',
-      fontSize: 12, lineHeight: '20px', pointerEvents: 'auto',
-    };
     return {
-      inject: ['slots', 'locale', 'modelDirectories'],
+      inject: ['slots', 'locale', 'modelDirectories', 'coreUi'],
       apply(ctx) {
+        const { Popover } = ctx.coreUi;
         let value = { status: 'loading' };
         const listeners = new Set();
         let onVisible = () => {};
@@ -85,7 +70,6 @@ window.__ModuleLoader__.load({
         }, 'Codex usage polling');
         function Badge({ t }) {
           const snapshot = React.useSyncExternalStore(subscribe, () => value);
-          const badgeId = React.useId();
           const lang = document.documentElement.lang || undefined;
           const units = (number, unit) => new Intl.NumberFormat(lang, { style: 'unit', unit, unitDisplay: 'narrow' }).format(number);
           function label(minutes) {
@@ -102,11 +86,10 @@ window.__ModuleLoader__.load({
               time: new Intl.DateTimeFormat(lang, { weekday: 'short', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }).format(item.resetsAt * 1000),
             }) : '';
             if (!reset) return h('span', { key: i }, remaining);
-            const popoverId = `codex-reset-${badgeId}-${i}`;
-            return h(React.Fragment, { key: i },
-              h('button', { type: 'button', popovertarget: popoverId, style: quotaButton }, remaining,
-                h('span', { 'aria-hidden': true, style: { marginInlineStart: 4 } }, '▾')),
-              h('div', { id: popoverId, popover: 'auto', 'data-dsh-animate-in': 'popover', style: resetPopover }, reset));
+            return h(Popover, {
+              key: i,
+              trigger: h(React.Fragment, null, remaining, h('span', { 'aria-hidden': true }, '▾')),
+            }, reset);
           }) : [h('span', { key: 'status' }, t(snapshot.status))];
           if (snapshot.stale) {
             pieces.push(h('span', { key: 'stale' }, interpolate(t('stale'), {

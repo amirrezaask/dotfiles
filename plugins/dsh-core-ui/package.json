@@ -1,0 +1,35 @@
+{
+  "name": "@local/dsh-core-ui",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Shared shadcn controls and animated overlays for DeepSeek Harness plugins",
+  "files": [
+    "dist",
+    "cordis.patch.yml",
+    "THIRD-PARTY-NOTICES.md"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./dist/index.js",
+    "./client": "./dist/client.js"
+  },
+  "scripts": {
+    "build": "esbuild src/client.tsx --bundle --format=iife --minify --outfile=dist/client.js --loader:.css=text && esbuild src/index.ts --format=esm --outfile=dist/index.js",
+    "typecheck": "tsc --noEmit --strict --target es2023 --module nodenext --jsx react src/client.tsx src/assets.d.ts"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "effect": "4.1.5",
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true
+    }
+  }
+}
