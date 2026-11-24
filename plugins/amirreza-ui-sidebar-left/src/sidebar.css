@@ -72,14 +72,19 @@ html[data-platform="darwin"]:not([data-fullscreen]) .dsh-threads-titlebar {
 }
 .dsh-threads-section {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
+  min-height: 24px;
   margin: 0 5px 7px;
   padding: 0 3px;
   color: var(--threads-muted);
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.04em;
+}
+.dsh-threads-section h2 {
+  margin: 0;
+  font: inherit;
 }
 .dsh-threads-section span,
 .dsh-threads-count {
@@ -100,7 +105,22 @@ html[data-platform="darwin"]:not([data-fullscreen]) .dsh-threads-titlebar {
 .dsh-core-ui-group-with-action:has(.dsh-core-ui-group-action > button)
   > .dsh-threads-group
   > summary {
-  padding-inline-end: 48px;
+  padding-inline-end: 36px;
+}
+@media (hover: hover) {
+  .dsh-core-ui-group-with-action:has(> .dsh-threads-group) > .dsh-core-ui-group-action > button {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .dsh-core-ui-group-with-action:has(> .dsh-threads-group > summary:is(:hover, :focus-visible))
+    > .dsh-core-ui-group-action
+    > button,
+  .dsh-core-ui-group-with-action:has(> .dsh-threads-group)
+    > .dsh-core-ui-group-action
+    > button:is(:hover, :focus-visible) {
+    opacity: 1;
+    pointer-events: auto;
+  }
 }
 .dsh-threads-group > summary::-webkit-details-marker {
   display: none;
@@ -172,11 +192,6 @@ html[data-platform="darwin"]:not([data-fullscreen]) .dsh-threads-titlebar {
   padding: 5px 13px;
   color: var(--threads-muted);
   font-size: 11px;
-}
-.dsh-threads-footer-count {
-  display: flex;
-  align-items: center;
-  gap: 4px;
 }
 .dsh-threads[data-compact="true"] .dsh-threads-footer {
   justify-content: center;

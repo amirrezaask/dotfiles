@@ -245,7 +245,7 @@ window.__ModuleLoader__.load({
               title={label}
               onClick={() => ctx.uiWorkspace.startSession(workspaceId)}
             >
-              New
+              <Icon name="plus" />
             </Button>
           );
         }
@@ -388,10 +388,25 @@ window.__ModuleLoader__.load({
                 </header>
                 {!compact && (
                   <div className="dsh-threads-body">
-                    <h2 className="dsh-threads-section">
-                      {filtering ? "Search results" : flat ? "Recently updated" : "Projects"}
-                      <span>{ready ? (flat ? count : groups.length) : "–"}</span>
-                    </h2>
+                    <div className="dsh-threads-section">
+                      <h2>
+                        {filtering ? "Search results" : flat ? "Recently updated" : "Projects"}
+                      </h2>
+                      {flat ? (
+                        canStart && (
+                          <Button
+                            size="xs"
+                            aria-label="New thread"
+                            title="New thread"
+                            onClick={() => ctx.uiWorkspace.startSession()}
+                          >
+                            <Icon name="plus" />
+                          </Button>
+                        )
+                      ) : (
+                        <span>{ready ? groups.length : "–"}</span>
+                      )}
+                    </div>
                     {!ready ? (
                       <p className="dsh-threads-empty" role="status">
                         Loading threads…
@@ -438,21 +453,7 @@ window.__ModuleLoader__.load({
                   </div>
                 )}
                 <footer className="dsh-threads-footer">
-                  {wide && (
-                    <div className="dsh-threads-footer-count">
-                      {flat && canStart && (
-                        <Button
-                          size="xs"
-                          aria-label="New thread"
-                          title="New thread"
-                          onClick={() => ctx.uiWorkspace.startSession()}
-                        >
-                          <Icon name="plus" />
-                        </Button>
-                      )}
-                      <span>{ready && `${count} ${count === 1 ? "thread" : "threads"}`}</span>
-                    </div>
-                  )}
+                  {wide && <span>{ready && `${count} ${count === 1 ? "thread" : "threads"}`}</span>}
                   <span ref={setFooter} />
                 </footer>
               </nav>
