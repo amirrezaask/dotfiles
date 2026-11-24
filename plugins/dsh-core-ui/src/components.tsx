@@ -5,6 +5,8 @@ type ButtonProps = ComponentProps<"button"> & {
   size?: "icon-sm" | "xs";
 };
 
+type SidebarMenuButtonProps = ComponentProps<"button"> & { isActive?: boolean };
+
 type DialogProps = Omit<ComponentProps<"dialog">, "open" | "ref" | "onCancel" | "onClick"> & {
   initialFocusRef?: RefObject<HTMLElement | null>;
   onDismiss: () => void;
@@ -93,5 +95,36 @@ export function createComponents(React: typeof import("react")) {
     );
   }
 
-  return { Button, Input, Dialog, Popover };
+  // Adapted from shadcn/ui SidebarMenuButton, without an extra sidebar provider.
+  function SidebarMenuButton({
+    className = "",
+    type = "button",
+    isActive = false,
+    ...props
+  }: SidebarMenuButtonProps) {
+    return (
+      <button
+        {...props}
+        type={type}
+        data-slot="sidebar-menu-button"
+        data-active={isActive}
+        className={`dsh-core-ui-sidebar-menu-button ${className}`}
+      />
+    );
+  }
+
+  function SidebarGroup({
+    label,
+    children,
+    ...props
+  }: ComponentProps<"details"> & { label: ReactNode }) {
+    return (
+      <details {...props} data-slot="sidebar-group" data-dsh-animate-in="disclosure">
+        <summary>{label}</summary>
+        <div data-dsh-disclosure-content="">{children}</div>
+      </details>
+    );
+  }
+
+  return { Button, Input, Dialog, Popover, SidebarMenuButton, SidebarGroup };
 }

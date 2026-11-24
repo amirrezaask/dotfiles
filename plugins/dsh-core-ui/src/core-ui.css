@@ -92,3 +92,31 @@
   line-height: 20px;
   pointer-events: auto;
 }
+.dsh-core-ui-sidebar-menu-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  min-height: 32px;
+  border: 0;
+  border-radius: var(--dsw-radius-sm, 6px);
+  padding: 4px 8px;
+  background: transparent;
+  color: inherit;
+  text-align: start;
+  font: inherit;
+  cursor: pointer;
+}
+.dsh-core-ui-sidebar-menu-button:hover,
+.dsh-core-ui-sidebar-menu-button[data-active="true"] {
+  background: var(--dsw-alias-interactive-bg-hover);
+  color: var(--dsw-alias-label-primary);
+}
+.dsh-core-ui-sidebar-menu-button[data-active="true"] {
+  font-weight: 500;
+}
+.dsh-core-ui-sidebar-menu-button:focus-visible {
+  outline: 2px solid var(--dsw-alias-state-business-primary);
+  outline-offset: -2px;
+}

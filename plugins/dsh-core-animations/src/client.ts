@@ -10,28 +10,22 @@ declare const window: Window & {
   };
 };
 
+type Preset = "dialog" | "popover" | "disclosure";
+
 function installAnimations() {
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const active = new Map<HTMLElement, ReturnType<typeof animate>>();
 
-  function onToggle(event: ToggleEvent) {
-    const element = event.target;
-
-    if (!(element instanceof HTMLElement)) return;
-
-    const preset = element.dataset.dshAnimateIn;
-
-    if (preset !== "dialog" && preset !== "popover") return;
-
+  function animateEntrance(element: HTMLElement, preset: Preset, opening: boolean) {
     active.get(element)?.cancel();
     active.delete(element);
 
-    if (event.newState !== "open" || reducedMotion.matches) return;
+    if (!opening || reducedMotion.matches) return;
 
     const keyframes =
       preset === "dialog"
         ? { opacity: [0, 1], scale: ["0.97", "1"] }
-        : { opacity: [0, 1], translate: ["0 6px", "0 0"] };
+        : { opacity: [0, 1], translate: [preset === "disclosure" ? "0 -4px" : "0 6px", "0 0"] };
 
     // Motion commits final keyframes inline; restore the element's own styles on finish.
     const original = Object.keys(keyframes).map((name) => ({
@@ -57,6 +51,29 @@ function installAnimations() {
     });
   }
 
+  function onToggle(event: ToggleEvent) {
+    const element = event.target;
+
+    if (!(element instanceof HTMLElement)) return;
+
+    const preset = element.dataset.dshAnimateIn;
+
+    if (preset === "dialog" || preset === "popover") {
+      animateEntrance(element, preset, event.newState === "open");
+    }
+  }
+
+  function onDisclosure(event: ToggleEvent) {
+    const element = event.target;
+
+    if (!(element instanceof HTMLDetailsElement) || element.dataset.dshAnimateIn !== "disclosure")
+      return;
+
+    const content = element.querySelector(":scope > [data-dsh-disclosure-content]");
+
+    if (content instanceof HTMLElement) animateEntrance(content, "disclosure", element.open);
+  }
+
   function cancelAnimations() {
     for (const animation of active.values()) animation.cancel();
     active.clear();
@@ -64,10 +81,12 @@ function installAnimations() {
 
   // Native dialog and popover beforetoggle events don't bubble. Capture only opted-in surfaces.
   document.addEventListener("beforetoggle", onToggle, true);
+  document.addEventListener("toggle", onDisclosure, true);
   reducedMotion.addEventListener("change", cancelAnimations);
 
   return () => {
     document.removeEventListener("beforetoggle", onToggle, true);
+    document.removeEventListener("toggle", onDisclosure, true);
     reducedMotion.removeEventListener("change", cancelAnimations);
     cancelAnimations();
   };

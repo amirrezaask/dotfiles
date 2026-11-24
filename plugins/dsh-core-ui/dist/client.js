@@ -1,4 +1,4 @@
-(()=>{function c(o){function a({className:t="",type:r="button",variant:e="ghost",size:p="icon-sm",...d}){return o.createElement("button",{...d,type:r,"data-slot":"button","data-variant":e,"data-size":p,className:`dsh-core-ui-button ${t}`})}function s({className:t="",type:r="text",...e}){return o.createElement("input",{...e,type:r,"data-slot":"input",className:`dsh-core-ui-input ${t}`})}function n({className:t="",initialFocusRef:r,onDismiss:e,...p}){let d=o.useRef(null);return o.useLayoutEffect(()=>{let i=d.current;return i?.showModal(),r?.current?.focus(),()=>{i?.close()}},[r]),o.createElement("dialog",{...p,ref:d,role:"dialog","aria-modal":"true",className:`dsh-core-ui-dialog ${t}`,"data-dsh-animate-in":"dialog",onCancel:i=>{i.preventDefault(),e()},onClick:i=>{i.target===i.currentTarget&&e()}})}function u({trigger:t,children:r}){let e=o.useId();return o.createElement(o.Fragment,null,o.createElement(a,{popoverTarget:e,variant:"secondary",size:"xs"},t),o.createElement("div",{id:e,popover:"auto",className:"dsh-core-ui-popover","data-dsh-animate-in":"popover"},r))}return{Button:a,Input:s,Dialog:n,Popover:u}}var l=`.dsh-core-ui-button {
+(()=>{function p(o){function s({className:r="",type:t="button",variant:e="ghost",size:n="icon-sm",...u}){return o.createElement("button",{...u,type:t,"data-slot":"button","data-variant":e,"data-size":n,className:`dsh-core-ui-button ${r}`})}function d({className:r="",type:t="text",...e}){return o.createElement("input",{...e,type:t,"data-slot":"input",className:`dsh-core-ui-input ${r}`})}function a({className:r="",initialFocusRef:t,onDismiss:e,...n}){let u=o.useRef(null);return o.useLayoutEffect(()=>{let i=u.current;return i?.showModal(),t?.current?.focus(),()=>{i?.close()}},[t]),o.createElement("dialog",{...n,ref:u,role:"dialog","aria-modal":"true",className:`dsh-core-ui-dialog ${r}`,"data-dsh-animate-in":"dialog",onCancel:i=>{i.preventDefault(),e()},onClick:i=>{i.target===i.currentTarget&&e()}})}function c({trigger:r,children:t}){let e=o.useId();return o.createElement(o.Fragment,null,o.createElement(s,{popoverTarget:e,variant:"secondary",size:"xs"},r),o.createElement("div",{id:e,popover:"auto",className:"dsh-core-ui-popover","data-dsh-animate-in":"popover"},t))}function b({className:r="",type:t="button",isActive:e=!1,...n}){return o.createElement("button",{...n,type:t,"data-slot":"sidebar-menu-button","data-active":e,className:`dsh-core-ui-sidebar-menu-button ${r}`})}function m({label:r,children:t,...e}){return o.createElement("details",{...e,"data-slot":"sidebar-group","data-dsh-animate-in":"disclosure"},o.createElement("summary",null,r),o.createElement("div",{"data-dsh-disclosure-content":""},t))}return{Button:s,Input:d,Dialog:a,Popover:c,SidebarMenuButton:b,SidebarGroup:m}}var l=`.dsh-core-ui-button {
   appearance: none;
   display: inline-flex;
   flex: none;
@@ -92,4 +92,32 @@
   line-height: 20px;
   pointer-events: auto;
 }
-`;window.__ModuleLoader__.load({id:"@local/dsh-core-ui",factory(o){let a=c(o("react"));return{apply(s){s.effect(()=>{let n=document.createElement("style");return n.dataset.dshCoreUi="",n.textContent=l,document.head.append(n),()=>n.remove()},"core ui: component styles"),s.reflect.provide("coreUi",a)}}}});})();
+.dsh-core-ui-sidebar-menu-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  min-height: 32px;
+  border: 0;
+  border-radius: var(--dsw-radius-sm, 6px);
+  padding: 4px 8px;
+  background: transparent;
+  color: inherit;
+  text-align: start;
+  font: inherit;
+  cursor: pointer;
+}
+.dsh-core-ui-sidebar-menu-button:hover,
+.dsh-core-ui-sidebar-menu-button[data-active="true"] {
+  background: var(--dsw-alias-interactive-bg-hover);
+  color: var(--dsw-alias-label-primary);
+}
+.dsh-core-ui-sidebar-menu-button[data-active="true"] {
+  font-weight: 500;
+}
+.dsh-core-ui-sidebar-menu-button:focus-visible {
+  outline: 2px solid var(--dsw-alias-state-business-primary);
+  outline-offset: -2px;
+}
+`;window.__ModuleLoader__.load({id:"@local/dsh-core-ui",factory(o){let s=p(o("react"));return{apply(d){d.effect(()=>{let a=document.createElement("style");return a.dataset.dshCoreUi="",a.textContent=l,document.head.append(a),()=>a.remove()},"core ui: component styles"),d.reflect.provide("coreUi",s)}}}});})();

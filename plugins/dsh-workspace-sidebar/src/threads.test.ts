@@ -1,0 +1,52 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { groupThreads, type Session, type SessionList, type WorkspaceList } from "./threads.ts";
+
+function session(id: string, updatedAt: number, cwd = "/dev/sidecar"): Session {
+  return { id, displayTitle: id, cwd, blank: false, updatedAt, retainedBy: {} };
+}
+
+const workspaces: WorkspaceList = {
+  phase: "ready",
+  items: [{ id: "dev", title: "Workbench", sessionIds: ["Build API", "Sidebar"] }],
+  archivedSessionIds: ["Archived"],
+};
+
+const rows = [
+  session("Build API", 1),
+  session("Sidebar", 2),
+  session("Other project", 3),
+  session("Archived", 4),
+  { ...session("Child", 5), origin: "subagent" },
+  { ...session("Empty", 6), blank: true },
+  { ...session("New thread", 7, "/dev/preview"), blank: true, retainedBy: { mainView: 1 } },
+];
+
+const sessions: SessionList = {
+  phase: "ready",
+  ids: rows.map((row) => row.id),
+  byId: Object.fromEntries(rows.map((row) => [row.id, row])),
+};
+
+test("groups workspaces and unfiled folders, showing visible drafts and newest threads first", () => {
+  const groups = groupThreads(workspaces, sessions, "");
+
+  assert.deepEqual(
+    groups.map((group) => [group.title, ...group.sessions.map((item) => item.id)]),
+    [
+      ["Workbench", "Sidebar", "Build API"],
+      ["sidecar", "Other project"],
+      ["preview", "New thread"],
+    ],
+  );
+});
+
+test("filters across title and workspace without losing the group", () => {
+  assert.deepEqual(
+    groupThreads(workspaces, sessions, "WORKBENCH api").flatMap((group) =>
+      group.sessions.map((item) => item.id),
+    ),
+    ["Build API"],
+  );
+  assert.deepEqual(groupThreads(workspaces, sessions, "no match"), []);
+});
