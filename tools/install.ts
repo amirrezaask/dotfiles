@@ -229,6 +229,7 @@ function main(): void {
   const home = homedir();
   const globals = [".agents", ".codex", ".claude"].map((name) => join(home, name));
 
+  // DeepSeek Harness discovers the shared ~/.agents/skills links by default.
   const destinations = [
     ...globals.map((path) => join(path, "skills")),
     join(home, ".cursor", "skills-cursor"),

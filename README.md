@@ -108,6 +108,9 @@ The installer links `AGENTS.md` into `~/.agents`,
 `~/.codex`, and `~/.claude`. Each skill links separately into those hosts' skills
 folders and Cursor's `~/.cursor/skills-cursor/`. It never replaces the whole
 skills directory. Edits propagate through symlinks; rerun after catalog changes.
+DeepSeek Harness discovers these skills through `~/.agents/skills/` with its
+[default filesystem discovery](docs/specs/agent-installation.spec.md#requirements);
+no separate install or plugin is needed.
 
 It also sets `autoCompactWindow` to 300000 in `~/.claude/settings.json` when it is
 unset, so Claude sessions compact themselves at about 300K tokens, guided by the

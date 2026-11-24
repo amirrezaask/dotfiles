@@ -20,13 +20,13 @@ import { fileURLToPath } from "node:url";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const installer = join(root, "tools", "install.ts");
 
-const skill = readdirSync(join(root, "skills"))
-  .sort()
-  .find(
-    (name) =>
-      !["agentic-memory", "factory", "change-review"].includes(name) &&
-      existsSync(join(root, "skills", name, "SKILL.md")),
-  );
+const skillNames = readdirSync(join(root, "skills"))
+  .filter((name) => existsSync(join(root, "skills", name, "SKILL.md")))
+  .sort();
+
+const skill = skillNames.find(
+  (name) => !["agentic-memory", "factory", "change-review"].includes(name),
+);
 
 assert.ok(skill);
 
@@ -79,6 +79,23 @@ test("installs individual skills and globals; repeated installs preserve unrelat
     assert.equal(existsSync(join(home, ".agents", ".gitignore")), true);
     assert.equal(invoke(home).status, 0);
     assert.equal(readFileSync(join(base, "unrelated"), "utf8"), "keep");
+  }));
+
+test("installs the full catalog in the shared skills directory DeepSeek Harness scans", () =>
+  isolated((home) => {
+    const base = join(home, ".agents", "skills");
+    const installed = invoke(home);
+    assert.equal(installed.status, 0, installed.stderr);
+    assert.deepEqual(readdirSync(base).sort(), skillNames);
+
+    for (const name of skillNames) {
+      assert.equal(readlinkSync(join(base, name)), join(root, "skills", name));
+      assert.ok(existsSync(join(base, name, "SKILL.md")));
+    }
+
+    const repeated = invoke(home);
+    assert.equal(repeated.status, 0, repeated.stderr);
+    assert.equal(repeated.stdout, "");
   }));
 
 test("collisions fail preflight without changing globals or existing content", () =>
