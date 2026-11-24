@@ -1,12 +1,30 @@
-import type { ComponentProps, ComponentType, ReactNode } from "react";
-import { groupThreads, type SessionList, type WorkspaceList } from "./threads.ts";
+import type { ComponentProps, ComponentType, HTMLAttributes, ReactNode } from "react";
+import {
+  groupThreads,
+  recentlyUpdated,
+  type Session,
+  type SessionList,
+  type WorkspaceList,
+} from "./threads.ts";
 import css from "./sidebar.css";
 
 type Selector<Value> = <Selected>(select: (value: Value) => Selected) => Selected;
 
+const viewMenu = { kind: "amirreza-ui-sidebar-left.view", value: {} } as const;
+
+const views = [
+  { id: "workspace", label: "Group by workspace" },
+  { id: "recent", label: "Recently updated" },
+] as const;
+
+type View = (typeof views)[number]["id"];
+
+type MenuTrigger = Pick<HTMLAttributes<HTMLElement>, "onContextMenu" | "onKeyDown" | "tabIndex">;
+
 type SidebarProps = {
   collapsed: boolean;
   drawer: boolean;
+  useContextMenu(): { getTriggerProps(target: typeof viewMenu): MenuTrigger };
   useSessions: Selector<SessionList>;
   useWorkspaces: Selector<WorkspaceList>;
   usePanelInfo: Selector<{ activePanelId: string | null }>;
@@ -15,6 +33,15 @@ type SidebarProps = {
 type Dispose = () => void;
 
 type ClientContext = {
+  effect(setup: () => Dispose, name: string): void;
+  contextMenus: {
+    register(contribution: {
+      id: string;
+      target: typeof viewMenu.kind;
+      order: number;
+      resolve(): { id: string; label: string; disabled: boolean; run(): void }[];
+    }): Dispose;
+  };
   coreUi: {
     Button: ComponentType<ComponentProps<"button">>;
     Input: ComponentType<ComponentProps<"input">>;
@@ -77,13 +104,46 @@ window.__ModuleLoader__.load({
     }
 
     return {
-      inject: ["slots", "layout", "uiWorkspace", "coreUi"],
+      inject: ["slots", "layout", "uiWorkspace", "coreUi", "contextMenus"],
       apply(ctx) {
         const { Button, Input, SidebarMenuButton, SidebarGroup } = ctx.coreUi;
+        let view: View = "workspace";
+        const listeners = new Set<() => void>();
+        const getView = () => view;
+
+        function subscribe(listener: () => void) {
+          listeners.add(listener);
+
+          return () => {
+            listeners.delete(listener);
+          };
+        }
+
+        ctx.effect(
+          () =>
+            ctx.contextMenus.register({
+              id: viewMenu.kind,
+              target: viewMenu.kind,
+              order: 0,
+              resolve: () =>
+                views.map(({ id, label }) => ({
+                  id,
+                  label: view === id ? `${label} (current)` : label,
+                  disabled: view === id,
+                  run() {
+                    view = id;
+
+                    for (const listener of listeners) listener();
+                  },
+                })),
+            }),
+          "Threads: view options",
+        );
 
         function Threads({
           collapsed,
           drawer,
+          useContextMenu,
           useSessions,
           useWorkspaces,
           usePanelInfo,
@@ -92,6 +152,9 @@ window.__ModuleLoader__.load({
           const workspaces = useWorkspaces((snapshot) => snapshot);
           const panel = usePanelInfo((info) => info.activePanelId);
           const [query, setQuery] = React.useState("");
+          const flat = React.useSyncExternalStore(subscribe, getView) === "recent";
+          const { getTriggerProps } = useContextMenu();
+          const menu = getTriggerProps(viewMenu);
           const ready = sessions.phase === "ready" && workspaces.phase === "ready";
 
           const groups = React.useMemo(
@@ -124,6 +187,33 @@ window.__ModuleLoader__.load({
             };
           }, [openDrawer]);
 
+          function renderRows(rows: readonly Session[]) {
+            return (
+              <ul className={flat ? "dsh-threads-list dsh-threads-list-flat" : "dsh-threads-list"}>
+                {rows.map((session) => {
+                  const active = panel === null && Boolean(session.retainedBy.mainView);
+
+                  const label = session.displayTitle || "New thread";
+
+                  return (
+                    <li key={session.id}>
+                      <SidebarMenuButton
+                        className="dsh-threads-row"
+                        isActive={active}
+                        aria-current={active ? "page" : undefined}
+                        title={label}
+                        onClick={() => ctx.uiWorkspace.openSession(session.id)}
+                      >
+                        <Icon name="thread" />
+                        <span className="dsh-threads-name">{label}</span>
+                      </SidebarMenuButton>
+                    </li>
+                  );
+                })}
+              </ul>
+            );
+          }
+
           return (
             <div
               ref={frameRef}
@@ -138,7 +228,18 @@ window.__ModuleLoader__.load({
                 ctx.layout.toggleSidebar();
               }}
             >
-              <nav className="dsh-threads" aria-label="Threads" data-compact={compact}>
+              <nav
+                {...menu}
+                className="dsh-threads"
+                aria-label="Threads"
+                data-compact={compact}
+                onContextMenu={(event) => {
+                  if (!(event.target instanceof HTMLInputElement)) menu.onContextMenu?.(event);
+                }}
+                onKeyDown={(event) => {
+                  if (!(event.target instanceof HTMLInputElement)) menu.onKeyDown?.(event);
+                }}
+              >
                 <style>{css}</style>
                 <header className="dsh-threads-header">
                   <div className="dsh-threads-identity">
@@ -170,8 +271,8 @@ window.__ModuleLoader__.load({
                   <>
                     <div className="dsh-threads-body">
                       <h2 className="dsh-threads-section">
-                        {filtering ? "Search results" : "Projects"}
-                        <span>{ready ? groups.length : "–"}</span>
+                        {filtering ? "Search results" : flat ? "Recently updated" : "Projects"}
+                        <span>{ready ? (flat ? count : groups.length) : "–"}</span>
                       </h2>
                       {!ready ? (
                         <p className="dsh-threads-empty" role="status">
@@ -184,6 +285,8 @@ window.__ModuleLoader__.load({
                             ? "Try a thread title or project name."
                             : "Your threads will appear here."}
                         </div>
+                      ) : flat ? (
+                        renderRows(recentlyUpdated(groups))
                       ) : (
                         groups.map((group) => (
                           <SidebarGroup
@@ -204,29 +307,7 @@ window.__ModuleLoader__.load({
                               </>
                             }
                           >
-                            <ul className="dsh-threads-list">
-                              {group.sessions.map((session) => {
-                                const active =
-                                  panel === null && Boolean(session.retainedBy.mainView);
-
-                                const label = session.displayTitle || "New thread";
-
-                                return (
-                                  <li key={session.id}>
-                                    <SidebarMenuButton
-                                      className="dsh-threads-row"
-                                      isActive={active}
-                                      aria-current={active ? "page" : undefined}
-                                      title={label}
-                                      onClick={() => ctx.uiWorkspace.openSession(session.id)}
-                                    >
-                                      <Icon name="thread" />
-                                      <span className="dsh-threads-name">{label}</span>
-                                    </SidebarMenuButton>
-                                  </li>
-                                );
-                              })}
-                            </ul>
+                            {renderRows(group.sessions)}
                           </SidebarGroup>
                         ))
                       )}

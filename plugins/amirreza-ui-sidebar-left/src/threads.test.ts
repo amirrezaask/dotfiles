@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { groupThreads, type Session, type SessionList, type WorkspaceList } from "./threads.ts";
+import {
+  groupThreads,
+  recentlyUpdated,
+  type Session,
+  type SessionList,
+  type WorkspaceList,
+} from "./threads.ts";
 
 function session(id: string, updatedAt: number, cwd = "/dev/sidecar"): Session {
   return { id, displayTitle: id, cwd, blank: false, updatedAt, retainedBy: {} };
@@ -49,4 +55,21 @@ test("filters across title and workspace without losing the group", () => {
     ["Build API"],
   );
   assert.deepEqual(groupThreads(workspaces, sessions, "no match"), []);
+});
+
+test("shows one globally sorted list of the same visible threads, newest first", () => {
+  const groups = groupThreads(workspaces, sessions, "");
+
+  assert.deepEqual(
+    recentlyUpdated(groups).map((item) => item.id),
+    ["New thread", "Other project", "Sidebar", "Build API"],
+  );
+  assert.deepEqual(
+    groups[0]?.sessions.map((item) => item.id),
+    ["Sidebar", "Build API"],
+  );
+  assert.deepEqual(
+    recentlyUpdated(groupThreads(workspaces, sessions, "workbench api")).map((item) => item.id),
+    ["Build API"],
+  );
 });

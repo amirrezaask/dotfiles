@@ -22,6 +22,14 @@ export type WorkspaceList = {
 
 type Group = { id: string; title: string; path?: string; sessions: Session[] };
 
+function newestFirst(a: Session, b: Session) {
+  return b.updatedAt - a.updatedAt;
+}
+
+export function recentlyUpdated(groups: readonly Group[]) {
+  return groups.flatMap((group) => group.sessions).sort(newestFirst);
+}
+
 export function groupThreads(workspaces: WorkspaceList, sessions: SessionList, query: string) {
   const groups = new Map<string, Group>();
   const memberships = new Map<string, Group>();
@@ -63,7 +71,7 @@ export function groupThreads(workspaces: WorkspaceList, sessions: SessionList, q
 
   return [...groups.values()].flatMap((group) => {
     if (!group.sessions.length) return [];
-    group.sessions.sort((a, b) => b.updatedAt - a.updatedAt);
+    group.sessions.sort(newestFirst);
 
     return [group];
   });

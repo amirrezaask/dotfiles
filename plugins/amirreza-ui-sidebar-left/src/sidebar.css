@@ -122,6 +122,11 @@
   padding: 0 0 0 8px;
   list-style: none;
 }
+.dsh-threads-list-flat {
+  margin-inline-start: 0;
+  border-inline-start: 0;
+  padding-inline-start: 0;
+}
 .dsh-threads-list .dsh-threads-row {
   min-height: 31px;
   color: var(--threads-muted);
