@@ -1,0 +1,8 @@
+node_modules/
+.worktrees/
+.work/
+.env
+.env.*
+.npmrc
+.credentials.yaml
+.DS_Store

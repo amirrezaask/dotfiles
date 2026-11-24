@@ -1,0 +1,11 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "ignorePatterns": [
+    ".worktrees/**",
+    "plugins/**",
+    "profiles/**/cordis.patch.yml",
+    "tools/desktop/*.yml",
+    "tools/desktop/*.yaml",
+    "tools/oxlint/anti-slop/**"
+  ]
+}

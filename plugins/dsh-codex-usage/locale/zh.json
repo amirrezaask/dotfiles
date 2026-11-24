@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Codex 用量",
+    "description": "在输入框下方显示 ChatGPT Codex 订阅的剩余额度。使用本地 Codex CLI 的 ChatGPT 登录状态，约每分钟查询一次。"
+  }
+}

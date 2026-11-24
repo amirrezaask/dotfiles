@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Codex usage",
+    "description": "Shows how much of your ChatGPT Codex subscription quota is left under the composer. Uses the local Codex CLI’s ChatGPT sign-in and checks about once a minute."
+  }
+}

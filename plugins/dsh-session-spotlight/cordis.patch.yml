@@ -1,0 +1,4 @@
+- insert:
+    - id: session-spotlight
+      name: "@local/dsh-session-spotlight"
+      config: {}

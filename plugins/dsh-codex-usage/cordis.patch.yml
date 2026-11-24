@@ -1,0 +1,4 @@
+- insert:
+    - id: codex-usage
+      name: '@local/dsh-codex-usage'
+      config: {}
