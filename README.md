@@ -42,17 +42,19 @@ The Session Spotlight snapshot is based on commit `75eb9d0bafd61808667d7cd017860
 
 ## Core UI and animations
 
-Session Spotlight and Codex Usage require `dsh-core-ui` in their profiles. Core UI adapts [shadcn/ui Button and Input](https://ui.shadcn.com/docs/components) to DSH theme tokens with scoped CSS. Its Dialog and Popover wrap native elements to keep keyboard handling, focus, dismissal, and top-layer positioning native.
+Session Spotlight and Codex Usage require `amirreza-ui-core` in their profiles. Core UI adapts [shadcn/ui Button and Input](https://ui.shadcn.com/docs/components) to DSH theme tokens with scoped CSS. Its Dialog and Popover wrap native elements to keep keyboard handling, focus, dismissal, and top-layer positioning native.
 
 Core UI's overlays opt into [Motion](https://motion.dev/) automatically: Session Spotlight fades and scales in, and the Codex Usage reset popover slides and fades in. Remove `dsh-core-animations` from the profile to turn off both effects without removing Core UI. Motion also honors the system's Reduce Motion setting.
 
-To use Core UI in another plugin, add `@local/dsh-core-ui` to the client manifest’s `inject` list and add `coreUi` to the client factory’s `inject` list. The components are available at `ctx.coreUi`. Plugins with their own native dialogs or popovers can still use `data-dsh-animate-in="dialog"` or `data-dsh-animate-in="popover"` directly.
+To use Core UI in another plugin, add `@local/amirreza-ui-core` to the client manifest’s `inject` list and add `coreUi` to the client factory’s `inject` list. The components are available at `ctx.coreUi`. Plugins with their own native dialogs or popovers can still use `data-dsh-animate-in="dialog"` or `data-dsh-animate-in="popover"` directly.
 
 Both clients are bundled for offline use. After editing one, run `npm ci --prefix plugins/<plugin>` and `npm run build --prefix plugins/<plugin>`, then commit the rebuilt bundle.
 
 ## Threads sidebar
 
 The profile’s Threads sidebar is inspired by [T3 Code](https://t3.codes/). It groups threads by workspace or folder, with inline search, an active thread marker, and expandable groups. It uses Core UI’s shadcn sidebar controls and Core Animations’ disclosure preset, which honors Reduce Motion. The plugin replaces the entire left sidebar, including the stock navigation and workspace controls. DSH still handles resizing and the narrow-screen drawer. Remove `amirreza-ui-sidebar-left` from the saved profile to restore the stock sidebar.
+
+The sidebar uses Core UI’s reusable `SearchInput` and `SidebarThreadCard`. Cards show the workspace, last update or live activity, and a recorded worktree branch when available.
 
 Right-click the Threads sidebar (or press Shift+F10 when it is focused) to switch between **Group by workspace** and **Recently updated**, a single newest-first list. Search works in both views.
 

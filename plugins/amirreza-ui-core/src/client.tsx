@@ -18,7 +18,7 @@ declare const window: Window & {
 };
 
 window.__ModuleLoader__.load({
-  id: "@local/dsh-core-ui",
+  id: "@local/amirreza-ui-core",
   factory(require) {
     const components = createComponents(require("react"));
 

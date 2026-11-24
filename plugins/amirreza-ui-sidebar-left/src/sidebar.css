@@ -5,8 +5,6 @@
 .dsh-threads {
   --threads-muted: var(--dsw-alias-label-secondary, #71717a);
   --threads-border: var(--dsw-alias-border-l4, #e4e4e7);
-  --threads-card: var(--dsw-alias-bg-base, Canvas);
-  --threads-selected: color-mix(in srgb, var(--threads-card) 85%, currentColor 15%);
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
@@ -18,36 +16,11 @@
   line-height: 1.4;
 }
 .dsh-threads-header {
-  display: grid;
-  gap: 10px;
-  padding: 14px 12px 12px;
-  border-bottom: 1px solid var(--threads-border);
-}
-.dsh-threads-identity {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 9px;
-  min-height: 32px;
-  padding-inline-start: 2px;
-}
-.dsh-threads-search {
-  position: relative;
-  min-width: 0;
-}
-.dsh-threads-search > svg {
-  position: absolute;
-  inset-inline-start: 9px;
-  top: 50%;
-  translate: 0 -50%;
-  color: var(--threads-muted);
-  pointer-events: none;
-}
-.dsh-threads-search > input {
-  min-height: 32px;
-  padding-inline-start: 32px;
-  border-color: var(--threads-border);
-  background: var(--threads-card);
+  gap: 6px;
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--threads-border);
 }
 .dsh-threads-body {
   flex: 1 1 auto;
@@ -117,23 +90,17 @@
   font-weight: 400;
 }
 .dsh-threads-list {
-  margin: 2px 0 6px 14px;
-  border-inline-start: 1px solid var(--threads-border);
-  padding: 0 0 0 8px;
+  display: grid;
+  gap: 2px;
+  margin: 2px 0 8px 6px;
+  padding: 0;
   list-style: none;
 }
 .dsh-threads-list-flat {
   margin-inline-start: 0;
-  border-inline-start: 0;
-  padding-inline-start: 0;
 }
-.dsh-threads-list .dsh-threads-row {
-  min-height: 31px;
-  color: var(--threads-muted);
-}
-.dsh-threads-list .dsh-threads-row[data-active="true"] {
-  background: var(--threads-selected);
-  color: var(--dsw-alias-label-primary, CanvasText);
+.dsh-threads-list > li {
+  min-width: 0;
 }
 .dsh-threads-empty {
   margin: 4px;
@@ -160,10 +127,7 @@
   font-size: 11px;
 }
 .dsh-threads[data-compact="true"] .dsh-threads-header {
-  justify-items: center;
+  justify-content: center;
   padding-inline: 0;
   border-bottom: 0;
-}
-.dsh-threads[data-compact="true"] .dsh-threads-identity {
-  padding-inline-start: 0;
 }

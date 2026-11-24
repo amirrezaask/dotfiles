@@ -7,6 +7,14 @@ type ButtonProps = ComponentProps<"button"> & {
 
 type SidebarMenuButtonProps = ComponentProps<"button"> & { isActive?: boolean };
 
+type SidebarThreadCardProps = Omit<SidebarMenuButtonProps, "children" | "title"> & {
+  title: string;
+  workspace: string;
+  badge: { initials: string; tone: number };
+  activity: ReactNode;
+  detail?: ReactNode;
+};
+
 type DialogProps = Omit<ComponentProps<"dialog">, "open" | "ref" | "onCancel" | "onClick"> & {
   initialFocusRef?: RefObject<HTMLElement | null>;
   onDismiss: () => void;
@@ -45,6 +53,26 @@ export function createComponents(React: typeof import("react")) {
         data-slot="input"
         className={`dsh-core-ui-input ${className}`}
       />
+    );
+  }
+
+  function SearchInput(props: Omit<ComponentProps<"input">, "type">) {
+    return (
+      <span className="dsh-core-ui-search">
+        <svg
+          aria-hidden="true"
+          width="16"
+          height="16"
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+        >
+          <path d="M8.5 14a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11z M13 13l4 4" />
+        </svg>
+        <Input {...props} type="search" />
+      </span>
     );
   }
 
@@ -113,6 +141,34 @@ export function createComponents(React: typeof import("react")) {
     );
   }
 
+  function SidebarThreadCard({
+    title,
+    workspace,
+    badge,
+    activity,
+    detail,
+    className = "",
+    ...props
+  }: SidebarThreadCardProps) {
+    return (
+      <SidebarMenuButton
+        {...props}
+        title={title}
+        className={`dsh-core-ui-thread-card ${className}`}
+      >
+        <span className="dsh-core-ui-thread-meta">
+          <span className="dsh-core-ui-thread-mark" data-tone={badge.tone} aria-hidden="true">
+            {badge.initials}
+          </span>
+          <span className="dsh-core-ui-thread-text">{workspace}</span>
+          {activity}
+        </span>
+        <span className="dsh-core-ui-thread-text dsh-core-ui-thread-title">{title}</span>
+        {detail && <span className="dsh-core-ui-thread-detail">{detail}</span>}
+      </SidebarMenuButton>
+    );
+  }
+
   function SidebarGroup({
     label,
     children,
@@ -126,5 +182,14 @@ export function createComponents(React: typeof import("react")) {
     );
   }
 
-  return { Button, Input, Dialog, Popover, SidebarMenuButton, SidebarGroup };
+  return {
+    Button,
+    Input,
+    SearchInput,
+    Dialog,
+    Popover,
+    SidebarMenuButton,
+    SidebarThreadCard,
+    SidebarGroup,
+  };
 }

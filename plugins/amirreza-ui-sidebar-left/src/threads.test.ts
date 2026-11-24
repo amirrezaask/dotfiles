@@ -3,6 +3,10 @@ import { test } from "node:test";
 import {
   groupThreads,
   recentlyUpdated,
+  recordedBranch,
+  threadActivity,
+  threadAge,
+  workspaceMark,
   type Session,
   type SessionList,
   type WorkspaceList,
@@ -14,7 +18,7 @@ function session(id: string, updatedAt: number, cwd = "/dev/sidecar"): Session {
 
 const workspaces: WorkspaceList = {
   phase: "ready",
-  items: [{ id: "dev", title: "Workbench", sessionIds: ["Build API", "Sidebar"] }],
+  items: [{ workspaceId: "dev", title: "Workbench", sessionIds: ["Build API", "Sidebar"] }],
   archivedSessionIds: ["Archived"],
 };
 
@@ -72,4 +76,48 @@ test("shows one globally sorted list of the same visible threads, newest first",
     recentlyUpdated(groupThreads(workspaces, sessions, "workbench api")).map((item) => item.id),
     ["Build API"],
   );
+});
+
+test("formats compact thread ages without showing negative elapsed time", () => {
+  const now = 4 * 1440 * 60_000;
+
+  assert.equal(threadAge(now + 4000, now), "Now");
+  assert.equal(threadAge(now - 24 * 60_000, now), "24m");
+  assert.equal(threadAge(now - 120 * 60_000, now), "2h");
+  assert.equal(threadAge(now - 1440 * 60_000, now), "1d");
+});
+
+test("makes a short, stable workspace badge", () => {
+  const mark = workspaceMark("harbor-api");
+
+  assert.equal(mark.initials, "HA");
+  assert.equal(workspaceMark("harbor-api").tone, mark.tone);
+  assert.equal(workspaceMark("harbor").initials, "HA");
+});
+
+test("prefers pending activity to running or unread completion", () => {
+  const row = { ...session("Active", 1), running: true };
+
+  assert.equal(
+    threadActivity(row, {
+      running: true,
+      pendingInteraction: { kind: "approval" },
+      completionUnread: true,
+    })?.label,
+    "Approval",
+  );
+  assert.equal(threadActivity(row, undefined)?.label, "Running");
+  assert.equal(threadActivity(row, { running: false, completionUnread: true })?.label, "Finished");
+});
+
+test("only shows a recorded branch for the thread’s own checkout", () => {
+  const row = session("Sidebar", 1);
+
+  const worktree = [
+    { worktree: { path: "/other", branch: "feat-other" } },
+    { worktree: { path: "/dev/sidecar", branch: "feat-sidebar" } },
+  ];
+
+  assert.equal(recordedBranch(row), undefined);
+  assert.equal(recordedBranch({ ...row, projectionValues: { worktree } }), "feat-sidebar");
 });

@@ -42,7 +42,7 @@
         "@deepseek-ai/dsh-client-ui-layout",
         "@deepseek-ai/dsh-client-ui-workspace",
         "@deepseek-ai/dsh-client-ui-session",
-        "@local/dsh-core-ui"
+        "@local/amirreza-ui-core"
       ]
     }
   }

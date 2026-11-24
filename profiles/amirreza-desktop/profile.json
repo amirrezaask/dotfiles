@@ -2,7 +2,7 @@
   "template": "web",
   "plugins": [
     "dsh-core-animations",
-    "dsh-core-ui",
+    "amirreza-ui-core",
     "dsh-codex-usage",
     "dsh-session-spotlight",
     "amirreza-ui-sidebar-left"

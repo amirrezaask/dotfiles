@@ -1,4 +1,0 @@
-- insert:
-    - id: core-ui
-      name: "@local/dsh-core-ui"
-      config: {}

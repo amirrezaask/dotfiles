@@ -1,0 +1,4 @@
+- insert:
+    - id: amirreza-ui-core
+      name: "@local/amirreza-ui-core"
+      config: {}

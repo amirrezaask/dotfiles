@@ -1,12 +1,10 @@
-"use strict";(()=>{function $(d,e){return e.updatedAt-d.updatedAt}function j(d){return d.flatMap(e=>e.sessions).sort($)}function A(d,e,v){let i=new Map,s=new Map,w=new Set(d.archivedSessionIds),x=v.trim().toLowerCase().split(/\s+/u).filter(Boolean);for(let r of d.items){let a={id:`workspace:${r.id}`,title:r.title,sessions:[]};for(let n of r.sessionIds)s.set(n,a);i.set(a.id,a)}for(let r of e.ids){let a=e.byId[r];if(!a||w.has(r)||a.origin==="subagent"||a.blank&&!a.retainedBy.mainView)continue;let n=a.cwd,h=`folder:${n??""}`,c=s.get(r)??i.get(h)??{id:h,title:n?.split(/[/\\]/u).filter(Boolean).at(-1)??"Other threads",path:n,sessions:[]},S=`${c.title} ${n??""} ${a.displayTitle}`.toLowerCase();x.every(k=>S.includes(k))&&(c.sessions.push(a),i.set(c.id,c))}return[...i.values()].flatMap(r=>r.sessions.length?(r.sessions.sort($),[r]):[])}var W=`.dsh-threads-frame {
+"use strict";(()=>{function G(r,e){switch(e?.pendingInteraction?.kind){case"approval":return{label:"Approval",tone:"warning"};case"plan-review":return{label:"Review",tone:"warning"};case"question":return{label:"Question",tone:"warning"}}if(e?.running??r.running)return{label:"Running",tone:"running"};if(e?.completionUnread)return{label:"Finished",tone:"finished"}}function U(r){return r.projectionValues?.worktree?.findLast(({worktree:e})=>e.path===r.cwd)?.worktree.branch}function q(r,e){let d=Math.floor((e-r)/6e4);return d<1?"Now":d<60?`${d}m`:d<1440?`${Math.floor(d/60)}h`:`${Math.floor(d/1440)}d`}function F(r){let e=r.match(/[\p{L}\p{N}]+/gu)??[],d=e.length>1?e.slice(0,2).map(n=>Array.from(n)[0]).join(""):Array.from(e[0]??"\u2013").slice(0,2).join(""),o=0;for(let n of r)o=(o*31+(n.codePointAt(0)??0))%4;return{initials:d.toUpperCase(),tone:o}}function K(r,e){return e.updatedAt-r.updatedAt}function O(r){return r.flatMap(e=>e.sessions).sort(K)}function Q(r,e,d){let o=new Map,n=new Map,v=new Set(r.archivedSessionIds),x=d.trim().toLowerCase().split(/\s+/u).filter(Boolean);for(let a of r.items){let i={id:`workspace:${a.workspaceId}`,title:a.title,sessions:[]};for(let l of a.sessionIds)n.set(l,i);o.set(i.id,i)}for(let a of e.ids){let i=e.byId[a];if(!i||v.has(a)||i.origin==="subagent"||i.blank&&!i.retainedBy.mainView)continue;let l=i.cwd,u=`folder:${l??""}`,h=n.get(a)??o.get(u)??{id:u,title:l?.split(/[/\\]/u).filter(Boolean).at(-1)??"Other threads",path:l,sessions:[]},S=`${h.title} ${l??""} ${i.displayTitle}`.toLowerCase();x.every(k=>S.includes(k))&&(h.sessions.push(i),o.set(h.id,h))}return[...o.values()].flatMap(a=>a.sessions.length?(a.sessions.sort(K),[a]):[])}var Y=`.dsh-threads-frame {
   height: 100%;
   min-height: 0;
 }
 .dsh-threads {
   --threads-muted: var(--dsw-alias-label-secondary, #71717a);
   --threads-border: var(--dsw-alias-border-l4, #e4e4e7);
-  --threads-card: var(--dsw-alias-bg-base, Canvas);
-  --threads-selected: color-mix(in srgb, var(--threads-card) 85%, currentColor 15%);
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
@@ -18,36 +16,11 @@
   line-height: 1.4;
 }
 .dsh-threads-header {
-  display: grid;
-  gap: 10px;
-  padding: 14px 12px 12px;
-  border-bottom: 1px solid var(--threads-border);
-}
-.dsh-threads-identity {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 9px;
-  min-height: 32px;
-  padding-inline-start: 2px;
-}
-.dsh-threads-search {
-  position: relative;
-  min-width: 0;
-}
-.dsh-threads-search > svg {
-  position: absolute;
-  inset-inline-start: 9px;
-  top: 50%;
-  translate: 0 -50%;
-  color: var(--threads-muted);
-  pointer-events: none;
-}
-.dsh-threads-search > input {
-  min-height: 32px;
-  padding-inline-start: 32px;
-  border-color: var(--threads-border);
-  background: var(--threads-card);
+  gap: 6px;
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--threads-border);
 }
 .dsh-threads-body {
   flex: 1 1 auto;
@@ -117,23 +90,17 @@
   font-weight: 400;
 }
 .dsh-threads-list {
-  margin: 2px 0 6px 14px;
-  border-inline-start: 1px solid var(--threads-border);
-  padding: 0 0 0 8px;
+  display: grid;
+  gap: 2px;
+  margin: 2px 0 8px 6px;
+  padding: 0;
   list-style: none;
 }
 .dsh-threads-list-flat {
   margin-inline-start: 0;
-  border-inline-start: 0;
-  padding-inline-start: 0;
 }
-.dsh-threads-list .dsh-threads-row {
-  min-height: 31px;
-  color: var(--threads-muted);
-}
-.dsh-threads-list .dsh-threads-row[data-active="true"] {
-  background: var(--threads-selected);
-  color: var(--dsw-alias-label-primary, CanvasText);
+.dsh-threads-list > li {
+  min-width: 0;
 }
 .dsh-threads-empty {
   margin: 4px;
@@ -160,11 +127,8 @@
   font-size: 11px;
 }
 .dsh-threads[data-compact="true"] .dsh-threads-header {
-  justify-items: center;
+  justify-content: center;
   padding-inline: 0;
   border-bottom: 0;
 }
-.dsh-threads[data-compact="true"] .dsh-threads-identity {
-  padding-inline-start: 0;
-}
-`;var I={kind:"amirreza-ui-sidebar-left.view",value:{}},O=[{id:"workspace",label:"Group by workspace"},{id:"recent",label:"Recently updated"}];window.__ModuleLoader__.load({id:"@local/amirreza-ui-sidebar-left",factory(d){let e=d("react"),v={panel:"M3 4h14v12H3z M8 4v12",folder:"M2 6a1 1 0 0 1 1-1h5l2 2h7a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z",search:"M8.5 14a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11z M13 13l4 4",thread:"M4 4h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H9l-4 3v-3H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z",chevron:"m6 8 4 4 4-4"};function i({name:s}){return e.createElement("svg",{"aria-hidden":"true",width:"16",height:"16",viewBox:"0 0 20 20",fill:"none",stroke:"currentColor",strokeWidth:"1.5",strokeLinecap:"round",strokeLinejoin:"round",className:`dsh-threads-${s}`},e.createElement("path",{d:v[s]}))}return{inject:["slots","layout","uiWorkspace","coreUi","contextMenus"],apply(s){let{Button:w,Input:x,SidebarMenuButton:r,SidebarGroup:a}=s.coreUi,n="workspace",h=new Set,c=()=>n;function S(o){return h.add(o),()=>{h.delete(o)}}s.effect(()=>s.contextMenus.register({id:I.kind,target:I.kind,order:0,resolve:()=>O.map(({id:o,label:u})=>({id:o,label:n===o?`${u} (current)`:u,disabled:n===o,run(){n=o;for(let M of h)M()}}))}),"Threads: view options");function k({collapsed:o,drawer:u,useContextMenu:M,useSessions:V,useWorkspaces:G,usePanelInfo:_}){let T=V(t=>t),C=G(t=>t),q=_(t=>t.activePanelId),[f,U]=e.useState(""),y=e.useSyncExternalStore(S,c)==="recent",{getTriggerProps:F}=M(),L=F(I),N=T.phase==="ready"&&C.phase==="ready",m=e.useMemo(()=>A(C,T,f),[C,T,f]),b=f.trim().length>0,P=m.reduce((t,l)=>t+l.sessions.length,0),g=o&&!u,p=u&&!o,B=g?"Expand Threads":"Collapse Threads",D=e.useRef(null);e.useEffect(()=>{if(!p)return;let t=document.querySelector("[data-sidebar-opener]"),l=window.requestAnimationFrame(()=>{D.current?.querySelector("[data-threads-toggle]")?.focus()});return()=>{window.cancelAnimationFrame(l),window.requestAnimationFrame(()=>{document.activeElement===document.body&&t?.focus()})}},[p]);function z(t){return e.createElement("ul",{className:y?"dsh-threads-list dsh-threads-list-flat":"dsh-threads-list"},t.map(l=>{let H=q===null&&!!l.retainedBy.mainView,E=l.displayTitle||"New thread";return e.createElement("li",{key:l.id},e.createElement(r,{className:"dsh-threads-row",isActive:H,"aria-current":H?"page":void 0,title:E,onClick:()=>s.uiWorkspace.openSession(l.id)},e.createElement(i,{name:"thread"}),e.createElement("span",{className:"dsh-threads-name"},E)))}))}return e.createElement("div",{ref:D,className:"dsh-threads-frame",role:p?"dialog":void 0,"aria-label":p?"Threads sidebar":void 0,"aria-modal":p||void 0,"data-shortcut-modal":p?"sidebar":void 0,onKeyDown:t=>{!p||t.key!=="Escape"||t.defaultPrevented||(t.preventDefault(),s.layout.toggleSidebar())}},e.createElement("nav",{...L,className:"dsh-threads","aria-label":"Threads","data-compact":g,onContextMenu:t=>{t.target instanceof HTMLInputElement||L.onContextMenu?.(t)},onKeyDown:t=>{t.target instanceof HTMLInputElement||L.onKeyDown?.(t)}},e.createElement("style",null,W),e.createElement("header",{className:"dsh-threads-header"},e.createElement("div",{className:"dsh-threads-identity"},!g&&e.createElement("strong",null,"Threads"),e.createElement(w,{"data-threads-toggle":"","aria-label":B,title:B,"aria-expanded":!o,onClick:()=>s.layout.toggleSidebar()},e.createElement(i,{name:"panel"}))),!g&&e.createElement("div",{className:"dsh-threads-search"},e.createElement(i,{name:"search"}),e.createElement(x,{type:"search","aria-label":"Search threads",placeholder:"Search threads\u2026",value:f,onChange:t=>U(t.currentTarget.value)}))),!g&&e.createElement(e.Fragment,null,e.createElement("div",{className:"dsh-threads-body"},e.createElement("h2",{className:"dsh-threads-section"},b?"Search results":y?"Recently updated":"Projects",e.createElement("span",null,N?y?P:m.length:"\u2013")),N?m.length===0?e.createElement("div",{className:"dsh-threads-empty",role:"status"},e.createElement("strong",null,b?"No matching threads":"No threads yet"),b?"Try a thread title or project name.":"Your threads will appear here."):y?z(j(m)):m.map(t=>e.createElement(a,{key:`${t.id}:${b}`,open:!0,className:"dsh-threads-group",label:e.createElement(e.Fragment,null,e.createElement(i,{name:"chevron"}),e.createElement(i,{name:"folder"}),e.createElement("span",{className:"dsh-threads-name",title:t.path??t.title},t.title),e.createElement("span",{className:"dsh-threads-count"},t.sessions.length))},z(t.sessions))):e.createElement("p",{className:"dsh-threads-empty",role:"status"},"Loading threads\u2026")),e.createElement("footer",{className:"dsh-threads-footer"},N&&`${P} ${P===1?"thread":"threads"}`))))}s.slots.inject("sidebar",()=>s.slots.register({name:"sidebar",id:"amirreza-ui-sidebar-left",priority:-1},k))}}}});})();
+`;var D={kind:"amirreza-ui-sidebar-left.view",value:{}},de=[{id:"workspace",label:"Group by workspace"},{id:"recent",label:"Recently updated"}];window.__ModuleLoader__.load({id:"@local/amirreza-ui-sidebar-left",factory(r){let e=r("react"),d={panel:"M3 4h14v12H3z M8 4v12",folder:"M2 6a1 1 0 0 1 1-1h5l2 2h7a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z",branch:"M6 7v6m8-5v1a5 5 0 0 1-5 5H8 M6 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm8-9a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",chevron:"m6 8 4 4 4-4"};function o({name:n}){return e.createElement("svg",{"aria-hidden":"true",width:"16",height:"16",viewBox:"0 0 20 20",fill:"none",stroke:"currentColor",strokeWidth:"1.5",strokeLinecap:"round",strokeLinejoin:"round",className:`dsh-threads-${n}`},e.createElement("path",{d:d[n]}))}return{inject:["slots","layout","uiWorkspace","coreUi","contextMenus"],apply(n){let{Button:v,SearchInput:x,SidebarThreadCard:a,SidebarGroup:i}=n.coreUi,l="workspace",u=new Set,h=()=>l;function S(p){return u.add(p),()=>{u.delete(p)}}n.effect(()=>n.contextMenus.register({id:D.kind,target:D.kind,order:0,resolve:()=>de.map(({id:p,label:g})=>({id:p,label:l===p?`${g} (current)`:g,disabled:l===p,run(){l=p;for(let M of u)M()}}))}),"Threads: view options");function k({collapsed:p,drawer:g,useContextMenu:M,useSessions:J,useSessionStatus:X,useWorkspaces:Z,usePanelInfo:R}){let T=J(t=>t),ee=X(t=>t),C=Z(t=>t),te=R(t=>t.activePanelId),[f,re]=e.useState(""),y=e.useSyncExternalStore(S,h)==="recent",{getTriggerProps:ne}=M(),L=ne(D),N=T.phase==="ready"&&C.phase==="ready",m=e.useMemo(()=>Q(C,T,f),[C,T,f]),b=f.trim().length>0,z=new Map(m.flatMap(t=>t.sessions.map(s=>[s.id,t.title]))),A=z.size,se=Date.now(),w=p&&!g,c=g&&!p,$=w?"Expand Threads":"Collapse Threads",j=e.useRef(null);e.useEffect(()=>{if(!c)return;let t=document.querySelector("[data-sidebar-opener]"),s=window.requestAnimationFrame(()=>{j.current?.querySelector("[data-threads-toggle]")?.focus()});return()=>{window.cancelAnimationFrame(s),window.requestAnimationFrame(()=>{document.activeElement===document.body&&t?.focus()})}},[c]);function E(t){return e.createElement("ul",{className:y?"dsh-threads-list dsh-threads-list-flat":"dsh-threads-list"},t.map(s=>{let H=te===null&&!!s.retainedBy.mainView,oe=s.displayTitle||"New thread",I=z.get(s.id)??"Other threads",ae=F(I),V=new Date(s.updatedAt),W=s.cwd?.split(/[/\\]/u).filter(Boolean).at(-1),P=G(s,ee.get(s.id)),B=U(s),_=B??(W===I?void 0:W);return e.createElement("li",{key:s.id},e.createElement(a,{isActive:H,"aria-current":H?"page":void 0,title:oe,workspace:I,badge:ae,activity:P?e.createElement("span",{className:"dsh-core-ui-thread-status","data-tone":P.tone},P.label):e.createElement("time",{dateTime:V.toISOString(),title:V.toLocaleString()},q(s.updatedAt,se)),detail:_&&e.createElement(e.Fragment,null,e.createElement(o,{name:B?"branch":"folder"}),e.createElement("span",{className:"dsh-core-ui-thread-text",title:B??s.cwd},_)),onClick:()=>n.uiWorkspace.openSession(s.id)}))}))}return e.createElement("div",{ref:j,className:"dsh-threads-frame",role:c?"dialog":void 0,"aria-label":c?"Threads sidebar":void 0,"aria-modal":c||void 0,"data-shortcut-modal":c?"sidebar":void 0,onKeyDown:t=>{!c||t.key!=="Escape"||t.defaultPrevented||(t.preventDefault(),n.layout.toggleSidebar())}},e.createElement("nav",{...L,className:"dsh-threads","aria-label":"Threads","data-compact":w,onContextMenu:t=>{t.target instanceof HTMLInputElement||L.onContextMenu?.(t)},onKeyDown:t=>{t.target instanceof HTMLInputElement||L.onKeyDown?.(t)}},e.createElement("style",null,Y),e.createElement("header",{className:"dsh-threads-header"},!w&&e.createElement(x,{"aria-label":"Search threads",placeholder:"Search threads\u2026",value:f,onChange:t=>re(t.currentTarget.value)}),e.createElement(v,{"data-threads-toggle":"","aria-label":$,title:$,"aria-expanded":!p,onClick:()=>n.layout.toggleSidebar()},e.createElement(o,{name:"panel"}))),!w&&e.createElement(e.Fragment,null,e.createElement("div",{className:"dsh-threads-body"},e.createElement("h2",{className:"dsh-threads-section"},b?"Search results":y?"Recently updated":"Projects",e.createElement("span",null,N?y?A:m.length:"\u2013")),N?m.length===0?e.createElement("div",{className:"dsh-threads-empty",role:"status"},e.createElement("strong",null,b?"No matching threads":"No threads yet"),b?"Try a thread title or project name.":"Your threads will appear here."):y?E(O(m)):m.map(t=>e.createElement(i,{key:`${t.id}:${b}`,open:!0,className:"dsh-threads-group",label:e.createElement(e.Fragment,null,e.createElement(o,{name:"chevron"}),e.createElement(o,{name:"folder"}),e.createElement("span",{className:"dsh-threads-name",title:t.path??t.title},t.title),e.createElement("span",{className:"dsh-threads-count"},t.sessions.length))},E(t.sessions))):e.createElement("p",{className:"dsh-threads-empty",role:"status"},"Loading threads\u2026")),e.createElement("footer",{className:"dsh-threads-footer"},N&&`${A} ${A===1?"thread":"threads"}`))))}n.slots.inject("sidebar",()=>n.slots.register({name:"sidebar",id:"amirreza-ui-sidebar-left",priority:-1},k))}}}});})();
