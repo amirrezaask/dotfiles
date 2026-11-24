@@ -33,7 +33,7 @@
       "immediately": true,
       "inject": [
         "@local/dsh-core-ui",
-        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-layout",
         "@deepseek-ai/dsh-client-ui-workspace",
         "@deepseek-ai/dsh-client-ui-session"
       ]

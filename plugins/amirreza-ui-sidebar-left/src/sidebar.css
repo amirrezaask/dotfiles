@@ -1,3 +1,7 @@
+.dsh-threads-frame {
+  height: 100%;
+  min-height: 0;
+}
 .dsh-threads {
   --threads-muted: var(--dsw-alias-label-secondary, #71717a);
   --threads-border: var(--dsw-alias-border-l4, #e4e4e7);
@@ -22,18 +26,10 @@
 .dsh-threads-identity {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 9px;
-  padding: 0 2px 3px;
-}
-.dsh-threads-mark {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  flex: none;
-  border-radius: 9px;
-  background: var(--threads-card);
-  border: 1px solid var(--threads-border);
+  min-height: 32px;
+  padding-inline-start: 2px;
 }
 .dsh-threads-search {
   position: relative;
@@ -158,9 +154,11 @@
   color: var(--threads-muted);
   font-size: 11px;
 }
-.dsh-threads-rail {
-  display: grid;
-  justify-content: center;
-  gap: 4px;
-  padding-block: 4px;
+.dsh-threads[data-compact="true"] .dsh-threads-header {
+  justify-items: center;
+  padding-inline: 0;
+  border-bottom: 0;
+}
+.dsh-threads[data-compact="true"] .dsh-threads-identity {
+  padding-inline-start: 0;
 }
