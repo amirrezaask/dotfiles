@@ -1,0 +1,21 @@
+{
+  "name": "@local/amirreza-codex-system-prompt",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Use a Codex-style system prompt for GPT models",
+  "exports": {
+    ".": "./index.js"
+  },
+  "files": [
+    "index.js",
+    "prompt.md",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

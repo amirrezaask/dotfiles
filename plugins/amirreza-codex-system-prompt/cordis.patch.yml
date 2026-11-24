@@ -1,0 +1,4 @@
+- insert:
+    - id: codex-system-prompt
+      name: '@local/amirreza-codex-system-prompt'
+      config: {}

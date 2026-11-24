@@ -1,6 +1,7 @@
 {
   "template": "web",
   "plugins": [
+    "amirreza-codex-system-prompt",
     "amirreza-ui-animations",
     "amirreza-ui-core",
     "dsh-codex-usage",
