@@ -64,7 +64,7 @@ The profile’s Threads sidebar is inspired by [T3 Code](https://t3.codes/). It 
 
 The sidebar uses Core UI’s reusable `SearchInput` and `SidebarThreadCard`. Cards show the workspace, last update or live activity, and a recorded worktree branch when available.
 
-Right-click the Threads sidebar background (or press Shift+F10 when it is focused) to switch between **Group by workspace** and **Recently updated**, a single newest-first list. Search works in both views. Hover or focus a workspace header to reveal its **+** and start a thread there. The **+** in the **Recently updated** header uses DSH’s default workspace selection. Right-click a thread for DSH’s built-in actions such as Archive, Rename, Pin, Fork, and Copy Session ID; available actions depend on access and thread state.
+Right-click the Threads sidebar background (or press Shift+F10 when it is focused) to switch between **Group by workspace** and **Recently updated**, a single newest-first list. The selected view is saved in the profile's settings document and restored on restart. Search works in both views. Hover or focus a workspace header to reveal its **+** and start a thread there. The **+** in the **Recently updated** header uses DSH’s default workspace selection. Right-click a thread for DSH’s built-in actions such as Archive, Rename, Pin, Fork, and Copy Session ID; available actions depend on access and thread state.
 
 ## Verify
 

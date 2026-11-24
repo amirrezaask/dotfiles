@@ -17,6 +17,9 @@ type Selector<Value> = <Selected>(select: (value: Value) => Selected) => Selecte
 
 const viewMenu = { kind: "amirreza-ui-sidebar-left.view", value: {} } as const;
 
+/** Profile entry id; also the settings namespace carrying the saved view. */
+const ENTRY_ID = "amirreza-ui-sidebar-left";
+
 const views = [
   { id: "workspace", label: "Group by workspace" },
   { id: "recent", label: "Recently updated" },
@@ -32,6 +35,25 @@ type SessionTarget = {
 };
 
 type MenuTarget = typeof viewMenu | SessionTarget;
+
+/** Settings section this plugin owns. */
+type ThreadsSettings = {
+  /** Saved Threads view. */
+  view?: string;
+};
+
+/** Sync state of one settings namespace. */
+type ConfigFormSnapshot<T> = {
+  status: "loading" | "ready" | "unavailable";
+  value: T | undefined;
+};
+
+/** Client-side settings namespace shared with the Host Config. */
+type ConfigForm<T> = {
+  getSnapshot(): ConfigFormSnapshot<T>;
+  subscribe(listener: () => void): () => void;
+  set(field: string, value: unknown): Promise<boolean>;
+};
 
 type SidebarProps = {
   wide: boolean;
@@ -56,6 +78,7 @@ type Dispose = () => void;
 
 type ClientContext = {
   effect(setup: () => Dispose, name: string): void;
+  inject(deps: string[], callback: (scope: { configForms: { get<T>(entryId: string): ConfigForm<T> } }) => void): void;
   contextMenus: {
     resolve(target: SessionTarget): {
       source: { getSnapshot(): readonly { id: string; commandId?: string }[] };
@@ -155,8 +178,11 @@ window.__ModuleLoader__.load({
       apply(ctx) {
         const { Button, SearchInput, SidebarThreadCard, SidebarGroup } = ctx.coreUi;
         let view: View = "workspace";
+        let adjusted = false;
+        let form: ConfigForm<ThreadsSettings> | undefined;
         const listeners = new Set<() => void>();
         const getView = () => view;
+        const isView = (value: unknown): value is View => views.some(({ id }) => id === value);
 
         function subscribe(listener: () => void) {
           listeners.add(listener);
@@ -165,6 +191,31 @@ window.__ModuleLoader__.load({
             listeners.delete(listener);
           };
         }
+
+        ctx.inject(["configForms"], (scope) => {
+          form = scope.configForms.get<ThreadsSettings>(ENTRY_ID);
+
+          const adopt = () => {
+            if (adjusted) return;
+
+            const snapshot = form?.getSnapshot();
+
+            if (snapshot?.status !== "ready" || snapshot.value === undefined) return;
+            if (!isView(snapshot.value.view) || snapshot.value.view === view) return;
+
+            view = snapshot.value.view;
+
+            for (const listener of listeners) listener();
+          };
+
+          ctx.effect(() => {
+            adopt();
+
+            const unsubscribe = form?.subscribe(adopt);
+
+            return () => unsubscribe?.();
+          }, "Threads: saved view");
+        });
 
         ctx.effect(
           () =>
@@ -179,8 +230,11 @@ window.__ModuleLoader__.load({
                   disabled: view === id,
                   run() {
                     view = id;
+                    adjusted = true;
 
                     for (const listener of listeners) listener();
+
+                    void form?.set("view", id).catch(() => undefined);
                   },
                 })),
             }),

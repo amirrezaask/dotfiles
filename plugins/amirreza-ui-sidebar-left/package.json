@@ -13,11 +13,12 @@
     "./client": "./dist/client.js"
   },
   "scripts": {
-    "build": "esbuild src/client.tsx --bundle --format=iife --minify --outfile=dist/client.js --loader:.css=text && esbuild src/index.ts --format=esm --outfile=dist/index.js",
+    "build": "esbuild src/client.tsx --bundle --format=iife --minify --outfile=dist/client.js --loader:.css=text && esbuild src/index.ts --bundle --format=esm --platform=node --outfile=dist/index.js",
     "typecheck": "tsc --noEmit",
     "test": "node --test src/*.test.ts"
   },
   "devDependencies": {
+    "@deepseek-ai/schemastery": "~3.19.0",
     "@types/node": "24.19.2",
     "@types/react": "19.3.0",
     "effect": "4.1.5",
@@ -36,6 +37,7 @@
         "@deepseek-ai/dsh-client-ui-context-menu",
         "@deepseek-ai/dsh-client-ui-layout",
         "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-settings",
         "@deepseek-ai/dsh-client-ui-settings-general",
         "@deepseek-ai/dsh-client-ui-workspace",
         "@deepseek-ai/dsh-client-ui-session"
