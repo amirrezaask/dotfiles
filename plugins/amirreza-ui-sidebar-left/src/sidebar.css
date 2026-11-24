@@ -56,6 +56,22 @@ html[data-platform="darwin"]:not([data-fullscreen]) .dsh-threads-titlebar {
   display: block;
   flex: 0 0 var(--dsh-frame-top-clearance, 48px);
 }
+.dsh-threads-brand {
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 40px;
+  padding: 8px 10px;
+  overflow: hidden;
+}
+.dsh-threads-brand-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  height: 24px;
+}
 .dsh-threads-header {
   display: flex;
   align-items: center;

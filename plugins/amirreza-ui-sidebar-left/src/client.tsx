@@ -1,5 +1,13 @@
 import type { ComponentProps, ComponentType, HTMLAttributes, ReactNode } from "react";
 import {
+  FISH_LOGO,
+  WORDMARK_BADGE,
+  WORDMARK_BADGE_CLIP,
+  WORDMARK_BADGE_PATHS,
+  WORDMARK_PATHS,
+  WORDMARK_VIEWBOX,
+} from "./brand.ts";
+import {
   groupThreads,
   recentlyUpdated,
   recordedBranch,
@@ -170,6 +178,51 @@ window.__ModuleLoader__.load({
         >
           <path d={icons[name]} />
         </svg>
+      );
+    }
+
+    /** Stock sidebar brand: the whale mark beside the DEEPSEEK HARNESS wordmark. */
+    function HarnessLogo() {
+      const size = 24;
+
+      return (
+        <span className="dsh-threads-brand-logo" aria-hidden="true">
+          <svg
+            width={size}
+            height={(size * FISH_LOGO.height) / FISH_LOGO.width}
+            viewBox={FISH_LOGO.viewBox}
+            fill="none"
+          >
+            <path d={FISH_LOGO.path} fill="currentColor" />
+          </svg>
+          <svg
+            width={(size * WORDMARK_VIEWBOX.width) / WORDMARK_VIEWBOX.height}
+            height={size}
+            viewBox={`${WORDMARK_VIEWBOX.x} 0 ${WORDMARK_VIEWBOX.width} ${WORDMARK_VIEWBOX.height}`}
+            fill="none"
+          >
+            {WORDMARK_PATHS.map((path, index) => (
+              <path key={index} d={path} fill="currentColor" />
+            ))}
+            <rect {...WORDMARK_BADGE} fill="currentColor" />
+            <g clipPath={`url(#${WORDMARK_BADGE_CLIP.id})`}>
+              {WORDMARK_BADGE_PATHS.map((path, index) => (
+                <path key={index} d={path} fill="var(--dsw-alias-label-primary-inverted)" />
+              ))}
+            </g>
+            <defs>
+              <clipPath id={WORDMARK_BADGE_CLIP.id}>
+                <rect
+                  x={WORDMARK_BADGE_CLIP.x}
+                  y={WORDMARK_BADGE_CLIP.y}
+                  width={WORDMARK_BADGE_CLIP.width}
+                  height={WORDMARK_BADGE_CLIP.height}
+                  fill="white"
+                />
+              </clipPath>
+            </defs>
+          </svg>
+        </span>
       );
     }
 
@@ -480,6 +533,11 @@ window.__ModuleLoader__.load({
               >
                 <style>{css}</style>
                 <div className="dsh-threads-titlebar" data-window-drag="" aria-hidden="true" />
+                {!compact && (
+                  <div className="dsh-threads-brand" data-window-drag="">
+                    <HarnessLogo />
+                  </div>
+                )}
                 <header className="dsh-threads-header">
                   {!compact && (
                     <SearchInput
