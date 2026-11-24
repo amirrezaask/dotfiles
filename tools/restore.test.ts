@@ -14,7 +14,7 @@ import { join, resolve } from "node:path";
 import { test } from "node:test";
 
 const root = resolve(import.meta.dirname, "..");
-const saved = "amirreza-desktop";
+const saved = "amirreza-web";
 const patch = "cordis.patch.yml";
 const savedPatch = readFileSync(join(root, "profiles", saved, patch), "utf8");
 

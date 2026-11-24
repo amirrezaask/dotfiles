@@ -1,14 +1,14 @@
 # Amirreza’s DeepSeek Harness setup
 
-This repo is a collection of DeepSeek Harness profiles and reusable plugins. The current `amirreza-desktop` profile preserves the Desktop setup, including Core UI, Core Animations, Codex Usage, and Session Spotlight. The repo does not sync changes made in the running app back to Git.
+This repo is a collection of DeepSeek Harness profiles and reusable plugins. The `amirreza-web` profile includes Core UI, Core Animations, Codex Usage, Session Spotlight, and the custom left sidebar. It uses the Web template, which shares its UI bundle with Desktop. The repo does not sync changes made in the running app back to Git.
 
-## Install and restore
+## Install into Desktop (optional)
 
 Requires Node.js 24+, npm, and DeepSeek Harness. Tested with DSH Desktop `0.2.2-rc.5` on macOS. The installer uses the CLI bundled in the standard macOS install (`/Applications`), or `dsh` on `PATH` if it is not there.
 
 ```sh
 npm ci
-npm run restore -- amirreza-desktop --target desktop --override
+npm run restore -- amirreza-web --target desktop --override
 ```
 
 Fully quit DeepSeek Harness Desktop before restoring `desktop`, and run the command in an external terminal. No Plugins UI or first launch is needed. Start Desktop again after the command succeeds. The plugin bundles are linked to this checkout; keep it in place, or rerun the restore from its new location.
@@ -20,7 +20,7 @@ The personal profile intentionally preserves the current **full-access, no-appro
 ## Preview without touching Desktop
 
 ```sh
-npm run preview -- amirreza-desktop
+npm run preview -- amirreza-web
 ```
 
 This restores a Web-based profile in a fresh temporary DSH home, starts it on a free local port, and opens the default browser. Press Ctrl+C in the terminal to stop DSH and remove its temporary profile, sessions, and settings. Closing the browser tab alone does not stop the server. Add `--no-open` to skip opening the browser and use the URL printed by DSH instead.
@@ -30,13 +30,13 @@ The preview doesn’t read the live profile or copy its credentials. It is not a
 ## Keep a separate profile
 
 ```sh
-npm run restore -- amirreza-desktop --target try-ui
+npm run restore -- amirreza-web --target try-ui
 dsh --profile try-ui
 ```
 
-Omit `--target` to install using the saved name (`amirreza-desktop`). A custom target uses the Web template as its base and does not replace the macOS app’s profile.
+Omit `--target` to install using the saved name (`amirreza-web`). A custom target uses the Web template as its base and does not replace the macOS app’s profile.
 
-To save a new profile in Git, copy `profiles/amirreza-desktop` to a new lowercase name under `profiles/`. Its `profile.json` specifies a DSH template and the plugin directory names from `plugins/` in load order. Keep only that profile’s settings in `cordis.patch.yml` (use `[]` for no overrides). A built-in target must match the saved template; `desktop` accepts Web-based setups.
+To save a new profile in Git, copy `profiles/amirreza-web` to a new lowercase name under `profiles/`. Its `profile.json` specifies a DSH template and the plugin directory names from `plugins/` in load order. Keep only that profile’s settings in `cordis.patch.yml` (use `[]` for no overrides). A built-in target must match the saved template; `desktop` accepts Web-based setups.
 
 The Session Spotlight snapshot is based on commit `75eb9d0bafd61808667d7cd017860990c6b27c41` and uses Core UI locally. Restoring links the ready-to-use bundles; it does not build them or run their tests.
 

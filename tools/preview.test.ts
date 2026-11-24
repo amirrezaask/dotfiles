@@ -28,7 +28,7 @@ test("serves the temporary profile on loopback and deletes it after Ctrl+C", asy
   mkdirSync(live);
   writeFileSync(sentinel, "untouched");
 
-  const child = spawn(process.execPath, [command, "amirreza-desktop", "--no-open"], {
+  const child = spawn(process.execPath, [command, "amirreza-web", "--no-open"], {
     env: isolatedEnv(workspace.path, live),
     stdio: ["ignore", "pipe", "pipe"],
   });
