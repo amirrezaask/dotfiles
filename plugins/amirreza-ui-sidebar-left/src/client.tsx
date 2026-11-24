@@ -26,10 +26,17 @@ type View = (typeof views)[number]["id"];
 
 type MenuTrigger = Pick<HTMLAttributes<HTMLElement>, "onContextMenu" | "onKeyDown" | "tabIndex">;
 
+type MenuTarget =
+  | typeof viewMenu
+  | {
+      kind: "session";
+      value: { sessionId: string; displayTitle: string };
+    };
+
 type SidebarProps = {
   collapsed: boolean;
   drawer: boolean;
-  useContextMenu(): { getTriggerProps(target: typeof viewMenu): MenuTrigger };
+  useContextMenu(): { getTriggerProps(target: MenuTarget): MenuTrigger };
   useSessions: Selector<SessionList>;
   useSessionStatus: Selector<ReadonlyMap<string, SessionStatus>>;
   useWorkspaces: Selector<WorkspaceList>;
@@ -230,6 +237,10 @@ window.__ModuleLoader__.load({
                   return (
                     <li key={session.id}>
                       <SidebarThreadCard
+                        {...getTriggerProps({
+                          kind: "session",
+                          value: { sessionId: session.id, displayTitle: label },
+                        })}
                         isActive={active}
                         aria-current={active ? "page" : undefined}
                         title={label}
