@@ -52,7 +52,7 @@ Both clients are bundled for offline use. After editing one, run `npm ci --prefi
 
 ## Threads sidebar
 
-The profile’s Threads sidebar is inspired by [T3 Code](https://t3.codes/). It groups threads by workspace or folder, with inline search, an active thread marker, and expandable groups. It uses Core UI’s shadcn sidebar controls and Core Animations’ disclosure preset, which honors Reduce Motion. The plugin replaces the entire left sidebar, including the stock navigation and workspace controls. DSH still handles resizing and the narrow-screen drawer. Remove `amirreza-ui-sidebar-left` from the saved profile to restore the stock sidebar.
+The profile’s Threads sidebar is inspired by [T3 Code](https://t3.codes/). It groups threads by workspace or folder, with inline search, an active thread marker, and expandable groups. It uses Core UI’s shadcn sidebar controls and Core Animations’ disclosure preset, which honors Reduce Motion. The plugin replaces the visible stock navigation and workspace controls. DSH still handles resizing, the narrow-screen drawer, and the Settings dialog opened next to the thread count. Remove `amirreza-ui-sidebar-left` from the saved profile to restore the stock sidebar.
 
 The sidebar uses Core UI’s reusable `SearchInput` and `SidebarThreadCard`. Cards show the workspace, last update or live activity, and a recorded worktree branch when available.
 

@@ -34,13 +34,19 @@ type MenuTarget =
     };
 
 type SidebarProps = {
-  collapsed: boolean;
-  drawer: boolean;
+  wide: boolean;
   useContextMenu(): { getTriggerProps(target: MenuTarget): MenuTrigger };
   useSessions: Selector<SessionList>;
   useSessionStatus: Selector<ReadonlyMap<string, SessionStatus>>;
   useWorkspaces: Selector<WorkspaceList>;
   usePanelInfo: Selector<{ activePanelId: string | null }>;
+};
+
+type SettingsLauncherProps = {
+  t(key: "trigger"): string;
+  openSettings(): void;
+  settingsOpen: boolean;
+  settingsShortcut?: { aria?: string };
 };
 
 type Dispose = () => void;
@@ -73,7 +79,7 @@ type ClientContext = {
   slots: {
     inject(slot: string, register: () => Dispose): Dispose;
     register<P>(
-      options: { name: string; id: string; priority?: number },
+      options: { name: string; id: string; priority?: number; locale?: string },
       component: ComponentType<P>,
     ): Dispose;
   };
@@ -85,7 +91,10 @@ declare const window: Window & {
   __ModuleLoader__: {
     load(plugin: {
       id: string;
-      factory(require: (id: "react") => typeof import("react")): {
+      factory(require: {
+        (id: "react"): typeof import("react");
+        (id: "react-dom"): { createPortal(children: ReactNode, container: Element): ReactNode };
+      }): {
         inject: string[];
         apply(ctx: ClientContext): void;
       };
@@ -97,9 +106,12 @@ window.__ModuleLoader__.load({
   id: "@local/amirreza-ui-sidebar-left",
   factory(require) {
     const React = require("react");
+    const { createPortal } = require("react-dom");
 
     const icons = {
       panel: "M3 4h14v12H3z M8 4v12",
+      settings:
+        "M8 3h4l.7 2.1 2 .9 2.1-.7 2 3.4-1.5 1.7v2.2l1.5 1.7-2 3.4-2.1-.7-2 .9L12 20H8l-.7-2.1-2-.9-2.1.7-2-3.4 1.5-1.7v-2.2L1.2 8.7l2-3.4 2.1.7 2-.9z M13 11.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0z",
       folder: "M2 6a1 1 0 0 1 1-1h5l2 2h7a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z",
       branch:
         "M6 7v6m8-5v1a5 5 0 0 1-5 5H8 M6 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm8-9a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
@@ -162,9 +174,53 @@ window.__ModuleLoader__.load({
           "Threads: view options",
         );
 
+        // Settings remains owned by DSH; only its trigger moves into our footer.
+        let footer: HTMLSpanElement | null = null;
+        const footerListeners = new Set<() => void>();
+        const getFooter = () => footer;
+
+        function subscribeFooter(listener: () => void) {
+          footerListeners.add(listener);
+
+          return () => {
+            footerListeners.delete(listener);
+          };
+        }
+
+        function setFooter(target: HTMLSpanElement | null) {
+          footer = target;
+
+          for (const listener of footerListeners) listener();
+        }
+
+        function SettingsLauncher({
+          t,
+          openSettings,
+          settingsOpen,
+          settingsShortcut,
+        }: SettingsLauncherProps) {
+          const target = React.useSyncExternalStore(subscribeFooter, getFooter);
+          const label = t("trigger");
+
+          if (!target) return null;
+
+          return createPortal(
+            <Button
+              aria-label={label}
+              title={label}
+              aria-haspopup="dialog"
+              aria-expanded={settingsOpen}
+              aria-keyshortcuts={settingsShortcut?.aria}
+              onClick={() => openSettings()}
+            >
+              <Icon name="settings" />
+            </Button>,
+            target,
+          );
+        }
+
         function Threads({
-          collapsed,
-          drawer,
+          wide,
           useContextMenu,
           useSessions,
           useSessionStatus,
@@ -197,27 +253,8 @@ window.__ModuleLoader__.load({
           const count = workspaceByThread.size;
           const now = Date.now();
 
-          const compact = collapsed && !drawer;
-          const openDrawer = drawer && !collapsed;
+          const compact = !wide;
           const toggleLabel = compact ? "Expand Threads" : "Collapse Threads";
-          const frameRef = React.useRef<HTMLDivElement>(null);
-
-          React.useEffect(() => {
-            if (!openDrawer) return;
-
-            const opener = document.querySelector<HTMLElement>("[data-sidebar-opener]");
-
-            const frame = window.requestAnimationFrame(() => {
-              frameRef.current?.querySelector<HTMLButtonElement>("[data-threads-toggle]")?.focus();
-            });
-
-            return () => {
-              window.cancelAnimationFrame(frame);
-              window.requestAnimationFrame(() => {
-                if (document.activeElement === document.body) opener?.focus();
-              });
-            };
-          }, [openDrawer]);
 
           function renderRows(rows: readonly Session[]) {
             return (
@@ -280,19 +317,7 @@ window.__ModuleLoader__.load({
           }
 
           return (
-            <div
-              ref={frameRef}
-              className="dsh-threads-frame"
-              role={openDrawer ? "dialog" : undefined}
-              aria-label={openDrawer ? "Threads sidebar" : undefined}
-              aria-modal={openDrawer || undefined}
-              data-shortcut-modal={openDrawer ? "sidebar" : undefined}
-              onKeyDown={(event) => {
-                if (!openDrawer || event.key !== "Escape" || event.defaultPrevented) return;
-                event.preventDefault();
-                ctx.layout.toggleSidebar();
-              }}
-            >
+            <div className="dsh-threads-frame">
               <nav
                 {...menu}
                 className="dsh-threads"
@@ -317,74 +342,82 @@ window.__ModuleLoader__.load({
                     />
                   )}
                   <Button
-                    data-threads-toggle=""
+                    data-modal-autofocus=""
+                    data-sidebar-toggle=""
                     aria-label={toggleLabel}
                     title={toggleLabel}
-                    aria-expanded={!collapsed}
+                    aria-expanded={wide}
                     onClick={() => ctx.layout.toggleSidebar()}
                   >
                     <Icon name="panel" />
                   </Button>
                 </header>
                 {!compact && (
-                  <>
-                    <div className="dsh-threads-body">
-                      <h2 className="dsh-threads-section">
-                        {filtering ? "Search results" : flat ? "Recently updated" : "Projects"}
-                        <span>{ready ? (flat ? count : groups.length) : "–"}</span>
-                      </h2>
-                      {!ready ? (
-                        <p className="dsh-threads-empty" role="status">
-                          Loading threads…
-                        </p>
-                      ) : groups.length === 0 ? (
-                        <div className="dsh-threads-empty" role="status">
-                          <strong>{filtering ? "No matching threads" : "No threads yet"}</strong>
-                          {filtering
-                            ? "Try a thread title or project name."
-                            : "Your threads will appear here."}
-                        </div>
-                      ) : flat ? (
-                        renderRows(recentlyUpdated(groups))
-                      ) : (
-                        groups.map((group) => (
-                          <SidebarGroup
-                            key={`${group.id}:${filtering}`}
-                            open
-                            className="dsh-threads-group"
-                            label={
-                              <>
-                                <Icon name="chevron" />
-                                <Icon name="folder" />
-                                <span
-                                  className="dsh-threads-name"
-                                  title={group.path ?? group.title}
-                                >
-                                  {group.title}
-                                </span>
-                                <span className="dsh-threads-count">{group.sessions.length}</span>
-                              </>
-                            }
-                          >
-                            {renderRows(group.sessions)}
-                          </SidebarGroup>
-                        ))
-                      )}
-                    </div>
-                    <footer className="dsh-threads-footer">
-                      {ready && `${count} ${count === 1 ? "thread" : "threads"}`}
-                    </footer>
-                  </>
+                  <div className="dsh-threads-body">
+                    <h2 className="dsh-threads-section">
+                      {filtering ? "Search results" : flat ? "Recently updated" : "Projects"}
+                      <span>{ready ? (flat ? count : groups.length) : "–"}</span>
+                    </h2>
+                    {!ready ? (
+                      <p className="dsh-threads-empty" role="status">
+                        Loading threads…
+                      </p>
+                    ) : groups.length === 0 ? (
+                      <div className="dsh-threads-empty" role="status">
+                        <strong>{filtering ? "No matching threads" : "No threads yet"}</strong>
+                        {filtering
+                          ? "Try a thread title or project name."
+                          : "Your threads will appear here."}
+                      </div>
+                    ) : flat ? (
+                      renderRows(recentlyUpdated(groups))
+                    ) : (
+                      groups.map((group) => (
+                        <SidebarGroup
+                          key={`${group.id}:${filtering}`}
+                          open
+                          className="dsh-threads-group"
+                          label={
+                            <>
+                              <Icon name="chevron" />
+                              <Icon name="folder" />
+                              <span className="dsh-threads-name" title={group.path ?? group.title}>
+                                {group.title}
+                              </span>
+                              <span className="dsh-threads-count">{group.sessions.length}</span>
+                            </>
+                          }
+                        >
+                          {renderRows(group.sessions)}
+                        </SidebarGroup>
+                      ))
+                    )}
+                  </div>
                 )}
+                <footer className="dsh-threads-footer">
+                  {wide && <span>{ready && `${count} ${count === 1 ? "thread" : "threads"}`}</span>}
+                  <span ref={setFooter} />
+                </footer>
               </nav>
             </div>
           );
         }
 
-        ctx.slots.inject("sidebar", () =>
+        ctx.slots.inject("sidebar.workspaces", () =>
           ctx.slots.register(
-            { name: "sidebar", id: "amirreza-ui-sidebar-left", priority: -1 },
+            { name: "sidebar.workspaces", id: "amirreza-ui-sidebar-left", priority: -1 },
             Threads,
+          ),
+        );
+        ctx.slots.inject("settings.launcher", () =>
+          ctx.slots.register(
+            {
+              name: "settings.launcher",
+              id: "amirreza-ui-sidebar-left",
+              priority: -1,
+              locale: "settings",
+            },
+            SettingsLauncher,
           ),
         );
       },

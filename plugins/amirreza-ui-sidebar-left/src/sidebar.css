@@ -1,3 +1,36 @@
+/* Keep DSH's Settings owner mounted. Only the path to our workspace slot is visible. */
+[data-slot="sidebar"] > div:has(.dsh-threads-frame) {
+  padding: 0;
+
+  > :not(:has(.dsh-threads-frame)) {
+    display: none;
+  }
+
+  > div:has(.dsh-threads-frame) {
+    margin: 0;
+
+    > :not(:has(.dsh-threads-frame)) {
+      display: none;
+    }
+
+    > div:has(.dsh-threads-frame) {
+      display: block;
+      margin: 0;
+      overflow: hidden;
+
+      &::before,
+      &::after,
+      > :not(:has(.dsh-threads-frame)) {
+        display: none;
+      }
+
+      > div:has(.dsh-threads-frame) {
+        height: 100%;
+        min-height: 0;
+      }
+    }
+  }
+}
 .dsh-threads-frame {
   height: 100%;
   min-height: 0;
@@ -126,12 +159,18 @@ html[data-platform="darwin"]:not([data-fullscreen]) .dsh-threads-titlebar {
 .dsh-threads-footer {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  margin-block-start: auto;
   gap: 7px;
   min-height: 38px;
   border-top: 1px solid var(--threads-border);
   padding: 5px 13px;
   color: var(--threads-muted);
   font-size: 11px;
+}
+.dsh-threads[data-compact="true"] .dsh-threads-footer {
+  justify-content: center;
+  padding-inline: 0;
 }
 .dsh-threads[data-compact="true"] .dsh-threads-header {
   justify-content: center;
