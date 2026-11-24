@@ -44,7 +44,7 @@ declare const window: Window & {
 };
 
 window.__ModuleLoader__.load({
-  id: "@local/dsh-workspace-sidebar",
+  id: "@local/amirreza-ui-sidebar-left",
   factory(require) {
     const React = require("react");
 
@@ -244,7 +244,7 @@ window.__ModuleLoader__.load({
             ctx.slots.register(
               {
                 name: "sidebar.workspaces",
-                id: "workspace-sidebar",
+                id: "amirreza-ui-sidebar-left",
                 priority: -1,
               },
               Threads,
@@ -262,7 +262,7 @@ window.__ModuleLoader__.load({
           ctx.slots.register(
             {
               name: "sidebar.footer.action",
-              id: "workspace-sidebar.mode",
+              id: "amirreza-ui-sidebar-left.mode",
             },
             SidebarMode,
           ),

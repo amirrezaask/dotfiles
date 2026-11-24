@@ -1,0 +1,4 @@
+- insert:
+    - id: amirreza-ui-sidebar-left
+      name: "@local/amirreza-ui-sidebar-left"
+      config: {}

@@ -1,4 +1,0 @@
-- insert:
-    - id: workspace-sidebar
-      name: "@local/dsh-workspace-sidebar"
-      config: {}

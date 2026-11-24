@@ -54,7 +54,7 @@ Both clients are bundled for offline use. After editing one, run `npm ci --prefi
 
 The profile’s Threads sidebar is inspired by [T3 Code](https://t3.codes/). It groups threads by workspace or folder, with inline search, an active thread marker, and expandable groups. It uses Core UI’s shadcn sidebar controls and Core Animations’ disclosure preset, which honors Reduce Motion. The native DSH shell still owns the sidebar width, drawer, and settings.
 
-Use the swap button in the sidebar footer to switch to the native workspace browser for workspace management and back to Threads. To keep the native browser by default, remove `dsh-workspace-sidebar` from the saved profile.
+Use the swap button in the sidebar footer to switch to the native workspace browser for workspace management and back to Threads. To keep the native browser by default, remove `amirreza-ui-sidebar-left` from the saved profile.
 
 ## Verify
 
