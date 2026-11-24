@@ -174,7 +174,23 @@ html[data-platform="darwin"]:not([data-fullscreen]) .dsh-threads-titlebar {
   margin-inline-start: 0;
 }
 .dsh-threads-list > li {
+  position: relative;
   min-width: 0;
+}
+.dsh-threads-list > li:has(> .dsh-threads-archive) > .dsh-core-ui-thread-card {
+  padding-inline-end: 34px;
+}
+.dsh-threads-archive {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: 4px;
+  translate: 0 -50%;
+}
+@media (hover: hover) {
+  .dsh-threads-list > li:not(:hover, :focus-within) > .dsh-threads-archive {
+    opacity: 0;
+    pointer-events: none;
+  }
 }
 .dsh-threads-empty {
   margin: 4px;

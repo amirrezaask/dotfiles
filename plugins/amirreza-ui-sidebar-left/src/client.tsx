@@ -26,17 +26,18 @@ type View = (typeof views)[number]["id"];
 
 type MenuTrigger = Pick<HTMLAttributes<HTMLElement>, "onContextMenu" | "onKeyDown" | "tabIndex">;
 
-type MenuTarget =
-  | typeof viewMenu
-  | {
-      kind: "session";
-      value: { sessionId: string; displayTitle: string };
-    };
+type SessionTarget = {
+  kind: "session";
+  value: { sessionId: string; displayTitle: string };
+};
+
+type MenuTarget = typeof viewMenu | SessionTarget;
 
 type SidebarProps = {
   wide: boolean;
   useContextMenu(): { getTriggerProps(target: MenuTarget): MenuTrigger };
   useRemoteAccess(action: "session/create"): boolean;
+  useSessionAccess(sessionId: string, action: "workspace/archiveSession"): boolean;
   useWorkspaceAccess(workspaceId: string, action: "session/create"): boolean;
   useSessions: Selector<SessionList>;
   useSessionStatus: Selector<ReadonlyMap<string, SessionStatus>>;
@@ -56,6 +57,12 @@ type Dispose = () => void;
 type ClientContext = {
   effect(setup: () => Dispose, name: string): void;
   contextMenus: {
+    resolve(target: SessionTarget): {
+      source: { getSnapshot(): readonly { id: string; commandId?: string }[] };
+      ready: Promise<void>;
+      select(id: string): void;
+      dispose(): void;
+    };
     register(contribution: {
       id: string;
       target: typeof viewMenu.kind;
@@ -121,6 +128,7 @@ window.__ModuleLoader__.load({
         "M6 7v6m8-5v1a5 5 0 0 1-5 5H8 M6 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm8-9a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
       chevron: "m6 8 4 4 4-4",
       plus: "M10 4v12M4 10h12",
+      archive: "M3 3h14v4H3z M4.5 7v10h11V7 M8 10.5h4",
     };
 
     function Icon({ name }: { name: keyof typeof icons }) {
@@ -250,10 +258,58 @@ window.__ModuleLoader__.load({
           );
         }
 
+        function ThreadArchive({
+          target,
+          useSessionAccess,
+        }: {
+          target: SessionTarget;
+          useSessionAccess: SidebarProps["useSessionAccess"];
+        }) {
+          const allowed = useSessionAccess(target.value.sessionId, "workspace/archiveSession");
+
+          if (!allowed) return null;
+
+          async function archive() {
+            // Run the same action as the native menu, including Undo and active-work confirmation.
+            const menu = ctx.contextMenus.resolve(target);
+
+            try {
+              const findArchive = () =>
+                menu.source.getSnapshot().find((item) => item.commandId === "session.archive");
+
+              const immediate = findArchive();
+
+              if (immediate) menu.select(immediate.id);
+              else {
+                await menu.ready;
+
+                const action = findArchive();
+
+                if (action) menu.select(action.id);
+              }
+            } finally {
+              menu.dispose();
+            }
+          }
+
+          return (
+            <Button
+              className="dsh-threads-archive"
+              size="xs"
+              aria-label={`Archive thread: ${target.value.displayTitle}`}
+              title="Archive thread"
+              onClick={() => void archive()}
+            >
+              <Icon name="archive" />
+            </Button>
+          );
+        }
+
         function Threads({
           wide,
           useContextMenu,
           useRemoteAccess,
+          useSessionAccess,
           useWorkspaceAccess,
           useSessions,
           useSessionStatus,
@@ -297,6 +353,12 @@ window.__ModuleLoader__.load({
                   const active = panel === null && Boolean(session.retainedBy.mainView);
 
                   const label = session.displayTitle || "New thread";
+
+                  const target: SessionTarget = {
+                    kind: "session",
+                    value: { sessionId: session.id, displayTitle: label },
+                  };
+
                   const workspace = workspaceByThread.get(session.id) ?? "Other threads";
                   const mark = workspaceMark(workspace);
                   const updated = new Date(session.updatedAt);
@@ -308,10 +370,7 @@ window.__ModuleLoader__.load({
                   return (
                     <li key={session.id}>
                       <SidebarThreadCard
-                        {...getTriggerProps({
-                          kind: "session",
-                          value: { sessionId: session.id, displayTitle: label },
-                        })}
+                        {...getTriggerProps(target)}
                         isActive={active}
                         aria-current={active ? "page" : undefined}
                         title={label}
@@ -343,6 +402,7 @@ window.__ModuleLoader__.load({
                         }
                         onClick={() => ctx.uiWorkspace.openSession(session.id)}
                       />
+                      <ThreadArchive target={target} useSessionAccess={useSessionAccess} />
                     </li>
                   );
                 })}
