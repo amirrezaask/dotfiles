@@ -1,0 +1,38 @@
+{
+  "name": "@local/amirreza-ui-zoom",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Browser-style whole-interface zoom for DeepSeek Harness Desktop",
+  "files": [
+    "dist",
+    "cordis.patch.yml"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./dist/index.js",
+    "./client": "./dist/client.js"
+  },
+  "scripts": {
+    "build": "esbuild src/client.ts --bundle --format=iife --minify --outfile=dist/client.js && esbuild src/index.ts --bundle --format=esm --platform=node --outfile=dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test src/zoom.test.ts"
+  },
+  "devDependencies": {
+    "@deepseek-ai/schemastery": "~3.19.0",
+    "@types/node": "24.19.2",
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-settings"
+      ]
+    }
+  }
+}

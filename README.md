@@ -1,6 +1,6 @@
 # Amirreza’s DeepSeek Harness setup
 
-This repo is a collection of DeepSeek Harness profiles and reusable plugins. The `amirreza-web` profile includes Core UI, Core Animations, Codex Usage, Session Spotlight, and the custom left sidebar. It uses the Web template, which shares its UI bundle with Desktop. The repo does not sync changes made in the running app back to Git.
+This repo is a collection of DeepSeek Harness profiles and reusable plugins. The `amirreza-web` profile includes Core UI, Core Animations, Codex Usage, Session Spotlight, the custom left sidebar, and whole-interface desktop zoom. It uses the Web template, which shares its UI bundle with Desktop. The repo does not sync changes made in the running app back to Git.
 
 ## Install into Desktop (optional)
 
@@ -49,6 +49,14 @@ Core UI's overlays opt into [Motion](https://motion.dev/) automatically: Session
 To use Core UI in another plugin, add `@local/amirreza-ui-core` to the client manifest’s `inject` list and add `coreUi` to the client factory’s `inject` list. The components are available at `ctx.coreUi`. Plugins with their own native dialogs or popovers can still use `data-dsh-animate-in="dialog"` or `data-dsh-animate-in="popover"` directly.
 
 Both clients are bundled for offline use. After editing one, run `npm ci --prefix plugins/<plugin>` and `npm run build --prefix plugins/<plugin>`, then commit the rebuilt bundle.
+
+## Desktop zoom
+
+`amirreza-ui-zoom` makes ⌘/Ctrl + `+` and `−` zoom the whole interface — layout, text and controls — instead of only the font. ⌘/Ctrl + `0` returns to 100%. The plugin scales the document root, which Chromium treats like page zoom: viewport units, fixed overlays and hit targets scale with the layout, and the page keeps fitting the window (50% to 300% in browser-style steps).
+
+It replaces Desktop's built-in shortcut behavior, where those keys only stepped the text, code and terminal font sizes by 1 px; the Electron shell itself has no page-zoom support. Those steps remain available as the font-size steppers in Settings. DSH's shortcut reference still lists the bundled font-size actions, so those two rows keep their old labels even though the keys now zoom. Web profiles keep the browser's own zoom.
+
+The level persists through the profile's settings document (`amirreza-ui-zoom.zoom` in the installed profile's `cordis.patch.yml`), so it survives restarts until the next restore replaces that file.
 
 ## Threads sidebar
 

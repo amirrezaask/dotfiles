@@ -81,7 +81,7 @@ test("restores Desktop and all live bundle links, retaining its previous profile
   assert.equal(readFileSync(join(target, patch), "utf8"), savedPatch);
   assert.match(
     readFileSync(join(target, "package.json"), "utf8"),
-    /"@local\/amirreza-ui-animations",\s+"@local\/amirreza-ui-core",\s+"@local\/dsh-codex-usage",\s+"@local\/dsh-session-spotlight",\s+"@local\/amirreza-ui-sidebar-left"/,
+    /"@local\/amirreza-ui-animations",\s+"@local\/amirreza-ui-core",\s+"@local\/dsh-codex-usage",\s+"@local\/dsh-session-spotlight",\s+"@local\/amirreza-ui-sidebar-left",\s+"@local\/amirreza-ui-zoom"/,
   );
 
   for (const plugin of [
@@ -90,6 +90,7 @@ test("restores Desktop and all live bundle links, retaining its previous profile
     "dsh-codex-usage",
     "dsh-session-spotlight",
     "amirreza-ui-sidebar-left",
+    "amirreza-ui-zoom",
   ]) {
     assert.equal(
       realpathSync(join(target, "node_modules/@local", plugin)),
