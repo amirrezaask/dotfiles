@@ -95,6 +95,7 @@
 .dsh-core-ui-button.ak-board-launcher {
   min-height: 26px;
   height: 26px;
+  margin-inline-start: max(0px, calc(var(--dsh-frame-leading-clearance, 0px) - 20px));
   gap: 5px;
   padding: 0 8px;
   border-radius: 7px;
