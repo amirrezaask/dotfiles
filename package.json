@@ -4,6 +4,8 @@
   "type": "module",
   "scripts": {
     "restore": "node tools/restore.ts",
+    "restore:desktop": "node tools/restore.ts amirreza-web --target desktop --override",
+    "restore:web": "node tools/restore.ts amirreza-web --target web --override",
     "preview": "node tools/preview.ts",
     "test": "node --test tools/*.test.ts",
     "lint": "oxlint --deny-warnings tools/*.ts && oxfmt --check"

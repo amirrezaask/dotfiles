@@ -8,8 +8,10 @@ Requires Node.js 24+, npm, and DeepSeek Harness. Tested with DSH Desktop `0.2.2-
 
 ```sh
 npm ci
-npm run restore -- amirreza-web --target desktop --override
+npm run restore:desktop
 ```
+
+The shortcut restores the saved `amirreza-web` profile to the built-in `desktop` target; it is equivalent to `npm run restore -- amirreza-web --target desktop --override`. `npm run restore:web` restores the same profile to the built-in `web` target.
 
 Fully quit DeepSeek Harness Desktop before restoring `desktop`, and run the command in an external terminal. No Plugins UI or first launch is needed. Start Desktop again after the command succeeds. The plugin bundles are linked to this checkout; keep it in place, or rerun the restore from its new location.
 
