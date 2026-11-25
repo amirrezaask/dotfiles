@@ -795,7 +795,11 @@ window.__ModuleLoader__.load({
 
           if (mode === "chat") {
             return (
-              <div className="ak-root">
+              <div
+                className="ak-root"
+                data-ak-mode="chat"
+                data-ak-session={sessionId ?? "none"}
+              >
                 <div className="ak-chat">
                   <header className="ak-chat-header">
                     <div className="ak-chat-heading">
@@ -838,7 +842,12 @@ window.__ModuleLoader__.load({
           }
 
           return (
-            <div className="ak-root" data-amirreza-kanban="">
+            <div
+              className="ak-root"
+              data-amirreza-kanban=""
+              data-ak-mode="board"
+              data-ak-session={sessionId ?? "none"}
+            >
               <div className="ak-main">
                 <header className="ak-toolbar">
                 <div className="ak-heading">
