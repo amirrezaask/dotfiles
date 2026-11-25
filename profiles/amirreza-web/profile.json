@@ -1,13 +1,11 @@
 {
   "template": "web",
   "plugins": [
-    "amirreza-codex-system-prompt",
     "amirreza-ui-animations",
     "amirreza-ui-core",
     "dsh-codex-usage",
     "dsh-session-spotlight",
     "amirreza-ui-sidebar-left",
-    "amirreza-ui-kanban",
     "amirreza-sidebar-editor",
     "amirreza-ui-zoom"
   ]
