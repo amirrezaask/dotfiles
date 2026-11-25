@@ -21,7 +21,11 @@ model controls, and subagent navigation are the real ones.
 - Clicking a card opens the stock Conversation full-screen: the header,
   transcript, composer, model controls, and subagent navigation are the stock
   components. The **Board** button in the Conversation header returns to the
-  board.
+  board. Both directions crossfade with a small lift through the browser's View
+  Transition API; Reduce Motion skips the transition.
+- Surfaces, borders, labels, radii, and state colors come from the active DSH
+  theme tokens (`--dsw-alias-*`, `--dsw-radius-*`), so the board follows light,
+  dark, and custom themes instead of shipping its own palette.
 - **New agent** starts a conversation in the current workspace, or opens the
   stock empty conversation when no workspace exists. **Chat** reopens the
   currently selected conversation.

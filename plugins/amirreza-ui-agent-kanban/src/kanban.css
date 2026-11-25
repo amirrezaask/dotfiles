@@ -1,9 +1,3 @@
-:root {
-  --ak-border: var(--dsw-alias-border-l1, #e4e4e7);
-  --ak-muted: var(--dsw-alias-label-secondary, #71717a);
-  --ak-hover: var(--dsw-alias-interactive-bg-hover, rgb(0 0 0 / 5%));
-  --ak-accent: var(--dsw-alias-brand-primary, #6d96dc);
-}
 
 /*
  * The board is the whole window. The frame still owns the grid, but its left
@@ -22,6 +16,10 @@ html[data-amirreza-agent-kanban] [data-shell-bottom] {
 }
 
 .ak-root {
+  --ak-border: var(--dsw-alias-border-l1);
+  --ak-muted: var(--dsw-alias-label-secondary);
+  --ak-accent: var(--dsw-alias-state-business-primary);
+
   position: relative;
   box-sizing: border-box;
   display: flex;
@@ -32,8 +30,8 @@ html[data-amirreza-agent-kanban] [data-shell-bottom] {
   min-height: 0;
   overflow: hidden;
   padding-top: var(--dsh-frame-top-clearance, 0px);
-  background: var(--dsw-alias-bg-base, Canvas);
-  color: var(--dsw-alias-label-primary, CanvasText);
+  background: var(--dsw-alias-bg-base);
+  color: var(--dsw-alias-label-primary);
   font-size: 13px;
   line-height: 1.45;
 }
@@ -54,8 +52,8 @@ html[data-amirreza-agent-kanban] [data-shell-bottom] {
   gap: 12px;
   min-height: 56px;
   padding: 8px 16px;
-  border-bottom: 1px solid var(--ak-border);
-  background: var(--dsw-alias-bg-base, Canvas);
+  border-bottom: 0.5px solid var(--ak-border);
+  background: var(--dsw-alias-bg-base);
 }
 
 .ak-heading {
@@ -73,8 +71,9 @@ html[data-amirreza-agent-kanban] [data-shell-bottom] {
 
 .ak-title {
   margin: 0;
-  font-size: 15px;
-  font-weight: 600;
+  color: var(--dsw-alias-label-primary);
+  font-size: 14px;
+  font-weight: 500;
   line-height: 1.2;
   white-space: nowrap;
 }
@@ -106,13 +105,17 @@ html[data-amirreza-agent-kanban] [data-shell-bottom] {
   height: 32px;
   gap: 6px;
   padding: 0 10px;
-  border-radius: 8px;
-  color: var(--ak-muted);
+  border-radius: var(--dsw-radius-sm);
+  color: var(--dsw-alias-label-secondary);
   font-size: 12px;
+  transition:
+    color var(--ds-transition-duration-fast) var(--ds-ease-in-out),
+    background-color var(--ds-transition-duration-fast) var(--ds-ease-in-out);
 }
 
 .dsh-core-ui-button.ak-toolbar-button:hover {
-  color: var(--dsw-alias-label-primary, CanvasText);
+  color: var(--dsw-alias-label-primary);
+  background-color: var(--dsw-alias-interactive-bg-hover);
 }
 
 .ak-toolbar-button-label {
@@ -127,10 +130,11 @@ html[data-amirreza-agent-kanban] [data-shell-bottom] {
   gap: 12px;
   margin: 12px 16px 0;
   padding: 8px 10px;
-  border: 1px solid color-mix(in srgb, var(--dsw-alias-state-warn-primary, #df9a3d) 45%, transparent);
-  border-radius: 9px;
-  background: color-mix(in srgb, var(--dsw-alias-state-warn-primary, #df9a3d) 10%, transparent);
-  color: var(--dsw-alias-label-primary, CanvasText);
+  border: 0.5px solid
+    color-mix(in srgb, var(--dsw-alias-state-warn-primary) 45%, transparent);
+  border-radius: var(--dsw-radius-sm);
+  background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 10%, transparent);
+  color: var(--dsw-alias-label-primary);
   font-size: 12px;
 }
 
@@ -139,7 +143,7 @@ html[data-amirreza-agent-kanban] [data-shell-bottom] {
   grid-template-columns: repeat(4, minmax(260px, 1fr));
   grid-auto-rows: minmax(0, 1fr);
   align-items: stretch;
-  gap: 14px;
+  gap: 12px;
   flex: 1;
   min-height: 0;
   overflow: auto;
@@ -153,10 +157,13 @@ html[data-amirreza-agent-kanban] [data-shell-bottom] {
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  border: 1px solid var(--ak-border);
-  border-radius: 14px;
-  background: transparent;
-  transition: border-color 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease;
+  border: 0.5px solid var(--ak-border);
+  border-radius: var(--dsw-radius-md);
+  background: var(--dsw-alias-bg-layer-1);
+  transition:
+    border-color var(--ds-transition-duration-fast) var(--ds-ease-in-out),
+    box-shadow var(--ds-transition-duration-fast) var(--ds-ease-in-out),
+    opacity var(--ds-transition-duration-fast) var(--ds-ease-in-out);
 }
 
 .ak-column[data-dragging="true"] {
@@ -165,7 +172,7 @@ html[data-amirreza-agent-kanban] [data-shell-bottom] {
 
 .ak-column[data-drop-target="true"] {
   border-color: var(--ak-accent);
-  box-shadow: 0 0 0 1px var(--ak-accent) inset;
+  box-shadow: 0 0 0 1px var(--ak-accent);
 }
 
 .ak-column-header {
@@ -173,9 +180,9 @@ html[data-amirreza-agent-kanban] [data-shell-bottom] {
   flex: none;
   align-items: center;
   gap: 6px;
-  min-height: 44px;
-  padding: 10px 12px 8px;
-  border-radius: 13px 13px 0 0;
+  min-height: 42px;
+  padding: 10px 14px 8px;
+  border-radius: var(--dsw-radius-md) var(--dsw-radius-md) 0 0;
   cursor: grab;
   user-select: none;
 }
@@ -185,7 +192,7 @@ html[data-amirreza-agent-kanban] [data-shell-bottom] {
 }
 
 .ak-column-header:focus-visible {
-  outline: 2px solid var(--dsw-alias-state-business-primary, #6283b1);
+  outline: 2px solid var(--dsw-alias-state-business-primary);
   outline-offset: -2px;
 }
 
@@ -207,28 +214,29 @@ html[data-amirreza-agent-kanban] [data-shell-bottom] {
   align-items: center;
   gap: 8px;
   min-width: 0;
+  color: var(--dsw-alias-label-primary);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0.01em;
 }
 
 .ak-column-dot {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background: var(--ak-muted);
 }
 
 .ak-column-dot[data-column="input"] {
-  background: var(--dsw-alias-state-warn-primary, #df9a3d);
+  background: var(--dsw-alias-state-warn-primary);
 }
 
 .ak-column-dot[data-column="running"] {
-  background: var(--ak-accent);
+  background: var(--dsw-alias-state-business-primary);
 }
 
 .ak-column-dot[data-column="idle"] {
-  background: var(--dsw-alias-state-idle-primary, #8a8a93);
+  background: var(--dsw-alias-state-idle-primary);
 }
 
 .ak-column-dot[data-column="archived"] {
@@ -257,18 +265,17 @@ html[data-amirreza-agent-kanban] [data-shell-bottom] {
   align-content: start;
   gap: 3px;
   min-height: 74px;
-  border: 1px solid var(--ak-border);
-  border-radius: 10px;
-  padding: 9px 10px;
-  background: var(--dsw-alias-bg-base, Canvas);
+  border: 0.5px solid var(--ak-border);
+  border-radius: var(--dsw-radius-sm);
+  padding: 10px 12px;
+  background: var(--dsw-alias-bg-layer-2);
+  transition:
+    background-color var(--ds-transition-duration-fast) var(--ds-ease-in-out),
+    border-color var(--ds-transition-duration-fast) var(--ds-ease-in-out);
 }
 
 .ak-root .ak-card:hover {
-  background: var(--ak-hover);
-}
-
-.ak-root .ak-card[data-active="true"] {
-  border-color: var(--ak-accent);
+  background: var(--dsw-alias-bg-layer-3);
 }
 
 .ak-root .ak-card[aria-disabled="true"] {
@@ -277,7 +284,7 @@ html[data-amirreza-agent-kanban] [data-shell-bottom] {
 }
 
 .ak-root .ak-card[aria-disabled="true"]:hover {
-  background: var(--dsw-alias-bg-base, Canvas);
+  background: var(--dsw-alias-bg-layer-2);
 }
 
 .ak-root .ak-card .dsh-core-ui-thread-title {
@@ -294,9 +301,9 @@ html[data-amirreza-agent-kanban] [data-shell-bottom] {
 
 .ak-column-empty {
   margin: 0;
-  border: 1px dashed var(--ak-border);
-  border-radius: 9px;
-  padding: 14px 10px;
+  border: 0.5px dashed var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-sm);
+  padding: 14px 12px;
   color: var(--ak-muted);
   font-size: 12px;
   text-align: center;
@@ -316,9 +323,49 @@ html[data-amirreza-agent-kanban] [data-shell-bottom] {
 }
 
 .ak-state strong {
-  color: var(--dsw-alias-label-primary, CanvasText);
+  color: var(--dsw-alias-label-primary);
   font-size: 14px;
   font-weight: 500;
+}
+
+/*
+ * The board and the stock Conversation are separate main panels. The View
+ * Transition snapshots the window around the panel switch and crossfades with
+ * a small lift, so opening an agent and returning to the board read as one
+ * movement. The JS side skips the transition under Reduce Motion.
+ */
+@keyframes ak-view-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.995);
+  }
+}
+
+@keyframes ak-view-out {
+  to {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.995);
+  }
+}
+
+::view-transition-old(root) {
+  animation: ak-view-out 180ms var(--ds-ease-in-out) both;
+}
+
+::view-transition-new(root) {
+  animation: ak-view-in 220ms var(--ds-ease-in-out) both;
+}
+
+::view-transition-group(root) {
+  animation-duration: 220ms;
+  animation-timing-function: var(--ds-ease-in-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
 }
 
 @media (max-width: 1200px) {
@@ -358,4 +405,3 @@ html[data-amirreza-agent-kanban] [data-shell-bottom] {
     padding: 12px;
   }
 }
-

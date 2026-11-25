@@ -28,6 +28,13 @@ type SessionTarget = {
 
 type MenuTrigger = Pick<HTMLAttributes<HTMLElement>, "onContextMenu" | "onKeyDown" | "tabIndex">;
 
+type ViewTransitionDocument = Document & {
+  startViewTransition?: (callback: () => void | Promise<void>) => {
+    readonly ready: Promise<void>;
+    readonly finished: Promise<void>;
+  };
+};
+
 type BoardProps = {
   useSessions: Selector<SessionList>;
   useWorkspaces: Selector<WorkspaceList>;
@@ -128,6 +135,35 @@ window.__ModuleLoader__.load({
       apply(ctx) {
         const { Button, SearchInput, SidebarThreadCard } = ctx.coreUi;
 
+        function transitionTo(update: () => void): void {
+          const doc = document as ViewTransitionDocument;
+          const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+
+          if (reduced || typeof doc.startViewTransition !== "function") {
+            update();
+            return;
+          }
+
+          try {
+            const transition = doc.startViewTransition(() => {
+              update();
+
+              // Let React commit the panel swap before the new snapshot is
+              // taken. Waiting on rAF here stalls inside the transition; a
+              // zero-delay task runs after the commit without tripping the
+              // browser's DOM-update timeout.
+              return new Promise<void>((resolve) => {
+                window.setTimeout(resolve, 0);
+              });
+            });
+
+            void transition.ready.catch(() => {});
+            void transition.finished.catch(() => {});
+          } catch {
+            update();
+          }
+        }
+
         function HeaderBoardButton() {
           return (
             <Button
@@ -136,7 +172,7 @@ window.__ModuleLoader__.load({
               variant="ghost"
               title="Show agents board"
               aria-label="Show agents board"
-              onClick={() => ctx.layout.selectPanel("agent-kanban")}
+              onClick={() => transitionTo(() => ctx.layout.selectPanel("agent-kanban"))}
             >
               <Icon name="board" />
               <span className="ak-toolbar-button-label">Board</span>
@@ -242,10 +278,23 @@ window.__ModuleLoader__.load({
           }
 
           function openThread(targetId: string): boolean {
+            let failure: unknown;
+
             try {
-              ctx.uiWorkspace.openSession(targetId);
+              transitionTo(() => {
+                try {
+                  ctx.uiWorkspace.openSession(targetId);
+                } catch (error) {
+                  failure = error;
+                  throw error;
+                }
+              });
             } catch (error) {
-              console.error("[amirreza-ui-agent-kanban] could not open the agent", error);
+              failure = error;
+            }
+
+            if (failure !== undefined) {
+              console.error("[amirreza-ui-agent-kanban] could not open the agent", failure);
 
               return false;
             }
@@ -253,8 +302,15 @@ window.__ModuleLoader__.load({
             return true;
           }
 
+          function startNewAgent(): void {
+            transitionTo(() => {
+              ctx.uiWorkspace.startSession();
+              ctx.layout.selectPanel(null);
+            });
+          }
+
           function showChat(): void {
-            ctx.layout.selectPanel(null);
+            transitionTo(() => ctx.layout.selectPanel(null));
           }
 
           function renderCard(card: BoardCard) {
@@ -345,7 +401,7 @@ window.__ModuleLoader__.load({
                   className="ak-toolbar-button"
                   data-ak-new-agent=""
                   title="Start a new agent"
-                  onClick={() => ctx.uiWorkspace.startSession()}
+                  onClick={startNewAgent}
                 >
                   <Icon name="plus" />
                   <span className="ak-toolbar-button-label">New agent</span>
