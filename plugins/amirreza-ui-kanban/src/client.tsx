@@ -63,6 +63,7 @@ type ConversationSnapshot = {
 };
 
 type BoardProps = {
+  openView(view: string, focus: string): void;
   renderSlot(slot: string, owner?: Record<string, unknown>): ReactNode;
   SessionProvider: ComponentType<{ session: SessionReference; children?: ReactNode }>;
   useSessions: Selector<SessionList>;
@@ -105,15 +106,11 @@ type ClientContext = {
     ): Dispose;
   };
   layout: {
-    selectPanel(panelId: string | null): void;
     toggleSidebar(): void;
-    panelInfo: Observable<{ activePanelId: string | null }>;
   };
   sessions: {
     retain(sessionId: string, options: { source: string }): SessionReference;
-  };
-  uiWorkspace: {
-    openSession(sessionId: string): void;
+    list: Observable<{ ids: readonly string[]; phase: "pending" | "ready" }>;
   };
   coreUi: {
     Button: ComponentType<
@@ -139,7 +136,6 @@ declare const window: Window & {
       id: string;
       factory(require: {
         (id: "react"): typeof import("react");
-        (id: "react-dom"): { createPortal(children: ReactNode, container: Element): ReactNode };
       }): {
         inject: string[];
         apply(ctx: ClientContext): void;
@@ -152,7 +148,6 @@ window.__ModuleLoader__.load({
   id: "@local/amirreza-ui-kanban",
   factory(require) {
     const React = require("react");
-    const { createPortal } = require("react-dom");
 
     const icons = {
       board: "M3 3h4v14H3z M8 3h4v9H8z M13 3h4v11h-4z",
@@ -161,7 +156,6 @@ window.__ModuleLoader__.load({
       chat: "M3 4h14v9H8l-3 3v-3H3z",
       check: "m4 10 4 4 8-9",
       close: "M5 5l10 10M15 5L5 15",
-      expand: "M3 8V3h5 M12 3h5v5 M17 12v5h-5 M8 17H3v-5",
       folder: "M2 6a1 1 0 0 1 1-1h5l2 2h7a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z",
       grip: "M8 6h.01 M8 10h.01 M8 14h.01 M12 6h.01 M12 10h.01 M12 14h.01",
       panel: "M3 4h14v12H3z M8 4v12",
@@ -187,14 +181,81 @@ window.__ModuleLoader__.load({
     }
 
     return {
-      inject: ["slots", "layout", "sessions", "uiWorkspace", "coreUi"],
+      inject: ["slots", "layout", "sessions", "coreUi"],
       apply(ctx) {
         const { Button, SearchInput, SidebarThreadCard } = ctx.coreUi;
+        const VIEW_ID = "kanban";
+        const CONVERSATION_KEY_PREFIX = "dsh.conversation.";
+        const DEFAULT_VIEW_FLAG = "amirreza-kanban.defaultView";
         let playDrawer: ((element: HTMLElement) => void) | undefined;
 
         ctx.inject(["uiAnimations"], (scope) => {
           playDrawer = (element) => scope.uiAnimations.play("drawer", element);
         });
+
+        function writeViewPreference(key: string): void {
+          try {
+            const raw = window.localStorage.getItem(key);
+            const parsed: unknown = raw === null ? {} : JSON.parse(raw);
+            const stored =
+              typeof parsed === "object" && parsed !== null
+                ? (parsed as Record<string, unknown>)
+                : {};
+
+            window.localStorage.setItem(key, JSON.stringify({ ...stored, view: VIEW_ID }));
+          } catch {
+            // A locked-down browser keeps its own view choice.
+          }
+        }
+
+        function migrateDefaultView(): void {
+          try {
+            if (window.localStorage.getItem(DEFAULT_VIEW_FLAG) !== null) return;
+
+            for (let index = 0; index < window.localStorage.length; index++) {
+              const key = window.localStorage.key(index);
+
+              if (key !== null && key.startsWith(CONVERSATION_KEY_PREFIX)) {
+                writeViewPreference(key);
+              }
+            }
+
+            window.localStorage.setItem(DEFAULT_VIEW_FLAG, "1");
+          } catch {
+            // The Board tab remains available when storage cannot be written.
+          }
+        }
+
+        function defaultNewSessionViews(): void {
+          const state = ctx.sessions.list.getSnapshot();
+
+          for (const id of state.ids) {
+            const key = `${CONVERSATION_KEY_PREFIX}${id}`;
+
+            try {
+              const raw = window.localStorage.getItem(key);
+
+              if (raw === null) {
+                writeViewPreference(key);
+                continue;
+              }
+
+              const parsed: unknown = JSON.parse(raw);
+
+              if (
+                typeof parsed === "object" &&
+                parsed !== null &&
+                typeof (parsed as { view?: unknown }).view === "string"
+              ) {
+                continue;
+              }
+
+              writeViewPreference(key);
+            } catch {
+              // Leave an unreadable preference to the Conversation's own fallback.
+            }
+          }
+        }
 
         let drawerReference: SessionReference | undefined;
         let drawerSessionId: string | undefined;
@@ -316,14 +377,12 @@ window.__ModuleLoader__.load({
           title,
           subtitle,
           running,
-          openInChat,
           close,
           children,
         }: {
           title: string;
           subtitle: string;
           running: boolean;
-          openInChat: () => void;
           close: () => void;
           children: ReactNode;
         }) {
@@ -483,15 +542,6 @@ window.__ModuleLoader__.load({
                     <Button
                       className="ak-drawer-close"
                       size="icon-sm"
-                      aria-label="Open thread in the full chat"
-                      title="Open in full chat"
-                      onClick={openInChat}
-                    >
-                      <Icon name="expand" />
-                    </Button>
-                    <Button
-                      className="ak-drawer-close"
-                      size="icon-sm"
                       aria-label="Close thread"
                       title="Close"
                       onClick={close}
@@ -523,6 +573,7 @@ window.__ModuleLoader__.load({
         }
 
         function KanbanBoard({
+          openView,
           renderSlot,
           SessionProvider,
           useSessions,
@@ -636,12 +687,6 @@ window.__ModuleLoader__.load({
             if (source !== null && source !== id) moveColumn(source, id);
           }
 
-          function openInChat(): void {
-            if (drawer.sessionId === undefined) return;
-
-            ctx.uiWorkspace.openSession(drawer.sessionId);
-          }
-
           function renderCard(card: BoardCard) {
             const title = card.session.displayTitle || "Untitled thread";
             const activity = threadActivity(card.session, card.status);
@@ -704,12 +749,9 @@ window.__ModuleLoader__.load({
           }
 
           return (
-            <div
-              className="ak-root"
-              data-amirreza-kanban=""
-              inert={drawer.reference !== undefined}
-            >
-              <header className="ak-toolbar">
+            <div className="ak-root" data-amirreza-kanban="">
+              <div className="ak-main" inert={drawer.reference !== undefined}>
+                <header className="ak-toolbar">
                 <div className="ak-heading">
                   <span className="ak-heading-icon" aria-hidden="true">
                     <Icon name="board" size={18} />
@@ -730,14 +772,7 @@ window.__ModuleLoader__.load({
                   size="xs"
                   className="ak-toolbar-button"
                   title="Show the standard chat view"
-                  onClick={() => {
-                    if (drawer.sessionId !== undefined) {
-                      ctx.uiWorkspace.openSession(drawer.sessionId);
-                      return;
-                    }
-
-                    ctx.layout.selectPanel(null);
-                  }}
+                  onClick={() => openView("chat", "")}
                 >
                   <Icon name="chat" />
                   <span className="ak-toolbar-button-label">Chat view</span>
@@ -851,43 +886,22 @@ window.__ModuleLoader__.load({
                 </div>
               )}
 
-              {drawer.reference !== undefined && drawer.sessionId !== undefined
-                ? createPortal(
-                    <DrawerHost
-                      title={drawerTitle || "Thread"}
-                      subtitle={drawerSubtitle}
-                      running={drawerRunning}
-                      openInChat={openInChat}
-                      close={releaseDrawer}
-                    >
-                      <SessionProvider session={drawer.reference}>
-                        {renderSlot("amirreza-kanban.drawer", {})}
-                      </SessionProvider>
-                    </DrawerHost>,
-                    document.body,
-                  )
-                : null}
+              </div>
+
+              {drawer.reference !== undefined && drawer.sessionId !== undefined ? (
+                <DrawerHost
+                  title={drawerTitle || "Thread"}
+                  subtitle={drawerSubtitle}
+                  running={drawerRunning}
+                  close={releaseDrawer}
+                >
+                  <SessionProvider session={drawer.reference}>
+                    {renderSlot("amirreza-kanban.drawer", {})}
+                  </SessionProvider>
+                </DrawerHost>
+              ) : null}
             </div>
           );
-        }
-
-        function BoardLauncher() {
-          return (
-            <Button
-              size="xs"
-              className="ak-board-launcher"
-              aria-label="Open kanban board"
-              title="Open kanban board"
-              onClick={() => ctx.layout.selectPanel("kanban")}
-            >
-              <Icon name="board" />
-              <span>Board</span>
-            </Button>
-          );
-        }
-
-        function BoardPanelIcon({ size }: { size: number }) {
-          return <Icon name="board" size={size} />;
         }
 
         ctx.effect(() => {
@@ -899,6 +913,13 @@ window.__ModuleLoader__.load({
 
           return () => style.remove();
         }, "kanban: styles");
+
+        ctx.effect(() => {
+          migrateDefaultView();
+          defaultNewSessionViews();
+
+          return ctx.sessions.list.subscribe(defaultNewSessionViews);
+        }, "kanban: default view");
 
         ctx.effect(() => {
           const timer = window.setTimeout(() => {
@@ -914,38 +935,21 @@ window.__ModuleLoader__.load({
           };
         }, "kanban: main takeover");
 
-        ctx.slots.inject("main", () => {
-          const dispose = ctx.slots.register(
+        ctx.slots.inject("conversation.view", () =>
+          ctx.slots.register(
             {
-              name: "main",
-              key: "kanban",
+              name: "conversation.view",
+              id: VIEW_ID,
+              order: 5,
+              label: "Board",
               children: { "amirreza-kanban.drawer": { kind: "single", scope: "session" } },
             },
             KanbanBoard,
-          );
-
-          try {
-            ctx.layout.selectPanel("kanban");
-          } catch (error) {
-            console.error("[amirreza-ui-kanban] could not select the board", error);
-          }
-
-          return dispose;
-        });
+          ),
+        );
 
         ctx.slots.inject("amirreza-kanban.drawer", () =>
           ctx.slots.register({ name: "amirreza-kanban.drawer" }, KanbanDrawer),
-        );
-
-        ctx.slots.inject("conversation.header.leading", () =>
-          ctx.slots.register({ name: "conversation.header.leading" }, BoardLauncher),
-        );
-
-        ctx.slots.inject("sidebar.panellist", () =>
-          ctx.slots.register(
-            { name: "sidebar.panellist", id: "kanban", order: -10, label: "Board" },
-            BoardPanelIcon,
-          ),
         );
       },
     };
