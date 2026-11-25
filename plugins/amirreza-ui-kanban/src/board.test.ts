@@ -1,15 +1,23 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  activeWorkspaceId,
+  DEFAULT_COLUMN_ORDER,
+  DEFAULT_DRAWER_WIDTH,
+  applyColumnOrder,
   buildBoard,
-  chooseWorkspace,
+  clampDrawerWidth,
   columnOf,
-  projectThreadCount,
+  normalizeColumnOrder,
+  projectTitleForSession,
+  projectTitleOf,
+  readStoredColumnOrder,
+  readStoredDrawerWidth,
   recordedBranch,
+  reorderColumn,
   threadActivity,
   threadAge,
   workspaceMark,
+  workspaceOwners,
   type SessionList,
   type SessionSummary,
   type WorkspaceList,
@@ -64,35 +72,52 @@ test("puts archived and pending work in their own columns", () => {
   );
 });
 
-test("builds four ordered columns from one project's visible threads", () => {
-  const board = buildBoard(workspaces.items[0]!, sessions, new Map(), ["Archived"], "");
+test("builds every workspace's threads, including unfiled folders, in four ordered columns", () => {
+  const board = buildBoard(workspaces, sessions, new Map(), "");
 
   assert.deepEqual(
     board.map((column) => [column.id, ...column.cards.map((card) => card.session.id)]),
     [
       ["input"],
       ["running"],
-      ["idle", "Sidebar", "Build API"],
+      ["idle", "Docs", "New thread", "Other project", "Sidebar", "Build API"],
       ["archived", "Archived"],
+    ],
+  );
+  assert.deepEqual(
+    board.flatMap((column) => column.cards.map((card) => [card.session.id, card.project])),
+    [
+      ["Docs", "Preview"],
+      ["New thread", "preview"],
+      ["Other project", "kanban"],
+      ["Sidebar", "Workbench"],
+      ["Build API", "Workbench"],
+      ["Archived", "Workbench"],
     ],
   );
 });
 
-test("applies search across thread, project, and checkout path without dropping columns", () => {
-  const board = buildBoard(workspaces.items[0]!, sessions, new Map(), ["Archived"], "workbench api");
+test("applies search across thread, project, and checkout path", () => {
+  const board = buildBoard(workspaces, sessions, new Map(), "workbench api");
 
-  assert.deepEqual(
-    board.map((column) => [column.id, column.cards.length]),
-    [
-      ["input", 0],
-      ["running", 0],
-      ["idle", 1],
-      ["archived", 0],
-    ],
-  );
   assert.deepEqual(
     board.flatMap((column) => column.cards.map((card) => card.session.id)),
     ["Build API"],
+  );
+  assert.deepEqual(
+    buildBoard(workspaces, sessions, new Map(), "preview").flatMap((column) =>
+      column.cards.map((card) => card.session.id),
+    ),
+    ["Docs", "New thread"],
+  );
+  assert.deepEqual(
+    buildBoard(workspaces, sessions, new Map(), "no match"),
+    [
+      { id: "input", title: "Needs input", empty: "Nothing waiting", cards: [] },
+      { id: "running", title: "Running", empty: "Nothing running", cards: [] },
+      { id: "idle", title: "Idle", empty: "No idle threads", cards: [] },
+      { id: "archived", title: "Archived", empty: "No archived threads", cards: [] },
+    ],
   );
 });
 
@@ -104,10 +129,12 @@ test("sorts cards newest first inside a column", () => {
     ids: ["Older", "Newer"],
     byId: { Older: older, Newer: newer },
   };
-  const project = { workspaceId: "p", title: "P", sessionIds: ["Older", "Newer"] };
-  const running = buildBoard(project, list, new Map(), [], "").find(
-    (column) => column.id === "running",
-  );
+  const running = buildBoard(
+    { phase: "ready", items: [], archivedSessionIds: [] },
+    list,
+    new Map(),
+    "",
+  ).find((column) => column.id === "running");
 
   assert.deepEqual(
     running?.cards.map((card) => card.session.id),
@@ -115,41 +142,66 @@ test("sorts cards newest first inside a column", () => {
   );
 });
 
-test("picks the stored project, then the active project, then the first", () => {
-  assert.equal(chooseWorkspace(workspaces, "preview", sessions), "preview");
-  assert.equal(
-    activeWorkspaceId(
-      workspaces,
-      {
-        phase: "ready",
-        ids: ["Unfiled", "Docs", "Build API"],
-        byId: {
-          Unfiled: session("Unfiled", 10),
-          Docs: session("Docs", 11),
-          "Build API": { ...session("Build API", 12), retainedBy: { mainView: 1 } },
-        },
-      },
-    ),
-    "workbench",
-  );
-  assert.equal(chooseWorkspace(workspaces, "missing", sessions), "workbench");
-  assert.equal(chooseWorkspace({ ...workspaces, items: [] }, "preview", sessions), "preview");
-  assert.equal(chooseWorkspace({ ...workspaces, items: [] }, undefined, sessions), undefined);
+test("names a thread by its workspace, then by its folder", () => {
+  const owners = workspaceOwners(workspaces);
+  const filed = sessions.byId["Build API"]!;
+  const unfiled = sessions.byId["Other project"]!;
+  const noPath = { ...session("Nowhere", 1), cwd: undefined };
+
+  assert.equal(projectTitleOf(filed, owners), "Workbench");
+  assert.equal(projectTitleOf(unfiled, owners), "kanban");
+  assert.equal(projectTitleOf(noPath, owners), "Other threads");
+  assert.equal(projectTitleForSession(workspaces, sessions, "Docs"), "Preview");
+  assert.equal(projectTitleForSession(workspaces, sessions, "missing"), "Thread");
 });
 
-test("counts the threads a project actually shows", () => {
-  assert.equal(projectThreadCount(workspaces.items[0]!, sessions), 3);
+test("normalizes and reorders the column order", () => {
+  assert.deepEqual(normalizeColumnOrder(undefined), [...DEFAULT_COLUMN_ORDER]);
+  assert.deepEqual(normalizeColumnOrder(["idle", "input", "running", "archived"]), [
+    "idle",
+    "input",
+    "running",
+    "archived",
+  ]);
+  assert.deepEqual(normalizeColumnOrder(["idle", "input"]), [...DEFAULT_COLUMN_ORDER]);
+  assert.deepEqual(normalizeColumnOrder(["idle", "input", "running", "running"]), [
+    ...DEFAULT_COLUMN_ORDER,
+  ]);
 
-  const drafts: SessionList = {
-    phase: "ready",
-    ids: ["Draft"],
-    byId: { Draft: { ...session("Draft", 1), blank: true } },
-  };
+  assert.deepEqual(reorderColumn(DEFAULT_COLUMN_ORDER, "input", "archived"), [
+    "running",
+    "idle",
+    "input",
+    "archived",
+  ]);
+  assert.deepEqual(reorderColumn(DEFAULT_COLUMN_ORDER, "archived", "running"), [
+    "input",
+    "archived",
+    "running",
+    "idle",
+  ]);
+  assert.deepEqual(reorderColumn(DEFAULT_COLUMN_ORDER, "input", "input"), [
+    ...DEFAULT_COLUMN_ORDER,
+  ]);
+});
 
-  assert.equal(
-    projectThreadCount({ workspaceId: "p", title: "P", sessionIds: ["Draft"] }, drafts),
-    0,
+test("applies the saved column order to the board", () => {
+  const board = buildBoard(workspaces, sessions, new Map(), "");
+  const ordered = applyColumnOrder(board, ["archived", "idle", "running", "input"]);
+
+  assert.deepEqual(
+    ordered.map((column) => column.id),
+    ["archived", "idle", "running", "input"],
   );
+});
+
+test("clamps the drawer width to the viewport and remembers the default", () => {
+  assert.equal(clampDrawerWidth(200, 1400), 360);
+  assert.equal(clampDrawerWidth(760, 1400), 760);
+  assert.equal(clampDrawerWidth(1200, 1400), 1100);
+  assert.equal(clampDrawerWidth(1000, 800), 768);
+  assert.equal(readStoredDrawerWidth(1400), DEFAULT_DRAWER_WIDTH);
+  assert.deepEqual(readStoredColumnOrder(), [...DEFAULT_COLUMN_ORDER]);
 });
 
 test("prefers pending activity to running or unread completion", () => {

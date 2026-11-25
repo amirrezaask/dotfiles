@@ -1,6 +1,6 @@
 {
   "name": "@local/amirreza-ui-kanban",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Kanban board main panel with a thread drawer for DeepSeek Harness",
   "files": [
@@ -38,6 +38,7 @@
       "immediately": true,
       "inject": [
         "@local/amirreza-ui-core",
+        "@deepseek-ai/dsh-client-ui-context-menu",
         "@deepseek-ai/dsh-client-ui-layout",
         "@deepseek-ai/dsh-client-ui-session",
         "@deepseek-ai/dsh-client-ui-workspace",

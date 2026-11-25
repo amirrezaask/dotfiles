@@ -55,11 +55,15 @@ export const COLUMNS: readonly ColumnDefinition[] = [
   { id: "archived", title: "Archived", empty: "No archived threads" },
 ];
 
+export const DEFAULT_COLUMN_ORDER: readonly ColumnId[] = COLUMNS.map(({ id }) => id);
+
 export type BoardCard = {
   session: SessionSummary;
   status: SessionStatus | undefined;
   column: ColumnId;
   archived: boolean;
+  /** Workspace title, or the thread's folder when it belongs to no workspace. */
+  project: string;
 };
 
 export type BoardColumn = ColumnDefinition & { cards: BoardCard[] };
@@ -69,7 +73,12 @@ export type Activity = {
   tone: "warning" | "running" | "finished";
 };
 
-const PROJECT_KEY = "amirreza-kanban.project";
+export const DRAWER_MIN_WIDTH = 360;
+export const DRAWER_MAX_WIDTH = 1100;
+export const DEFAULT_DRAWER_WIDTH = 760;
+
+const COLUMN_ORDER_KEY = "amirreza-kanban.columns";
+const DRAWER_WIDTH_KEY = "amirreza-kanban.drawerWidth";
 
 export function columnOf(
   session: SessionSummary,
@@ -86,24 +95,62 @@ export function columnOf(
   return "idle";
 }
 
+export function workspaceOwners(workspaces: WorkspaceList): Map<string, WorkspaceView> {
+  const owners = new Map<string, WorkspaceView>();
+
+  for (const workspace of workspaces.items) {
+    for (const id of workspace.sessionIds) {
+      if (!owners.has(id)) owners.set(id, workspace);
+    }
+  }
+
+  return owners;
+}
+
+export function projectTitleOf(
+  session: SessionSummary,
+  owners: ReadonlyMap<string, WorkspaceView>,
+): string {
+  const owner = owners.get(session.id);
+
+  if (owner !== undefined) return owner.title;
+
+  const folder = session.cwd?.split(/[/\\]/u).filter(Boolean).at(-1);
+
+  return folder ?? "Other threads";
+}
+
+export function projectTitleForSession(
+  workspaces: WorkspaceList,
+  sessions: SessionList,
+  sessionId: string,
+): string {
+  const session = sessions.byId[sessionId];
+
+  if (session === undefined) return "Thread";
+
+  return projectTitleOf(session, workspaceOwners(workspaces));
+}
+
 export function buildBoard(
-  workspace: WorkspaceView,
+  workspaces: WorkspaceList,
   sessions: SessionList,
   statuses: ReadonlyMap<string, SessionStatus>,
-  archivedSessionIds: readonly string[],
   query: string,
 ): BoardColumn[] {
-  const archived = new Set(archivedSessionIds);
+  const archived = new Set(workspaces.archivedSessionIds);
+  const owners = workspaceOwners(workspaces);
   const terms = searchTerms(query);
   const cards: BoardCard[] = [];
 
-  for (const id of workspace.sessionIds) {
+  for (const id of sessions.ids) {
     const session = sessions.byId[id];
 
     if (session === undefined || session.origin === "subagent") continue;
     if (session.blank && (session.retainedBy.mainView ?? 0) === 0) continue;
 
-    const searchable = `${workspace.title} ${session.displayTitle} ${session.cwd ?? ""}`.toLowerCase();
+    const project = projectTitleOf(session, owners);
+    const searchable = `${project} ${session.displayTitle} ${session.cwd ?? ""}`.toLowerCase();
 
     if (!terms.every((term) => searchable.includes(term))) continue;
 
@@ -115,6 +162,7 @@ export function buildBoard(
       status,
       column: columnOf(session, status, isArchived),
       archived: isArchived,
+      project,
     });
   }
 
@@ -130,48 +178,105 @@ export function buildBoard(
   }));
 }
 
-export function projectThreadCount(workspace: WorkspaceView, sessions: SessionList): number {
-  return workspace.sessionIds.reduce((count, id) => {
-    const session = sessions.byId[id];
+export function isColumnOrder(value: readonly string[] | undefined): value is ColumnId[] {
+  if (value === undefined || value.length !== COLUMNS.length) return false;
 
-    if (session === undefined || session.origin === "subagent") return count;
-    if (session.blank && (session.retainedBy.mainView ?? 0) === 0) return count;
+  const ids = new Set(value);
 
-    return count + 1;
-  }, 0);
+  return ids.size === COLUMNS.length && COLUMNS.every(({ id }) => ids.has(id));
 }
 
-export function activeWorkspaceId(
-  workspaces: WorkspaceList,
-  sessions: SessionList,
-): string | undefined {
-  const archived = new Set(workspaces.archivedSessionIds);
+export function normalizeColumnOrder(value: readonly string[] | undefined): ColumnId[] {
+  return isColumnOrder(value) ? [...value] : [...DEFAULT_COLUMN_ORDER];
+}
 
-  for (const id of sessions.ids) {
-    const session = sessions.byId[id];
+export function applyColumnOrder(
+  columns: readonly BoardColumn[],
+  order: readonly ColumnId[],
+): BoardColumn[] {
+  const byId = new Map(columns.map((column) => [column.id, column]));
 
-    if (session === undefined || session.origin === "subagent" || archived.has(id)) continue;
-    if ((session.retainedBy.mainView ?? 0) === 0) continue;
+  return order.flatMap((id) => {
+    const column = byId.get(id);
 
-    const owner = workspaces.items.find((item) => item.sessionIds.includes(id));
+    return column === undefined ? [] : [column];
+  });
+}
 
-    if (owner !== undefined) return owner.workspaceId;
+export function reorderColumn(
+  order: readonly ColumnId[],
+  source: ColumnId,
+  target: ColumnId,
+): ColumnId[] {
+  const from = order.indexOf(source);
+  const to = order.indexOf(target);
+
+  if (from < 0 || to < 0 || from === to) return [...order];
+
+  const next = [...order];
+
+  next.splice(from, 1);
+
+  const targetIndex = next.indexOf(target);
+
+  next.splice(targetIndex, 0, source);
+
+  return next;
+}
+
+export function readStoredColumnOrder(): ColumnId[] {
+  try {
+    const raw = browserStorage()?.getItem(COLUMN_ORDER_KEY);
+
+    if (raw === undefined || raw === null) return [...DEFAULT_COLUMN_ORDER];
+
+    const parsed: unknown = JSON.parse(raw);
+
+    if (!Array.isArray(parsed)) return [...DEFAULT_COLUMN_ORDER];
+
+    return normalizeColumnOrder(
+      parsed.filter((value): value is string => typeof value === "string"),
+    );
+  } catch {
+    return [...DEFAULT_COLUMN_ORDER];
   }
-
-  return undefined;
 }
 
-export function chooseWorkspace(
-  workspaces: WorkspaceList,
-  stored: string | undefined,
-  sessions: SessionList,
-): string | undefined {
-  if (workspaces.items.length === 0) return stored;
+export function storeColumnOrder(order: readonly ColumnId[]): void {
+  try {
+    browserStorage()?.setItem(COLUMN_ORDER_KEY, JSON.stringify(order));
+  } catch {
+    // A locked-down browser keeps the order for this page only.
+  }
+}
 
-  if (stored !== undefined && workspaces.items.some((item) => item.workspaceId === stored))
-    return stored;
+export function drawerMaxWidth(viewport: number): number {
+  return Math.max(DRAWER_MIN_WIDTH, Math.min(DRAWER_MAX_WIDTH, viewport * 0.96));
+}
 
-  return activeWorkspaceId(workspaces, sessions) ?? workspaces.items[0]?.workspaceId;
+export function clampDrawerWidth(width: number, viewport: number): number {
+  const max = drawerMaxWidth(viewport);
+
+  return Math.round(Math.min(max, Math.max(DRAWER_MIN_WIDTH, width)));
+}
+
+export function readStoredDrawerWidth(viewport: number): number {
+  try {
+    const raw = browserStorage()?.getItem(DRAWER_WIDTH_KEY);
+    const value = raw === undefined || raw === null ? Number.NaN : Number(raw);
+
+    return clampDrawerWidth(Number.isFinite(value) ? value : DEFAULT_DRAWER_WIDTH, viewport);
+  } catch {
+    return clampDrawerWidth(DEFAULT_DRAWER_WIDTH, viewport);
+  }
+}
+
+export function storeDrawerWidth(width: number): void {
+  try {
+    browserStorage()?.setItem(DRAWER_WIDTH_KEY, String(Math.round(width)));
+  } catch {
+    // A locked-down browser keeps the width for this page only.
+  }
 }
 
 export function threadActivity(
@@ -231,20 +336,11 @@ export function workspaceMark(title: string): { initials: string; tone: number }
   return { initials: initials.toUpperCase(), tone };
 }
 
-export function readStoredProject(): string | undefined {
+function browserStorage(): Storage | undefined {
   try {
-    return globalThis.localStorage?.getItem(PROJECT_KEY) ?? undefined;
+    return typeof window === "undefined" ? undefined : window.localStorage;
   } catch {
     return undefined;
-  }
-}
-
-export function storeProject(workspaceId: string | undefined): void {
-  try {
-    if (workspaceId === undefined) globalThis.localStorage?.removeItem(PROJECT_KEY);
-    else globalThis.localStorage?.setItem(PROJECT_KEY, workspaceId);
-  } catch {
-    // A locked-down browser keeps the selection for this page only.
   }
 }
 

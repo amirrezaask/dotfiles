@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Kanban board",
-    "description": "Replace the central view with a project board. Switch workspaces, filter threads, and open any card in a right-side drawer that uses the stock conversation."
+    "description": "Replace the central view with a board of every thread from every workspace. Reorder columns, resize the thread drawer, and open any card with the stock conversation."
   }
 }

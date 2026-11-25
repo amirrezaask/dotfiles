@@ -1,15 +1,22 @@
-import type { ComponentProps, ComponentType, ReactNode } from "react";
+import type { ComponentProps, ComponentType, HTMLAttributes, ReactNode } from "react";
 import {
+  DRAWER_MIN_WIDTH,
+  applyColumnOrder,
   buildBoard,
-  chooseWorkspace,
-  projectThreadCount,
-  readStoredProject,
+  clampDrawerWidth,
+  drawerMaxWidth,
+  projectTitleForSession,
+  readStoredColumnOrder,
+  readStoredDrawerWidth,
   recordedBranch,
-  storeProject,
+  reorderColumn,
+  storeColumnOrder,
+  storeDrawerWidth,
   threadActivity,
   threadAge,
   workspaceMark,
   type BoardCard,
+  type ColumnId,
   type SessionList,
   type SessionStatus,
   type WorkspaceList,
@@ -19,6 +26,13 @@ import css from "./kanban.css";
 type Selector<Value> = <Selected>(select: (value: Value) => Selected) => Selected;
 
 type Dispose = () => void;
+
+type SessionTarget = {
+  kind: "session";
+  value: { sessionId: string; displayTitle: string };
+};
+
+type MenuTrigger = Pick<HTMLAttributes<HTMLElement>, "onContextMenu" | "onKeyDown" | "tabIndex">;
 
 type SessionReference = {
   readonly sessionId: string;
@@ -54,6 +68,7 @@ type BoardProps = {
   useSessions: Selector<SessionList>;
   useWorkspaces: Selector<WorkspaceList>;
   useSessionStatus: Selector<ReadonlyMap<string, SessionStatus>>;
+  useContextMenu(): { getTriggerProps(target: SessionTarget): MenuTrigger };
 };
 
 type DrawerProps = {
@@ -144,11 +159,11 @@ window.__ModuleLoader__.load({
       branch:
         "M6 7v6m8-5v1a5 5 0 0 1-5 5H8 M6 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm8-9a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
       chat: "M3 4h14v9H8l-3 3v-3H3z",
-      chevron: "m6 8 4 4 4-4",
       check: "m4 10 4 4 8-9",
       close: "M5 5l10 10M15 5L5 15",
       expand: "M3 8V3h5 M12 3h5v5 M17 12v5h-5 M8 17H3v-5",
       folder: "M2 6a1 1 0 0 1 1-1h5l2 2h7a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z",
+      grip: "M8 6h.01 M8 10h.01 M8 14h.01 M12 6h.01 M12 10h.01 M12 14h.01",
       panel: "M3 4h14v12H3z M8 4v12",
     } as const;
 
@@ -314,8 +329,23 @@ window.__ModuleLoader__.load({
         }) {
           const drawer = React.useRef<HTMLDivElement>(null);
           const runningRef = React.useRef(running);
+          const [width, setWidth] = React.useState(() => readStoredDrawerWidth(window.innerWidth));
+          const widthRef = React.useRef(width);
+          const resizing = React.useRef(false);
+          const [resizingNow, setResizingNow] = React.useState(false);
 
           runningRef.current = running;
+          widthRef.current = width;
+
+          React.useEffect(() => {
+            const onWindowResize = () => {
+              setWidth((current) => clampDrawerWidth(current, window.innerWidth));
+            };
+
+            window.addEventListener("resize", onWindowResize);
+
+            return () => window.removeEventListener("resize", onWindowResize);
+          }, []);
 
           React.useLayoutEffect(() => {
             const element = drawer.current;
@@ -381,12 +411,64 @@ window.__ModuleLoader__.load({
             };
           }, [close]);
 
+          function resizeTo(clientX: number): void {
+            setWidth(clampDrawerWidth(window.innerWidth - clientX, window.innerWidth));
+          }
+
+          function beginResize(event: React.PointerEvent<HTMLDivElement>): void {
+            if (event.button !== 0) return;
+
+            event.preventDefault();
+            resizing.current = true;
+            setResizingNow(true);
+            event.currentTarget.setPointerCapture(event.pointerId);
+          }
+
+          function moveResize(event: React.PointerEvent<HTMLDivElement>): void {
+            if (!resizing.current) return;
+
+            resizeTo(event.clientX);
+          }
+
+          function endResize(event: React.PointerEvent<HTMLDivElement>): void {
+            if (!resizing.current) return;
+
+            resizing.current = false;
+            setResizingNow(false);
+
+            if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+              event.currentTarget.releasePointerCapture(event.pointerId);
+            }
+
+            storeDrawerWidth(widthRef.current);
+          }
+
+          function keyResize(event: React.KeyboardEvent<HTMLDivElement>): void {
+            let next: number | undefined;
+
+            if (event.key === "ArrowLeft") next = widthRef.current + 24;
+            else if (event.key === "ArrowRight") next = widthRef.current - 24;
+            else if (event.key === "Home") next = drawerMaxWidth(window.innerWidth);
+            else if (event.key === "End") next = DRAWER_MIN_WIDTH;
+
+            if (next === undefined) return;
+
+            event.preventDefault();
+
+            const clamped = clampDrawerWidth(next, window.innerWidth);
+
+            setWidth(clamped);
+            storeDrawerWidth(clamped);
+          }
+
           return (
             <>
               <div className="ak-drawer-backdrop" aria-hidden="true" onClick={close} />
               <div
                 ref={drawer}
                 className="ak-drawer"
+                data-resizing={resizingNow || undefined}
+                style={{ width }}
                 role="dialog"
                 aria-modal="true"
                 aria-label={title}
@@ -419,6 +501,22 @@ window.__ModuleLoader__.load({
                   </div>
                 </header>
                 {children}
+                <div
+                  className="ak-drawer-resize"
+                  role="separator"
+                  aria-orientation="vertical"
+                  aria-label="Resize thread drawer"
+                  aria-valuemin={DRAWER_MIN_WIDTH}
+                  aria-valuemax={Math.round(drawerMaxWidth(window.innerWidth))}
+                  aria-valuenow={Math.round(width)}
+                  tabIndex={0}
+                  onPointerDown={beginResize}
+                  onPointerMove={moveResize}
+                  onPointerUp={endResize}
+                  onPointerCancel={endResize}
+                  onLostPointerCapture={endResize}
+                  onKeyDown={keyResize}
+                />
               </div>
             </>
           );
@@ -430,37 +528,40 @@ window.__ModuleLoader__.load({
           useSessions,
           useWorkspaces,
           useSessionStatus,
+          useContextMenu,
         }: BoardProps) {
           const sessions = useSessions((value) => value);
           const workspaces = useWorkspaces((value) => value);
           const statuses = useSessionStatus((value) => value);
+          const { getTriggerProps } = useContextMenu();
           const drawer = React.useSyncExternalStore(
             drawerSource.subscribe,
             drawerSource.getSnapshot,
           );
-          const [stored, setStored] = React.useState<string | undefined>(readStoredProject);
+          const [columnOrder, setColumnOrder] = React.useState<ColumnId[]>(readStoredColumnOrder);
           const [query, setQuery] = React.useState("");
-          const [menuOpen, setMenuOpen] = React.useState(false);
           const [notice, setNotice] = React.useState<string | null>(null);
           const [now, setNow] = React.useState(() => Date.now());
-          const menu = React.useRef<HTMLDivElement>(null);
-          const trigger = React.useRef<HTMLSpanElement>(null);
+          const [dragging, setDragging] = React.useState<ColumnId | null>(null);
+          const draggingRef = React.useRef<ColumnId | null>(null);
+          const [dropTarget, setDropTarget] = React.useState<ColumnId | null>(null);
 
-          const projectId = chooseWorkspace(workspaces, stored, sessions);
-          const project = workspaces.items.find((item) => item.workspaceId === projectId);
-          const ready = workspaces.phase === "ready" && sessions.phase === "ready";
-          const mark = workspaceMark(project?.title ?? "Projects");
+          const board = React.useMemo(
+            () => buildBoard(workspaces, sessions, statuses, query),
+            [workspaces, sessions, statuses, query],
+          );
+          const ordered = React.useMemo(
+            () => applyColumnOrder(board, columnOrder),
+            [board, columnOrder],
+          );
+          const total = board.reduce((sum, column) => sum + column.cards.length, 0);
+          const ready =
+            sessions.phase === "ready" &&
+            (workspaces.phase === "ready" || workspaces.state === "error");
           const drawerRunning =
             drawer.sessionId === undefined
               ? false
               : (statuses.get(drawer.sessionId)?.running ?? false);
-
-          React.useEffect(() => {
-            if (projectId === undefined || projectId === stored) return;
-
-            setStored(projectId);
-            storeProject(projectId);
-          }, [projectId, stored]);
 
           React.useEffect(() => {
             const timer = window.setInterval(() => setNow(Date.now()), 60_000);
@@ -470,117 +571,75 @@ window.__ModuleLoader__.load({
 
           React.useEffect(() => () => releaseDrawer(), []);
 
-          React.useEffect(() => {
-            if (!menuOpen) return;
-
-            const onPointerDown = (event: PointerEvent) => {
-              const target = event.target;
-
-              if (!(target instanceof Node)) return;
-              if (menu.current?.contains(target) === true) return;
-              if (trigger.current?.contains(target) === true) return;
-
-              setMenuOpen(false);
-            };
-
-            const onKeyDown = (event: KeyboardEvent) => {
-              if (event.key !== "Escape") return;
-
-              event.preventDefault();
-              event.stopPropagation();
-              setMenuOpen(false);
-              trigger.current?.querySelector("button")?.focus();
-            };
-
-            const onFocusIn = (event: FocusEvent) => {
-              const target = event.target;
-
-              if (!(target instanceof Node)) return;
-              if (menu.current?.contains(target) === true) return;
-              if (trigger.current?.contains(target) === true) return;
-
-              setMenuOpen(false);
-            };
-
-            document.addEventListener("pointerdown", onPointerDown, true);
-            document.addEventListener("keydown", onKeyDown, true);
-            document.addEventListener("focusin", onFocusIn, true);
-
-            return () => {
-              document.removeEventListener("pointerdown", onPointerDown, true);
-              document.removeEventListener("keydown", onKeyDown, true);
-              document.removeEventListener("focusin", onFocusIn, true);
-            };
-          }, [menuOpen]);
-
-          React.useEffect(() => {
-            if (!menuOpen) return;
-
-            const selected =
-              menu.current?.querySelector<HTMLElement>('[aria-checked="true"]') ??
-              menu.current?.querySelector<HTMLElement>('[role="menuitemradio"]');
-
-            selected?.focus();
-          }, [menuOpen]);
-
-          const board = React.useMemo(
-            () =>
-              project === undefined
-                ? []
-                : buildBoard(
-                    project,
-                    sessions,
-                    statuses,
-                    workspaces.archivedSessionIds,
-                    query,
-                  ),
-            [project, sessions, statuses, workspaces.archivedSessionIds, query],
-          );
-
           const drawerTitle =
             drawer.sessionId === undefined
               ? ""
               : (sessions.byId[drawer.sessionId]?.displayTitle ?? "Thread");
-          const drawerSubtitle = project?.title ?? "Project";
+          const drawerSubtitle =
+            drawer.sessionId === undefined
+              ? "Thread"
+              : projectTitleForSession(workspaces, sessions, drawer.sessionId);
 
-          function selectProject(workspaceId: string): void {
-            releaseDrawer();
-            setStored(workspaceId);
-            storeProject(workspaceId);
-            setQuery("");
-            setNotice(null);
-            setMenuOpen(false);
-            trigger.current?.querySelector("button")?.focus();
+          function moveColumn(source: ColumnId, target: ColumnId): void {
+            const next = reorderColumn(columnOrder, source, target);
+
+            if (next.every((id, index) => id === columnOrder[index])) return;
+
+            setColumnOrder(next);
+            storeColumnOrder(next);
+          }
+
+          function moveColumnBy(id: ColumnId, delta: number): void {
+            const index = columnOrder.indexOf(id);
+            const target = columnOrder[index + delta];
+
+            if (target !== undefined) moveColumn(id, target);
+          }
+
+          function beginColumnDrag(event: React.DragEvent<HTMLElement>, id: ColumnId): void {
+            draggingRef.current = id;
+            setDragging(id);
+            setDropTarget(null);
+            event.dataTransfer.effectAllowed = "move";
+            event.dataTransfer.setData("text/plain", id);
+          }
+
+          function endColumnDrag(): void {
+            draggingRef.current = null;
+            setDragging(null);
+            setDropTarget(null);
+          }
+
+          function dragOverColumn(event: React.DragEvent<HTMLElement>, id: ColumnId): void {
+            if (draggingRef.current === null) return;
+
+            if (draggingRef.current === id) {
+              setDropTarget(null);
+
+              return;
+            }
+
+            event.preventDefault();
+            event.dataTransfer.dropEffect = "move";
+            setDropTarget(id);
+          }
+
+          function dropColumn(event: React.DragEvent<HTMLElement>, id: ColumnId): void {
+            event.preventDefault();
+
+            const raw = event.dataTransfer.getData("text/plain");
+            const source =
+              draggingRef.current ?? columnOrder.find((candidate) => candidate === raw) ?? null;
+
+            endColumnDrag();
+
+            if (source !== null && source !== id) moveColumn(source, id);
           }
 
           function openInChat(): void {
             if (drawer.sessionId === undefined) return;
 
             ctx.uiWorkspace.openSession(drawer.sessionId);
-          }
-
-          function onMenuKeyDown(event: React.KeyboardEvent<HTMLDivElement>): void {
-            const items = [
-              ...(menu.current?.querySelectorAll<HTMLElement>('[role="menuitemradio"]') ?? []),
-            ];
-
-            if (items.length === 0) return;
-
-            const index = items.indexOf(document.activeElement as HTMLElement);
-
-            if (event.key === "ArrowDown") {
-              event.preventDefault();
-              items[(index + 1) % items.length]?.focus();
-            } else if (event.key === "ArrowUp") {
-              event.preventDefault();
-              items[(index - 1 + items.length) % items.length]?.focus();
-            } else if (event.key === "Home") {
-              event.preventDefault();
-              items[0]?.focus();
-            } else if (event.key === "End") {
-              event.preventDefault();
-              items[items.length - 1]?.focus();
-            }
           }
 
           function renderCard(card: BoardCard) {
@@ -591,16 +650,22 @@ window.__ModuleLoader__.load({
             const detail = branch ?? folder;
             const selected = drawer.sessionId === card.session.id;
             const updated = new Date(card.session.updatedAt);
+            const mark = workspaceMark(card.project);
+            const target: SessionTarget = {
+              kind: "session",
+              value: { sessionId: card.session.id, displayTitle: title },
+            };
 
             return (
               <SidebarThreadCard
+                {...getTriggerProps(target)}
                 key={card.session.id}
                 className="ak-card"
                 isActive={selected}
-                disabled={card.archived}
-                aria-label={`${title}${card.archived ? " (archived)" : ""}`}
+                aria-disabled={card.archived || undefined}
+                aria-label={`${title} in ${card.project}${card.archived ? " (archived)" : ""}`}
                 title={title}
-                workspace={project?.title ?? "Project"}
+                workspace={card.project}
                 badge={mark}
                 activity={
                   activity === undefined ? (
@@ -645,87 +710,18 @@ window.__ModuleLoader__.load({
               inert={drawer.reference !== undefined}
             >
               <header className="ak-toolbar">
-                <div className="ak-project">
-                  <span ref={trigger} className="ak-project-trigger-wrap">
-                    <Button
-                      size="xs"
-                      className="ak-project-trigger"
-                      aria-haspopup="menu"
-                      aria-expanded={menuOpen}
-                      onClick={() => setMenuOpen((open) => !open)}
-                    >
-                      <span
-                        className="dsh-core-ui-thread-mark"
-                        data-tone={mark.tone}
-                        aria-hidden="true"
-                      >
-                        {project === undefined ? "–" : mark.initials}
-                      </span>
-                      <span className="ak-project-name">{project?.title ?? "Projects"}</span>
-                      <Icon name="chevron" />
-                    </Button>
+                <div className="ak-heading">
+                  <span className="ak-heading-icon" aria-hidden="true">
+                    <Icon name="board" size={18} />
                   </span>
-                  {menuOpen && (
-                    <div
-                      ref={menu}
-                      className="ak-project-menu"
-                      role="menu"
-                      aria-label="Switch project"
-                      onKeyDown={onMenuKeyDown}
-                      onBlur={(event) => {
-                        const next = event.relatedTarget;
-
-                        if (
-                          next instanceof Node &&
-                          (event.currentTarget.contains(next) ||
-                            trigger.current?.contains(next) === true)
-                        )
-                          return;
-
-                        setMenuOpen(false);
-                      }}
-                    >
-                      {workspaces.items.length === 0 ? (
-                        <p className="ak-project-menu-empty">No projects yet</p>
-                      ) : (
-                        workspaces.items.map((item) => {
-                          const itemMark = workspaceMark(item.title);
-
-                          return (
-                            <button
-                              key={item.workspaceId}
-                              type="button"
-                              role="menuitemradio"
-                              aria-checked={item.workspaceId === projectId}
-                              className="ak-project-option"
-                              onClick={() => selectProject(item.workspaceId)}
-                            >
-                              <span
-                                className="dsh-core-ui-thread-mark"
-                                data-tone={itemMark.tone}
-                                aria-hidden="true"
-                              >
-                                {itemMark.initials}
-                              </span>
-                              <span className="ak-project-option-name">{item.title}</span>
-                              <span className="ak-project-check" aria-hidden="true">
-                                {item.workspaceId === projectId ? <Icon name="check" /> : null}
-                              </span>
-                              <span className="ak-project-option-count">
-                                {projectThreadCount(item, sessions)}
-                              </span>
-                            </button>
-                          );
-                        })
-                      )}
-                    </div>
-                  )}
+                  <h1 className="ak-title">All threads</h1>
+                  <span className="ak-title-count">{total}</span>
                 </div>
                 <div className="ak-toolbar-spacer" />
                 <div className="ak-search">
                   <SearchInput
-                    aria-label="Search threads"
-                    placeholder="Search threads…"
+                    aria-label="Search all threads"
+                    placeholder="Search all threads…"
                     value={query}
                     onChange={(event) => setQuery(event.currentTarget.value)}
                   />
@@ -767,23 +763,24 @@ window.__ModuleLoader__.load({
               )}
 
               {workspaces.state === "error" ? (
-                <div className="ak-state" role="alert">
-                  <strong>Projects unavailable</strong>
+                <div className="ak-notice" role="alert">
                   <span>
                     {workspaces.error?.message ??
-                      "DSH could not load the workspace list. Reconnect and try again."}
+                      "Project names are unavailable; showing folder names instead."}
                   </span>
                 </div>
-              ) : !ready ? (
+              ) : null}
+
+              {!ready ? (
                 <div className="ak-state" role="status">
                   Loading board…
                 </div>
-              ) : project === undefined ? (
+              ) : total === 0 && query.trim() === "" ? (
                 <div className="ak-state" role="status">
-                  <strong>No projects yet</strong>
-                  <span>Open a folder in DSH to create a workspace, then come back.</span>
+                  <strong>No threads yet</strong>
+                  <span>Threads from every workspace appear here.</span>
                 </div>
-              ) : query.trim() !== "" && board.every((column) => column.cards.length === 0) ? (
+              ) : total === 0 ? (
                 <div className="ak-state" role="status">
                   <strong>No threads match “{query.trim()}”</strong>
                   <span>Try another title, project, or path.</span>
@@ -792,15 +789,46 @@ window.__ModuleLoader__.load({
                   </Button>
                 </div>
               ) : (
-                <div className="ak-board" role="region" aria-label={`${project.title} board`}>
-                  {board.map((column) => (
+                <div className="ak-board" role="region" aria-label="All threads board">
+                  {ordered.map((column) => (
                     <section
                       key={column.id}
                       className="ak-column"
                       data-column={column.id}
+                      data-dragging={dragging === column.id || undefined}
+                      data-drop-target={dropTarget === column.id || undefined}
                       aria-label={column.title}
+                      onDragOver={(event) => dragOverColumn(event, column.id)}
+                      onDragLeave={(event) => {
+                        const next = event.relatedTarget;
+
+                        if (next instanceof Node && event.currentTarget.contains(next)) return;
+
+                        setDropTarget((current) => (current === column.id ? null : current));
+                      }}
+                      onDrop={(event) => dropColumn(event, column.id)}
                     >
-                      <header className="ak-column-header">
+                      <header
+                        className="ak-column-header"
+                        draggable
+                        tabIndex={0}
+                        title="Drag to reorder; use the arrow keys when focused"
+                        aria-keyshortcuts="ArrowLeft ArrowRight"
+                        onDragStart={(event) => beginColumnDrag(event, column.id)}
+                        onDragEnd={endColumnDrag}
+                        onKeyDown={(event) => {
+                          if (event.key === "ArrowLeft") {
+                            event.preventDefault();
+                            moveColumnBy(column.id, -1);
+                          } else if (event.key === "ArrowRight") {
+                            event.preventDefault();
+                            moveColumnBy(column.id, 1);
+                          }
+                        }}
+                      >
+                        <span className="ak-column-grip" aria-hidden="true">
+                          <Icon name="grip" size={14} />
+                        </span>
                         <span className="ak-column-name">
                           <span
                             className="ak-column-dot"
@@ -813,9 +841,7 @@ window.__ModuleLoader__.load({
                       </header>
                       <div className="ak-column-cards">
                         {column.cards.length === 0 ? (
-                          <p className="ak-column-empty">
-                            {query.trim() === "" ? column.empty : "No matches"}
-                          </p>
+                          <p className="ak-column-empty">{column.empty}</p>
                         ) : (
                           column.cards.map(renderCard)
                         )}
