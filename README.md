@@ -1,6 +1,6 @@
 # Amirreza’s DeepSeek Harness setup
 
-This repo is a collection of DeepSeek Harness profiles and reusable plugins. The `amirreza-web` profile includes Core UI, Core Animations, Codex Usage, Session Spotlight, the custom left sidebar, a Kanban board main view, a Monaco sidebar editor, and whole-interface desktop zoom. The `board` profile keeps only the Kanban board with Core UI and Core Animations, so the board is the sole main UI. Both use the Web template, which shares its UI bundle with Desktop. The repo does not sync changes made in the running app back to Git.
+This repo is a collection of DeepSeek Harness profiles and reusable plugins. The `agent-board` profile replaces the entire DSH window with a full-window Kanban board for agents. The `amirreza-web` profile keeps the normal conversation UI with Core UI, Core Animations, Codex Usage, Session Spotlight, the custom left sidebar, a Monaco sidebar editor, and whole-interface desktop zoom. Both use the Web template, which shares its UI bundle with Desktop. The repo does not sync changes made in the running app back to Git.
 
 ## Install into Desktop (optional)
 
@@ -11,7 +11,7 @@ npm ci
 npm run restore:desktop
 ```
 
-The shortcut restores the saved `amirreza-web` profile to the built-in `desktop` target; it is equivalent to `npm run restore -- amirreza-web --target desktop --override`. `npm run restore:web` restores the same profile to the built-in `web` target.
+The shortcut restores the saved `amirreza-web` profile to the built-in `desktop` target; it is equivalent to `npm run restore -- amirreza-web --target desktop --override`. `npm run restore:web` restores the same profile to the built-in `web` target. To install the full-window agent board instead, quit DeepSeek Harness and run `npm run restore:agent-board` (or `npm run restore -- agent-board --target desktop --override`).
 
 Fully quit DeepSeek Harness Desktop before restoring `desktop`, and run the command in an external terminal. No Plugins UI or first launch is needed. Start Desktop again after the command succeeds. The plugin bundles are linked to this checkout; keep it in place, or rerun the restore from its new location.
 
@@ -23,6 +23,7 @@ The personal profile intentionally preserves the current **full-access, no-appro
 
 ```sh
 npm run preview -- amirreza-web
+npm run preview -- agent-board
 ```
 
 This restores a Web-based profile in a fresh temporary DSH home, starts it on a free local port, and opens the default browser. Press Ctrl+C in the terminal to stop DSH and remove its temporary profile, sessions, and settings. Closing the browser tab alone does not stop the server. Add `--no-open` to skip opening the browser and use the URL printed by DSH instead.
@@ -46,11 +47,11 @@ The Session Spotlight snapshot is based on commit `75eb9d0bafd61808667d7cd017860
 
 Session Spotlight and Codex Usage require `amirreza-ui-core` in their profiles. Core UI adapts [shadcn/ui Button and Input](https://ui.shadcn.com/docs/components) to DSH theme tokens with scoped CSS. Its Dialog and Popover wrap native elements to keep keyboard handling, focus, dismissal, and top-layer positioning native.
 
-Core UI's overlays opt into [Motion](https://motion.dev/) automatically: Session Spotlight fades and scales in, the Codex Usage reset popover slides and fades in, and the Kanban thread drawer slides in from the left. Remove `amirreza-ui-animations` from the profile to turn off those effects without removing Core UI. Motion also honors the system's Reduce Motion setting.
+Core UI's overlays opt into [Motion](https://motion.dev/) automatically: Session Spotlight fades and scales in and the Codex Usage reset popover slides and fades in. Remove `amirreza-ui-animations` from the profile to turn off those effects without removing Core UI. Motion also honors the system's Reduce Motion setting.
 
 To use Core UI in another plugin, add `@local/amirreza-ui-core` to the client manifest’s `inject` list and add `coreUi` to the client factory’s `inject` list. The components are available at `ctx.coreUi`. Plugins with their own native dialogs or popovers can still use `data-dsh-animate-in="dialog"`, `data-dsh-animate-in="drawer"` or `data-dsh-animate-in="popover"` directly; other surfaces call the optional `ctx.uiAnimations.play(preset, element)` service with `ctx.inject(['uiAnimations'], …)`.
 
-Both clients are bundled for offline use. After editing one, run `npm ci --prefix plugins/<plugin>` and `npm run build --prefix plugins/<plugin>`, then commit the rebuilt bundle. The Kanban board’s client is bundled the same way.
+Both clients are bundled for offline use. After editing one, run `npm ci --prefix plugins/<plugin>` and `npm run build --prefix plugins/<plugin>`, then commit the rebuilt bundle. The agent board’s client is bundled the same way.
 
 ## Desktop zoom
 
@@ -68,26 +69,24 @@ The sidebar uses Core UI’s reusable `SearchInput` and `SidebarThreadCard`. Car
 
 Right-click the Threads sidebar background (or press Shift+F10 when it is focused) to switch between **Group by workspace** and **Recently updated**, a single newest-first list. The selected view is saved in the profile's settings document and restored on restart. Search works in both views. Hover or focus a workspace header to reveal its **+** and start a thread there. The **+** in the **Recently updated** header uses DSH’s default workspace selection. Right-click a thread for DSH’s built-in actions such as Archive, Rename, Pin, Fork, and Copy Session ID; available actions depend on access and thread state.
 
-## Kanban board
+## Agent board
 
-`amirreza-ui-kanban` replaces the main Conversation panel with the board and opens in board mode by default, even with no threads. It does not use the Conversation View tabs; the board itself is the main panel. The sidebar is collapsed on startup. **Chat view** in the board toolbar switches to a chat layout that uses the stock `conversation.content` factory, transcript, and composer, with a small header for **Board** and **Right rail**.
+`agent-board` is a separate profile that loads only Core UI and `amirreza-ui-agent-kanban`. It replaces the whole window: the board is the startup view, the left navigation is not rendered, and the right rail stays closed. The plugin registers empty occupants for the sidebar, window-chrome leading seat, and right rail, then pins the frame's outer columns to zero, so sidebar plugins in the loaded profile cannot appear even if they remain installed.
 
-The board shows every thread from every workspace at once; a thread with no workspace is labelled by its folder. The four columns come from the live thread state rather than a stored status: **Needs input** (approval, plan review, or question), **Running**, **Idle**, and **Archived**. Drag a column header to reorder the columns; the order is saved in `localStorage`, and Left/Right on a focused header moves the column without a mouse. Cards use Core UI’s `SidebarThreadCard` with a taller board-specific measure; they show the workspace mark, title, current activity or age, and the checkout branch or folder. Right-click a card (or press Shift+F10 on it) for the same thread menu the sidebar offers, including Archive, Rename, Pin, Fork, and Copy Session ID. Archived cards are shown greyed and do not open; right-click one to restore it through the same menu.
+The board shows every top-level thread from every workspace as an agent card. Cards reuse Core UI's `SidebarThreadCard` with a taller board measure, so they show the workspace mark, title, live activity or age, and the checkout branch or folder. Columns come from live state: **Needs input**, **Running**, **Idle**, and **Archived**. Drag a column header to reorder; Left/Right on a focused header moves it; the order is saved in `localStorage`. Right-click a card (or press Shift+F10) for the same thread menu as the sidebar, including Archive, Rename, Pin, Fork, and Copy Session ID. Archived cards are greyed and do not open.
 
-Clicking a card selects the thread and opens it from the left in a drawer over the board. The drawer hosts the same `conversation.content` factory as the standard chat, bound with `SessionProvider`, so the transcript and composer are the stock components rather than a copy. Drag the drawer's right edge to resize it, or focus the handle and use Left/Right; the width is saved in `localStorage`. The close control or the backdrop closes it. The drawer slides in with Core Animations’ **drawer-left** preset, which also honors Reduce Motion.
+Clicking a card selects its session and switches to the stock Conversation panel, full-screen; the transcript, composer, model controls, and subagent navigation are the stock components. A **Board** button in the Conversation header switches the main panel back to `agent-kanban`. The board itself is a keyed `main` panel, so it never overrides the Conversation registration.
 
-The main panel keeps the reserved Conversation key, so the stock right rail keeps working on the right: file previews, the editor, the terminal, and the browser open in the app’s right column. The **Right rail** button in the board toolbar shows or hides it, and the left drawer leaves that column free. File links no longer fail with “no session surface is mounted.”
-
-DSH resets layout state on reload, so the board collapses the sidebar again on each start. If the workspace list fails to load, the board still shows threads and falls back to their folder names.
+**New agent** opens a conversation in the current workspace, or the stock empty conversation when no workspace is selected; **Chat** reopens the current conversation. The board falls back to folder names when the workspace list cannot be loaded.
 
 After editing the plugin, install its dependencies and rebuild before restoring:
 
 ```sh
-npm ci --prefix plugins/amirreza-ui-kanban
-npm run build --prefix plugins/amirreza-ui-kanban
+npm ci --prefix plugins/amirreza-ui-agent-kanban
+npm run build --prefix plugins/amirreza-ui-agent-kanban
 ```
 
-The plugin's tests run with `npm test --prefix plugins/amirreza-ui-kanban`.
+The plugin's tests run with `npm test --prefix plugins/amirreza-ui-agent-kanban`.
 
 ## Sidebar editor
 

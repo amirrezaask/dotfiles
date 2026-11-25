@@ -1,0 +1,4 @@
+- insert:
+    - id: amirreza-ui-agent-kanban
+      name: "@local/amirreza-ui-agent-kanban"
+      config: {}
