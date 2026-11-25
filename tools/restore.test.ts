@@ -18,6 +18,13 @@ const saved = "amirreza-web";
 const patch = "cordis.patch.yml";
 const savedPatch = readFileSync(join(root, "profiles", saved, patch), "utf8");
 
+// SAFETY: this repository file has the descriptor shape restore.ts validates before reading it.
+const savedPlugins = (
+  JSON.parse(readFileSync(join(root, "profiles", saved, "profile.json"), "utf8")) as {
+    plugins: string[];
+  }
+).plugins;
+
 function run(home: string, ...args: string[]) {
   const result = spawnSync(process.execPath, [join(root, "tools/restore.ts"), ...args], {
     encoding: "utf8",
@@ -79,19 +86,17 @@ test("restores Desktop and all live bundle links, retaining its previous profile
   assert.match(denied.stderr, /pass --override/);
   assertSuccess(run(home.path, saved, "--target", "desktop", "--override"));
   assert.equal(readFileSync(join(target, patch), "utf8"), savedPatch);
-  assert.match(
-    readFileSync(join(target, "package.json"), "utf8"),
-    /"@local\/amirreza-ui-animations",\s+"@local\/amirreza-ui-core",\s+"@local\/dsh-codex-usage",\s+"@local\/dsh-session-spotlight",\s+"@local\/amirreza-ui-sidebar-left",\s+"@local\/amirreza-ui-zoom"/,
-  );
 
-  for (const plugin of [
-    "amirreza-ui-animations",
-    "amirreza-ui-core",
-    "dsh-codex-usage",
-    "dsh-session-spotlight",
-    "amirreza-ui-sidebar-left",
-    "amirreza-ui-zoom",
-  ]) {
+  // SAFETY: the restore tool writes this manifest and validates its shape.
+  const installed = JSON.parse(readFileSync(join(target, "package.json"), "utf8")) as {
+    dsh: { profile: { bundles: string[] } };
+  };
+
+  for (const plugin of savedPlugins) {
+    assert.ok(
+      installed.dsh.profile.bundles.includes("@local/" + plugin),
+      plugin + " is a live bundle",
+    );
     assert.equal(
       realpathSync(join(target, "node_modules/@local", plugin)),
       realpathSync(join(root, "plugins", plugin)),

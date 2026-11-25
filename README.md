@@ -1,6 +1,6 @@
 # Amirreza’s DeepSeek Harness setup
 
-This repo is a collection of DeepSeek Harness profiles and reusable plugins. The `amirreza-web` profile includes Core UI, Core Animations, Codex Usage, Session Spotlight, the custom left sidebar, and whole-interface desktop zoom. It uses the Web template, which shares its UI bundle with Desktop. The repo does not sync changes made in the running app back to Git.
+This repo is a collection of DeepSeek Harness profiles and reusable plugins. The `amirreza-web` profile includes Core UI, Core Animations, Codex Usage, Session Spotlight, the custom left sidebar, a Monaco sidebar editor, and whole-interface desktop zoom. It uses the Web template, which shares its UI bundle with Desktop. The repo does not sync changes made in the running app back to Git.
 
 ## Install into Desktop (optional)
 
@@ -65,6 +65,23 @@ The profile’s Threads sidebar is inspired by [T3 Code](https://t3.codes/). It 
 The sidebar uses Core UI’s reusable `SearchInput` and `SidebarThreadCard`. Cards show the workspace, last update or live activity, and a recorded worktree branch when available.
 
 Right-click the Threads sidebar background (or press Shift+F10 when it is focused) to switch between **Group by workspace** and **Recently updated**, a single newest-first list. The selected view is saved in the profile's settings document and restored on restart. Search works in both views. Hover or focus a workspace header to reveal its **+** and start a thread there. The **+** in the **Recently updated** header uses DSH’s default workspace selection. Right-click a thread for DSH’s built-in actions such as Archive, Rename, Pin, Fork, and Copy Session ID; available actions depend on access and thread state.
+
+## Sidebar editor
+
+`amirreza-sidebar-editor` replaces the right sidebar's **Files** page with a workspace tree and a Monaco editor. It registers an `extension` tab type for the builtin `files` kind, so the stock files plugin stays loaded for non-code previews while its page is shadowed. Code files open in `editor` tabs that claim the same `dsh-resource://file/` addresses the preview would otherwise show.
+
+The tree roots itself at the **current thread's** `cwd`, not at the globally selected thread. That `cwd` is the worktree when the thread entered one, so switching worktrees, or opening a tab from another thread, moves the tree and any newly opened file to the right checkout. The header reads the checkout's branch and whether it is a linked worktree through a small `git rev-parse` call in the Host plugin.
+
+The editor bundles Monaco and its editor worker into the existing client bundle; no extra route serves fonts or workers. TypeScript and JavaScript get real LSP features — completion, hover, definition, references, rename, formatting, folding, diagnostics, and document symbols — from a bundled `typescript-language-server` process per open worktree. The browser talks to that process through the authenticated `/api/amirreza-sidebar-editor` route; the Host owns the subprocess and streams messages to the browser through long polls. Other languages get Monaco syntax highlighting (and no language server yet). Saving is guarded: a file that changed on disk after it was read is refused instead of overwritten, and closing a dirty tab asks before discarding it.
+
+After editing the plugin, install its dependencies and rebuild before restoring:
+
+```sh
+npm ci --prefix plugins/amirreza-sidebar-editor
+npm run build --prefix plugins/amirreza-sidebar-editor
+```
+
+The plugin's own tests run with `npm test --prefix plugins/amirreza-sidebar-editor`. They start the real language server in a temporary directory and cover the JSON-RPC framing, file containment, address grammar, and worktree branch detection.
 
 ## Verify
 
