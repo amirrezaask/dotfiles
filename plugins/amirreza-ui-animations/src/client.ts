@@ -2,6 +2,7 @@ import { animate } from "motion/mini";
 
 type ClientContext = {
   effect(setup: () => () => void, name: string): void;
+  reflect: { provide(name: "uiAnimations", animations: Animations): void };
 };
 
 declare const window: Window & {
@@ -10,9 +11,13 @@ declare const window: Window & {
   };
 };
 
-type Preset = "dialog" | "popover" | "disclosure";
+type Preset = "dialog" | "drawer" | "popover" | "disclosure";
 
-function installAnimations() {
+type Animations = {
+  play(preset: Preset, element: HTMLElement): void;
+};
+
+function installAnimations(): { animations: Animations; dispose: () => void } {
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const active = new Map<HTMLElement, ReturnType<typeof animate>>();
 
@@ -25,7 +30,12 @@ function installAnimations() {
     const keyframes =
       preset === "dialog"
         ? { opacity: [0, 1], scale: ["0.97", "1"] }
-        : { opacity: [0, 1], translate: [preset === "disclosure" ? "0 -4px" : "0 6px", "0 0"] };
+        : preset === "drawer"
+          ? { opacity: [0, 1], translate: ["100% 0", "0 0"] }
+          : {
+              opacity: [0, 1],
+              translate: [preset === "disclosure" ? "0 -4px" : "0 6px", "0 0"],
+            };
 
     // Motion commits final keyframes inline; restore the element's own styles on finish.
     const original = Object.keys(keyframes).map((name) => ({
@@ -35,8 +45,8 @@ function installAnimations() {
     }));
 
     const animation = animate(element, keyframes, {
-      duration: preset === "dialog" ? 0.18 : 0.14,
-      ease: [0.2, 0.75, 0.25, 1],
+      duration: preset === "dialog" ? 0.18 : preset === "drawer" ? 0.24 : 0.14,
+      ease: preset === "drawer" ? [0.32, 0.72, 0, 1] : [0.2, 0.75, 0.25, 1],
     });
 
     active.set(element, animation);
@@ -58,7 +68,7 @@ function installAnimations() {
 
     const preset = element.dataset.dshAnimateIn;
 
-    if (preset === "dialog" || preset === "popover") {
+    if (preset === "dialog" || preset === "drawer" || preset === "popover") {
       animateEntrance(element, preset, event.newState === "open");
     }
   }
@@ -84,11 +94,18 @@ function installAnimations() {
   document.addEventListener("toggle", onDisclosure, true);
   reducedMotion.addEventListener("change", cancelAnimations);
 
-  return () => {
-    document.removeEventListener("beforetoggle", onToggle, true);
-    document.removeEventListener("toggle", onDisclosure, true);
-    reducedMotion.removeEventListener("change", cancelAnimations);
-    cancelAnimations();
+  return {
+    animations: {
+      play(preset, element) {
+        animateEntrance(element, preset, true);
+      },
+    },
+    dispose() {
+      document.removeEventListener("beforetoggle", onToggle, true);
+      document.removeEventListener("toggle", onDisclosure, true);
+      reducedMotion.removeEventListener("change", cancelAnimations);
+      cancelAnimations();
+    },
   };
 }
 
@@ -97,7 +114,13 @@ window.__ModuleLoader__.load({
   factory() {
     return {
       apply(ctx) {
-        ctx.effect(installAnimations, "core animations: entrance presets");
+        ctx.effect(() => {
+          const installed = installAnimations();
+
+          ctx.reflect.provide("uiAnimations", installed.animations);
+
+          return installed.dispose;
+        }, "core animations: entrance presets");
       },
     };
   },

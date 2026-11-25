@@ -1,6 +1,6 @@
 # Amirreza’s DeepSeek Harness setup
 
-This repo is a collection of DeepSeek Harness profiles and reusable plugins. The `amirreza-web` profile includes Core UI, Core Animations, Codex Usage, Session Spotlight, the custom left sidebar, a Monaco sidebar editor, and whole-interface desktop zoom. It uses the Web template, which shares its UI bundle with Desktop. The repo does not sync changes made in the running app back to Git.
+This repo is a collection of DeepSeek Harness profiles and reusable plugins. The `amirreza-web` profile includes Core UI, Core Animations, Codex Usage, Session Spotlight, the custom left sidebar, a Kanban board main view, a Monaco sidebar editor, and whole-interface desktop zoom. It uses the Web template, which shares its UI bundle with Desktop. The repo does not sync changes made in the running app back to Git.
 
 ## Install into Desktop (optional)
 
@@ -46,11 +46,11 @@ The Session Spotlight snapshot is based on commit `75eb9d0bafd61808667d7cd017860
 
 Session Spotlight and Codex Usage require `amirreza-ui-core` in their profiles. Core UI adapts [shadcn/ui Button and Input](https://ui.shadcn.com/docs/components) to DSH theme tokens with scoped CSS. Its Dialog and Popover wrap native elements to keep keyboard handling, focus, dismissal, and top-layer positioning native.
 
-Core UI's overlays opt into [Motion](https://motion.dev/) automatically: Session Spotlight fades and scales in, and the Codex Usage reset popover slides and fades in. Remove `amirreza-ui-animations` from the profile to turn off both effects without removing Core UI. Motion also honors the system's Reduce Motion setting.
+Core UI's overlays opt into [Motion](https://motion.dev/) automatically: Session Spotlight fades and scales in, the Codex Usage reset popover slides and fades in, and the Kanban thread drawer slides in from the right. Remove `amirreza-ui-animations` from the profile to turn off those effects without removing Core UI. Motion also honors the system's Reduce Motion setting.
 
-To use Core UI in another plugin, add `@local/amirreza-ui-core` to the client manifest’s `inject` list and add `coreUi` to the client factory’s `inject` list. The components are available at `ctx.coreUi`. Plugins with their own native dialogs or popovers can still use `data-dsh-animate-in="dialog"` or `data-dsh-animate-in="popover"` directly.
+To use Core UI in another plugin, add `@local/amirreza-ui-core` to the client manifest’s `inject` list and add `coreUi` to the client factory’s `inject` list. The components are available at `ctx.coreUi`. Plugins with their own native dialogs or popovers can still use `data-dsh-animate-in="dialog"`, `data-dsh-animate-in="drawer"` or `data-dsh-animate-in="popover"` directly; other surfaces call the optional `ctx.uiAnimations.play(preset, element)` service with `ctx.inject(['uiAnimations'], …)`.
 
-Both clients are bundled for offline use. After editing one, run `npm ci --prefix plugins/<plugin>` and `npm run build --prefix plugins/<plugin>`, then commit the rebuilt bundle.
+Both clients are bundled for offline use. After editing one, run `npm ci --prefix plugins/<plugin>` and `npm run build --prefix plugins/<plugin>`, then commit the rebuilt bundle. The Kanban board’s client is bundled the same way.
 
 ## Desktop zoom
 
@@ -67,6 +67,25 @@ The profile’s Threads sidebar is inspired by [T3 Code](https://t3.codes/). It 
 The sidebar uses Core UI’s reusable `SearchInput` and `SidebarThreadCard`. Cards show the workspace, last update or live activity, and a recorded worktree branch when available.
 
 Right-click the Threads sidebar background (or press Shift+F10 when it is focused) to switch between **Group by workspace** and **Recently updated**, a single newest-first list. The selected view is saved in the profile's settings document and restored on restart. Search works in both views. Hover or focus a workspace header to reveal its **+** and start a thread there. The **+** in the **Recently updated** header uses DSH’s default workspace selection. Right-click a thread for DSH’s built-in actions such as Archive, Rename, Pin, Fork, and Copy Session ID; available actions depend on access and thread state.
+
+## Kanban board
+
+`amirreza-ui-kanban` takes over the central column on startup and collapses the left sidebar, so the board fills the window. The top row switches between the workspaces DSH knows as projects, filters cards, and returns to the standard chat with **Chat view**. The profile keeps the regular Conversation registration, so the **Board** button in the chat header and the new **Board** icon in the sidebar's panel list switch back.
+
+The four columns come from the live thread state rather than a stored status: **Needs input** (approval, plan review, or question), **Running**, **Idle**, and **Archived**. Cards use Core UI’s `SidebarThreadCard` with a taller board-specific measure; they show the project mark, title, current activity or age, and the checkout branch or folder. Archived cards are shown greyed and do not open.
+
+Clicking a card opens it from the right in a drawer without leaving the board. The drawer hosts the same `conversation.content` factory as the standard chat, bound with `SessionProvider`, so the transcript and composer are the stock components rather than a copy. The close control or the backdrop closes it; **Open in full chat** in the drawer header switches to the standard Conversation with that thread selected, including its header, actions, and view tabs. The drawer slides in with Core Animations’ **drawer** preset, which also honors Reduce Motion.
+
+The project selection is remembered in `localStorage`; the board scrolls horizontally when four columns do not fit, and the sidebar can be reopened from the desktop window’s leading seat when it is needed for Settings. DSH resets layout state on reload, so the board collapses the sidebar again on each start.
+
+After editing the plugin, install its dependencies and rebuild before restoring:
+
+```sh
+npm ci --prefix plugins/amirreza-ui-kanban
+npm run build --prefix plugins/amirreza-ui-kanban
+```
+
+The plugin's tests run with `npm test --prefix plugins/amirreza-ui-kanban`.
 
 ## Sidebar editor
 
