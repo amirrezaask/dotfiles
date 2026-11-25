@@ -88,7 +88,10 @@ type ClientContext = {
   effect(setup: () => Dispose, name: string): void;
   inject(
     deps: string[],
-    callback: (scope: { uiAnimations: { play(preset: string, element: HTMLElement): void } }) => void,
+    callback: (scope: {
+      uiAnimations: { play(preset: string, element: HTMLElement): void };
+      sidebarRight: { toggleExpanded(): void; isExpanded(): boolean };
+    }) => void,
   ): void;
   slots: {
     inject(slot: string, register: () => Dispose): Dispose;
@@ -159,6 +162,7 @@ window.__ModuleLoader__.load({
       folder: "M2 6a1 1 0 0 1 1-1h5l2 2h7a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z",
       grip: "M8 6h.01 M8 10h.01 M8 14h.01 M12 6h.01 M12 10h.01 M12 14h.01",
       panel: "M3 4h14v12H3z M8 4v12",
+      rail: "M13 4h4v12h-4 M3 4h10v12H3z",
     } as const;
 
     function Icon({ name, size = 16 }: { name: keyof typeof icons; size?: number }) {
@@ -190,7 +194,13 @@ window.__ModuleLoader__.load({
         let playDrawer: ((element: HTMLElement) => void) | undefined;
 
         ctx.inject(["uiAnimations"], (scope) => {
-          playDrawer = (element) => scope.uiAnimations.play("drawer", element);
+          playDrawer = (element) => scope.uiAnimations.play("drawer-left", element);
+        });
+
+        let toggleRightRail: (() => void) | undefined;
+
+        ctx.inject(["sidebarRight"], (scope) => {
+          toggleRightRail = () => scope.sidebarRight.toggleExpanded();
         });
 
         function writeViewPreference(key: string): void {
@@ -396,9 +406,13 @@ window.__ModuleLoader__.load({
           runningRef.current = running;
           widthRef.current = width;
 
+          function boardWidth(): number {
+            return drawer.current?.parentElement?.clientWidth ?? window.innerWidth;
+          }
+
           React.useEffect(() => {
             const onWindowResize = () => {
-              setWidth((current) => clampDrawerWidth(current, window.innerWidth));
+              setWidth((current) => clampDrawerWidth(current, boardWidth()));
             };
 
             window.addEventListener("resize", onWindowResize);
@@ -471,7 +485,10 @@ window.__ModuleLoader__.load({
           }, [close]);
 
           function resizeTo(clientX: number): void {
-            setWidth(clampDrawerWidth(window.innerWidth - clientX, window.innerWidth));
+            const root = drawer.current?.parentElement;
+            const left = root?.getBoundingClientRect().left ?? 0;
+
+            setWidth(clampDrawerWidth(clientX - left, boardWidth()));
           }
 
           function beginResize(event: React.PointerEvent<HTMLDivElement>): void {
@@ -505,16 +522,16 @@ window.__ModuleLoader__.load({
           function keyResize(event: React.KeyboardEvent<HTMLDivElement>): void {
             let next: number | undefined;
 
-            if (event.key === "ArrowLeft") next = widthRef.current + 24;
-            else if (event.key === "ArrowRight") next = widthRef.current - 24;
-            else if (event.key === "Home") next = drawerMaxWidth(window.innerWidth);
-            else if (event.key === "End") next = DRAWER_MIN_WIDTH;
+            if (event.key === "ArrowRight") next = widthRef.current + 24;
+            else if (event.key === "ArrowLeft") next = widthRef.current - 24;
+            else if (event.key === "Home") next = DRAWER_MIN_WIDTH;
+            else if (event.key === "End") next = drawerMaxWidth(boardWidth());
 
             if (next === undefined) return;
 
             event.preventDefault();
 
-            const clamped = clampDrawerWidth(next, window.innerWidth);
+            const clamped = clampDrawerWidth(next, boardWidth());
 
             setWidth(clamped);
             storeDrawerWidth(clamped);
@@ -557,7 +574,7 @@ window.__ModuleLoader__.load({
                   aria-orientation="vertical"
                   aria-label="Resize thread drawer"
                   aria-valuemin={DRAWER_MIN_WIDTH}
-                  aria-valuemax={Math.round(drawerMaxWidth(window.innerWidth))}
+                  aria-valuemax={Math.round(drawerMaxWidth(boardWidth()))}
                   aria-valuenow={Math.round(width)}
                   tabIndex={0}
                   onPointerDown={beginResize}
@@ -786,6 +803,17 @@ window.__ModuleLoader__.load({
                   <Icon name="panel" />
                   <span className="ak-toolbar-button-label">Navigation</span>
                 </Button>
+                {toggleRightRail === undefined ? null : (
+                  <Button
+                    size="xs"
+                    className="ak-toolbar-button"
+                    title="Show or hide the right rail"
+                    onClick={() => toggleRightRail?.()}
+                  >
+                    <Icon name="rail" />
+                    <span className="ak-toolbar-button-label">Right rail</span>
+                  </Button>
+                )}
               </header>
 
               {notice === null ? null : (

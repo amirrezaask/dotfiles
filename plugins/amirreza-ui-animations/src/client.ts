@@ -11,7 +11,7 @@ declare const window: Window & {
   };
 };
 
-type Preset = "dialog" | "drawer" | "popover" | "disclosure";
+type Preset = "dialog" | "drawer" | "drawer-left" | "popover" | "disclosure";
 
 type Animations = {
   play(preset: Preset, element: HTMLElement): void;
@@ -32,10 +32,12 @@ function installAnimations(): { animations: Animations; dispose: () => void } {
         ? { opacity: [0, 1], scale: ["0.97", "1"] }
         : preset === "drawer"
           ? { opacity: [0, 1], translate: ["100% 0", "0 0"] }
-          : {
-              opacity: [0, 1],
-              translate: [preset === "disclosure" ? "0 -4px" : "0 6px", "0 0"],
-            };
+          : preset === "drawer-left"
+            ? { opacity: [0, 1], translate: ["-100% 0", "0 0"] }
+            : {
+                opacity: [0, 1],
+                translate: [preset === "disclosure" ? "0 -4px" : "0 6px", "0 0"],
+              };
 
     // Motion commits final keyframes inline; restore the element's own styles on finish.
     const original = Object.keys(keyframes).map((name) => ({
@@ -45,8 +47,16 @@ function installAnimations(): { animations: Animations; dispose: () => void } {
     }));
 
     const animation = animate(element, keyframes, {
-      duration: preset === "dialog" ? 0.18 : preset === "drawer" ? 0.24 : 0.14,
-      ease: preset === "drawer" ? [0.32, 0.72, 0, 1] : [0.2, 0.75, 0.25, 1],
+      duration:
+        preset === "dialog"
+          ? 0.18
+          : preset === "drawer" || preset === "drawer-left"
+            ? 0.24
+            : 0.14,
+      ease:
+        preset === "drawer" || preset === "drawer-left"
+          ? [0.32, 0.72, 0, 1]
+          : [0.2, 0.75, 0.25, 1],
     });
 
     active.set(element, animation);
@@ -68,7 +78,12 @@ function installAnimations(): { animations: Animations; dispose: () => void } {
 
     const preset = element.dataset.dshAnimateIn;
 
-    if (preset === "dialog" || preset === "drawer" || preset === "popover") {
+    if (
+      preset === "dialog" ||
+      preset === "drawer" ||
+      preset === "drawer-left" ||
+      preset === "popover"
+    ) {
       animateEntrance(element, preset, event.newState === "open");
     }
   }

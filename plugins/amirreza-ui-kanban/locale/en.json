@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Kanban board",
-    "description": "Add a Board view to the Conversation with every thread from every workspace. Reorder columns, resize the thread drawer, and keep the stock chat and right rail."
+    "description": "Fill the conversation area with a board of every thread from every workspace. Reorder columns, open threads from a left drawer, and keep the stock chat and right rail."
   }
 }
