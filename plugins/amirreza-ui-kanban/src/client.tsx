@@ -229,6 +229,9 @@ window.__ModuleLoader__.load({
         };
 
         let boardMode: BoardMode = "board";
+        let lastBoardSessionId: string | undefined;
+        let lastBoardSessionWasNonBlank = false;
+        let lastBoardPreviousWasNonBlank = false;
         const modeListeners = new Set<() => void>();
         const modeSource: Observable<BoardMode> = {
           getSnapshot: () => boardMode,
@@ -414,10 +417,26 @@ window.__ModuleLoader__.load({
               close();
             };
 
+            const onPointerDown = (event: PointerEvent) => {
+              const target = event.target;
+
+              if (!(target instanceof Node) || element.contains(target)) return;
+              if (
+                target instanceof Element &&
+                target.closest('dialog[open], [role="menu"], [role="listbox"], [popover]') !== null
+              ) {
+                return;
+              }
+
+              close();
+            };
+
             document.addEventListener("keydown", onKeyDown);
+            document.addEventListener("pointerdown", onPointerDown, true);
 
             return () => {
               document.removeEventListener("keydown", onKeyDown);
+              document.removeEventListener("pointerdown", onPointerDown, true);
             };
           }, [close]);
 
@@ -603,35 +622,31 @@ window.__ModuleLoader__.load({
             drawer.sessionId === undefined
               ? false
               : (statuses.get(drawer.sessionId)?.running ?? false);
-          const previousSessionRef = React.useRef(sessionId);
-          const previousWasNonBlankRef = React.useRef(false);
-          const pendingNewSessionRef = React.useRef<string | undefined>(undefined);
-
           React.useEffect(() => {
-            if (previousSessionRef.current !== sessionId) {
-              const previous = previousSessionRef.current;
-              const previousSummary =
-                previous === undefined ? undefined : sessions.byId[previous];
-
-              previousWasNonBlankRef.current =
-                previousSummary !== undefined && previousSummary.blank === false;
-              previousSessionRef.current = sessionId;
-              pendingNewSessionRef.current = sessionId;
+            if (sessionId === undefined) {
+              lastBoardSessionId = undefined;
+              return;
             }
 
-            const pending = pendingNewSessionRef.current;
+            if (sessionId !== lastBoardSessionId) {
+              lastBoardPreviousWasNonBlank = lastBoardSessionWasNonBlank;
+              lastBoardSessionId = sessionId;
+              lastBoardSessionWasNonBlank = false;
+            }
 
-            if (pending === undefined || pending !== sessionId) return;
-
-            const summary = sessions.byId[pending];
+            const summary = sessions.byId[sessionId];
 
             if (summary === undefined) return;
 
-            pendingNewSessionRef.current = undefined;
+            const wasNonBlank =
+              lastBoardSessionWasNonBlank || lastBoardPreviousWasNonBlank;
+
+            lastBoardSessionWasNonBlank = summary.blank === false;
+            lastBoardPreviousWasNonBlank = false;
 
             // Ignore the blank session the app may create during startup; only a
             // new blank session chosen from an existing thread opens Chat.
-            if (summary.blank && previousWasNonBlankRef.current) {
+            if (summary.blank && wasNonBlank) {
               releaseDrawer();
               setBoardMode("chat");
             }
