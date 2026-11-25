@@ -994,6 +994,7 @@ window.__ModuleLoader__.load({
             {
               name: "main",
               key: "conversation",
+              priority: 1,
               children: { "amirreza-kanban.drawer": { kind: "single", scope: "session" } },
             },
             KanbanBoard,
