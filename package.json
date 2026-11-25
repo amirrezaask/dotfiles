@@ -6,9 +6,7 @@
     "restore": "node tools/restore.ts",
     "restore:desktop": "node tools/restore.ts amirreza-web --target desktop --override",
     "restore:web": "node tools/restore.ts amirreza-web --target web --override",
-    "restore:board": "node tools/restore.ts board --target board --override",
     "preview": "node tools/preview.ts",
-    "preview:board": "node tools/preview.ts board",
     "test": "node --test tools/*.test.ts",
     "lint": "oxlint --deny-warnings tools/*.ts && oxfmt --check"
   },
