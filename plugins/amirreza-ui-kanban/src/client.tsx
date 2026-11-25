@@ -604,10 +604,17 @@ window.__ModuleLoader__.load({
               ? false
               : (statuses.get(drawer.sessionId)?.running ?? false);
           const previousSessionRef = React.useRef(sessionId);
+          const previousWasNonBlankRef = React.useRef(false);
           const pendingNewSessionRef = React.useRef<string | undefined>(undefined);
 
           React.useEffect(() => {
             if (previousSessionRef.current !== sessionId) {
+              const previous = previousSessionRef.current;
+              const previousSummary =
+                previous === undefined ? undefined : sessions.byId[previous];
+
+              previousWasNonBlankRef.current =
+                previousSummary !== undefined && previousSummary.blank === false;
               previousSessionRef.current = sessionId;
               pendingNewSessionRef.current = sessionId;
             }
@@ -622,7 +629,9 @@ window.__ModuleLoader__.load({
 
             pendingNewSessionRef.current = undefined;
 
-            if (summary.blank) {
+            // Ignore the blank session the app may create during startup; only a
+            // new blank session chosen from an existing thread opens Chat.
+            if (summary.blank && previousWasNonBlankRef.current) {
               releaseDrawer();
               setBoardMode("chat");
             }
