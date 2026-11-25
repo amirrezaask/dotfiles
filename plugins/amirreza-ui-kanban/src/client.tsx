@@ -989,12 +989,11 @@ window.__ModuleLoader__.load({
           };
         }, "kanban: main takeover");
 
-        ctx.slots.inject("main", () =>
+        ctx.slots.inject("main.conversation", () =>
           ctx.slots.register(
             {
-              name: "main",
-              key: "conversation",
-              priority: 1,
+              name: "main.conversation",
+              priority: -1,
               children: { "amirreza-kanban.drawer": { kind: "single", scope: "session" } },
             },
             KanbanBoard,
