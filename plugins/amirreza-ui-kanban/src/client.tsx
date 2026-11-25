@@ -73,8 +73,6 @@ type BoardProps = {
   ): ReactNode;
   SessionProvider: ComponentType<{ session: SessionReference; children?: ReactNode }>;
   sessionId: string | undefined;
-  useSession: Selector<SessionSnapshot | undefined>;
-  useConversation: Selector<ConversationSnapshot | undefined>;
   useSessions: Selector<SessionList>;
   useWorkspaces: Selector<WorkspaceList>;
   useSessionStatus: Selector<ReadonlyMap<string, SessionStatus>>;
@@ -122,9 +120,11 @@ type ClientContext = {
   };
   sessions: {
     retain(sessionId: string, options: { source: string }): SessionReference;
+    list: Observable<SessionList>;
   };
   uiWorkspace: {
     openSession(sessionId: string): void;
+    startSession(workspaceId?: string): void;
   };
   coreUi: {
     Button: ComponentType<
@@ -173,6 +173,7 @@ window.__ModuleLoader__.load({
       folder: "M2 6a1 1 0 0 1 1-1h5l2 2h7a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z",
       grip: "M8 6h.01 M8 10h.01 M8 14h.01 M12 6h.01 M12 10h.01 M12 14h.01",
       panel: "M3 4h14v12H3z M8 4v12",
+      plus: "M10 4v12M4 10h12",
       rail: "M13 4h4v12h-4 M3 4h10v12H3z",
     } as const;
 
@@ -229,9 +230,6 @@ window.__ModuleLoader__.load({
         };
 
         let boardMode: BoardMode = "board";
-        let lastBoardSessionId: string | undefined;
-        let lastBoardSessionWasNonBlank = false;
-        let lastBoardPreviousWasNonBlank = false;
         const modeListeners = new Set<() => void>();
         const modeSource: Observable<BoardMode> = {
           getSnapshot: () => boardMode,
@@ -250,6 +248,27 @@ window.__ModuleLoader__.load({
           boardMode = next;
 
           for (const listener of modeListeners) listener();
+        }
+
+        let chatTargetId: string | undefined;
+        const targetListeners = new Set<() => void>();
+        const targetSource: Observable<string | undefined> = {
+          getSnapshot: () => chatTargetId,
+          subscribe(listener) {
+            targetListeners.add(listener);
+
+            return () => {
+              targetListeners.delete(listener);
+            };
+          },
+        };
+
+        function setChatTarget(sessionId: string | undefined): void {
+          if (chatTargetId === sessionId) return;
+
+          chatTargetId = sessionId;
+
+          for (const listener of targetListeners) listener();
         }
 
         function publishDrawer(): void {
@@ -307,8 +326,40 @@ window.__ModuleLoader__.load({
           }
 
           ctx.uiWorkspace.openSession(sessionId);
+          setChatTarget(sessionId);
 
           return true;
+        }
+
+        function openNewestBlankChat(): void {
+          const state = ctx.sessions.list.getSnapshot();
+          let newest: { id: string; updatedAt: number } | undefined;
+
+          for (const id of state.ids) {
+            const session = state.byId[id];
+
+            if (session === undefined || !session.blank || session.origin === "subagent") continue;
+
+            if (newest === undefined || session.updatedAt > newest.updatedAt) {
+              newest = { id, updatedAt: session.updatedAt };
+            }
+          }
+
+          if (newest === undefined) return;
+
+          setChatTarget(newest.id);
+          releaseDrawer();
+          setBoardMode("chat");
+          ctx.uiWorkspace.openSession(newest.id);
+        }
+
+        function scheduleNewChat(): void {
+          window.setTimeout(openNewestBlankChat, 350);
+        }
+
+        function startNewThread(): void {
+          ctx.uiWorkspace.startSession();
+          scheduleNewChat();
         }
 
         function FixedChatView(props: {
@@ -547,8 +598,6 @@ window.__ModuleLoader__.load({
           renderFactorySlot,
           SessionProvider,
           sessionId,
-          useSession,
-          useConversation,
           useSessions,
           useWorkspaces,
           useSessionStatus,
@@ -557,8 +606,6 @@ window.__ModuleLoader__.load({
           const sessions = useSessions((value) => value);
           const workspaces = useWorkspaces((value) => value);
           const statuses = useSessionStatus((value) => value);
-          const session = useSession((value) => value);
-          const conversation = useConversation((value) => value);
           const { getTriggerProps } = useContextMenu();
           const mode = React.useSyncExternalStore(
             modeSource.subscribe,
@@ -567,6 +614,13 @@ window.__ModuleLoader__.load({
           const drawer = React.useSyncExternalStore(
             drawerSource.subscribe,
             drawerSource.getSnapshot,
+          );
+          const chatTarget = React.useSyncExternalStore(
+            targetSource.subscribe,
+            targetSource.getSnapshot,
+          );
+          const [chatReference, setChatReference] = React.useState<SessionReference | undefined>(
+            undefined,
           );
           const [columnOrder, setColumnOrder] = React.useState<ColumnId[]>(readStoredColumnOrder);
           const [query, setQuery] = React.useState("");
@@ -588,69 +642,43 @@ window.__ModuleLoader__.load({
           const ready =
             sessions.phase === "ready" &&
             (workspaces.phase === "ready" || workspaces.state === "error");
-          const summaryBlank =
-            sessionId === undefined ? undefined : sessions.byId[sessionId]?.blank;
-          const sessionBlank = session?.blank ?? true;
-          const sessionRunning = session?.running ?? false;
-          const chatActive =
-            (conversation?.activeTargets.size ?? 0) > 0 ||
-            (!sessionBlank && !(session?.awaitingFirstTurn ?? false)) ||
-            sessionRunning;
-          const chatShellPhase = chatActive
-            ? "active"
-            : session?.promptAttempted
-              ? "engaging"
-              : "blank";
-          const chatSettling =
-            chatShellPhase === "blank" &&
-            (session?.openState ?? "cold") === "loading" &&
-            summaryBlank !== true;
-          const chatHero =
-            sessionId === undefined ||
-            (chatShellPhase === "blank" &&
-              ((session?.openState ?? "cold") === "open" || summaryBlank === true));
-          const chatPhase = chatSettling ? "settling" : chatHero ? "hero" : "active";
-          const chatTitle =
-            sessionId === undefined
-              ? "New thread"
-              : (sessions.byId[sessionId]?.displayTitle ?? "Thread");
+          const chatSessionId = chatTarget ?? sessionId;
+          const chatSummary =
+            chatSessionId === undefined ? undefined : sessions.byId[chatSessionId];
+          const chatHero = chatSummary === undefined || chatSummary.blank === true;
+          const chatPhase = chatHero ? "hero" : "active";
+          const chatTitle = chatSummary?.displayTitle ?? "New thread";
           const chatSubtitle =
-            sessionId === undefined
+            chatSessionId === undefined
               ? "Conversation"
-              : projectTitleForSession(workspaces, sessions, sessionId);
+              : projectTitleForSession(workspaces, sessions, chatSessionId);
           const drawerRunning =
             drawer.sessionId === undefined
               ? false
               : (statuses.get(drawer.sessionId)?.running ?? false);
+
           React.useEffect(() => {
-            if (sessionId === undefined) {
-              lastBoardSessionId = undefined;
+            if (mode !== "chat" || chatSessionId === undefined) {
+              setChatReference(undefined);
               return;
             }
 
-            if (sessionId !== lastBoardSessionId) {
-              lastBoardPreviousWasNonBlank = lastBoardSessionWasNonBlank;
-              lastBoardSessionId = sessionId;
-              lastBoardSessionWasNonBlank = false;
+            let reference: SessionReference;
+
+            try {
+              reference = ctx.sessions.retain(chatSessionId, { source: "kanban-chat" });
+            } catch {
+              setChatReference(undefined);
+              return;
             }
 
-            const summary = sessions.byId[sessionId];
+            setChatReference(reference);
 
-            if (summary === undefined) return;
-
-            const wasNonBlank =
-              lastBoardSessionWasNonBlank || lastBoardPreviousWasNonBlank;
-
-            lastBoardSessionWasNonBlank = summary.blank === false;
-            lastBoardPreviousWasNonBlank = false;
-
-            // Ignore the blank session the app may create during startup; only a
-            // new blank session chosen from an existing thread opens Chat.
-            if (summary.blank && wasNonBlank) {
-              releaseDrawer();
-              setBoardMode("chat");
-            }
-          }, [sessionId, sessions]);
+            return () => {
+              reference.release();
+              setChatReference(undefined);
+            };
+          }, [mode, chatSessionId]);
 
           React.useEffect(() => {
             const timer = window.setInterval(() => setNow(Date.now()), 60_000);
@@ -724,6 +752,10 @@ window.__ModuleLoader__.load({
           }
 
           function showChat(): void {
+            const target = drawer.sessionId ?? sessionId;
+
+            if (target !== undefined) setChatTarget(target);
+
             releaseDrawer();
             setBoardMode("chat");
           }
@@ -798,7 +830,7 @@ window.__ModuleLoader__.load({
               <div
                 className="ak-root"
                 data-ak-mode="chat"
-                data-ak-session={sessionId ?? "none"}
+                data-ak-session={chatSessionId ?? "none"}
               >
                 <div className="ak-chat">
                   <header className="ak-chat-header">
@@ -816,7 +848,7 @@ window.__ModuleLoader__.load({
                         <Icon name="board" />
                         <span className="ak-toolbar-button-label">Board</span>
                       </Button>
-                      {sessionId === undefined || toggleRightRail === undefined ? null : (
+                      {chatSessionId === undefined || toggleRightRail === undefined ? null : (
                         <Button
                           size="xs"
                           className="ak-toolbar-button"
@@ -830,10 +862,18 @@ window.__ModuleLoader__.load({
                     </div>
                   </header>
                   <div className="ak-chat-body">
-                    {renderFactorySlot(
-                      "conversation.content",
-                      { variant: "main", phase: chatPhase, hero: chatHero },
-                      { slots: { views: FixedChatView } },
+                    {chatReference === undefined ? (
+                      <div className="ak-state" role="status">
+                        Loading conversation…
+                      </div>
+                    ) : (
+                      <SessionProvider session={chatReference}>
+                        {renderFactorySlot(
+                          "conversation.content",
+                          { variant: "main", phase: chatPhase, hero: chatHero },
+                          { slots: { views: FixedChatView } },
+                        )}
+                      </SessionProvider>
                     )}
                   </div>
                 </div>
@@ -846,7 +886,7 @@ window.__ModuleLoader__.load({
               className="ak-root"
               data-amirreza-kanban=""
               data-ak-mode="board"
-              data-ak-session={sessionId ?? "none"}
+              data-ak-session={chatTarget ?? sessionId ?? "none"}
             >
               <div className="ak-main">
                 <header className="ak-toolbar">
@@ -869,6 +909,16 @@ window.__ModuleLoader__.load({
                 <Button
                   size="xs"
                   className="ak-toolbar-button"
+                  data-ak-new-thread=""
+                  title="Start a new thread"
+                  onClick={startNewThread}
+                >
+                  <Icon name="plus" />
+                  <span className="ak-toolbar-button-label">New thread</span>
+                </Button>
+                <Button
+                  size="xs"
+                  className="ak-toolbar-button"
                   title="Show the standard chat view"
                   onClick={showChat}
                 >
@@ -884,7 +934,7 @@ window.__ModuleLoader__.load({
                   <Icon name="panel" />
                   <span className="ak-toolbar-button-label">Navigation</span>
                 </Button>
-                {sessionId === undefined || toggleRightRail === undefined ? null : (
+                {(chatTarget ?? sessionId) === undefined || toggleRightRail === undefined ? null : (
                   <Button
                     size="xs"
                     className="ak-toolbar-button"
@@ -1012,6 +1062,40 @@ window.__ModuleLoader__.load({
             </div>
           );
         }
+
+        ctx.effect(() => {
+          const onClick = (event: MouseEvent) => {
+            const target = event.target;
+
+            if (!(target instanceof Element)) return;
+
+            const button = target.closest("button, [role='button']");
+
+            if (!(button instanceof HTMLElement)) return;
+            if (button.hasAttribute("data-ak-new-thread")) return;
+
+            const label = `${button.getAttribute("aria-label") ?? ""} ${button.textContent ?? ""}`.toLowerCase();
+
+            if (!label.includes("new session") && !label.includes("new thread")) return;
+
+            scheduleNewChat();
+          };
+
+          const onKeyDown = (event: KeyboardEvent) => {
+            if (event.repeat || !event.altKey || !(event.metaKey || event.ctrlKey)) return;
+            if (event.code !== "KeyN") return;
+
+            scheduleNewChat();
+          };
+
+          document.addEventListener("click", onClick, true);
+          document.addEventListener("keydown", onKeyDown, true);
+
+          return () => {
+            document.removeEventListener("click", onClick, true);
+            document.removeEventListener("keydown", onKeyDown, true);
+          };
+        }, "kanban: new session actions");
 
         ctx.effect(() => {
           const style = document.createElement("style");
