@@ -1,0 +1,4 @@
+{
+  "template": "web",
+  "plugins": ["amirreza-ui-animations", "amirreza-ui-core", "amirreza-ui-kanban"]
+}

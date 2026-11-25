@@ -63,9 +63,16 @@ type ConversationSnapshot = {
 };
 
 type BoardProps = {
-  openView(view: string, focus: string): void;
   renderSlot(slot: string, owner?: Record<string, unknown>): ReactNode;
+  renderFactorySlot(
+    name: string,
+    owner: Record<string, unknown>,
+    options?: { slots?: Record<string, ComponentType<any>> },
+  ): ReactNode;
   SessionProvider: ComponentType<{ session: SessionReference; children?: ReactNode }>;
+  sessionId: string | undefined;
+  useSession: Selector<SessionSnapshot | undefined>;
+  useConversation: Selector<ConversationSnapshot | undefined>;
   useSessions: Selector<SessionList>;
   useWorkspaces: Selector<WorkspaceList>;
   useSessionStatus: Selector<ReadonlyMap<string, SessionStatus>>;
@@ -113,7 +120,9 @@ type ClientContext = {
   };
   sessions: {
     retain(sessionId: string, options: { source: string }): SessionReference;
-    list: Observable<{ ids: readonly string[]; phase: "pending" | "ready" }>;
+  };
+  uiWorkspace: {
+    openSession(sessionId: string): void;
   };
   coreUi: {
     Button: ComponentType<
@@ -185,12 +194,9 @@ window.__ModuleLoader__.load({
     }
 
     return {
-      inject: ["slots", "layout", "sessions", "coreUi"],
+      inject: ["slots", "layout", "sessions", "uiWorkspace", "coreUi"],
       apply(ctx) {
         const { Button, SearchInput, SidebarThreadCard } = ctx.coreUi;
-        const VIEW_ID = "kanban";
-        const CONVERSATION_KEY_PREFIX = "dsh.conversation.";
-        const DEFAULT_VIEW_FLAG = "amirreza-kanban.defaultView";
         let playDrawer: ((element: HTMLElement) => void) | undefined;
 
         ctx.inject(["uiAnimations"], (scope) => {
@@ -202,70 +208,6 @@ window.__ModuleLoader__.load({
         ctx.inject(["sidebarRight"], (scope) => {
           toggleRightRail = () => scope.sidebarRight.toggleExpanded();
         });
-
-        function writeViewPreference(key: string): void {
-          try {
-            const raw = window.localStorage.getItem(key);
-            const parsed: unknown = raw === null ? {} : JSON.parse(raw);
-            const stored =
-              typeof parsed === "object" && parsed !== null
-                ? (parsed as Record<string, unknown>)
-                : {};
-
-            window.localStorage.setItem(key, JSON.stringify({ ...stored, view: VIEW_ID }));
-          } catch {
-            // A locked-down browser keeps its own view choice.
-          }
-        }
-
-        function migrateDefaultView(): void {
-          try {
-            if (window.localStorage.getItem(DEFAULT_VIEW_FLAG) !== null) return;
-
-            for (let index = 0; index < window.localStorage.length; index++) {
-              const key = window.localStorage.key(index);
-
-              if (key !== null && key.startsWith(CONVERSATION_KEY_PREFIX)) {
-                writeViewPreference(key);
-              }
-            }
-
-            window.localStorage.setItem(DEFAULT_VIEW_FLAG, "1");
-          } catch {
-            // The Board tab remains available when storage cannot be written.
-          }
-        }
-
-        function defaultNewSessionViews(): void {
-          const state = ctx.sessions.list.getSnapshot();
-
-          for (const id of state.ids) {
-            const key = `${CONVERSATION_KEY_PREFIX}${id}`;
-
-            try {
-              const raw = window.localStorage.getItem(key);
-
-              if (raw === null) {
-                writeViewPreference(key);
-                continue;
-              }
-
-              const parsed: unknown = JSON.parse(raw);
-
-              if (
-                typeof parsed === "object" &&
-                parsed !== null &&
-                typeof (parsed as { view?: unknown }).view === "string"
-              ) {
-                continue;
-              }
-
-              writeViewPreference(key);
-            } catch {
-              // Leave an unreadable preference to the Conversation's own fallback.
-            }
-          }
-        }
 
         let drawerReference: SessionReference | undefined;
         let drawerSessionId: string | undefined;
@@ -337,6 +279,8 @@ window.__ModuleLoader__.load({
           if (previous !== undefined) {
             window.requestAnimationFrame(() => previous.release());
           }
+
+          ctx.uiWorkspace.openSession(sessionId);
 
           return true;
         }
@@ -590,9 +534,12 @@ window.__ModuleLoader__.load({
         }
 
         function KanbanBoard({
-          openView,
           renderSlot,
+          renderFactorySlot,
           SessionProvider,
+          sessionId,
+          useSession,
+          useConversation,
           useSessions,
           useWorkspaces,
           useSessionStatus,
@@ -601,7 +548,10 @@ window.__ModuleLoader__.load({
           const sessions = useSessions((value) => value);
           const workspaces = useWorkspaces((value) => value);
           const statuses = useSessionStatus((value) => value);
+          const session = useSession((value) => value);
+          const conversation = useConversation((value) => value);
           const { getTriggerProps } = useContextMenu();
+          const [mode, setMode] = React.useState<"board" | "chat">("board");
           const drawer = React.useSyncExternalStore(
             drawerSource.subscribe,
             drawerSource.getSnapshot,
@@ -626,6 +576,36 @@ window.__ModuleLoader__.load({
           const ready =
             sessions.phase === "ready" &&
             (workspaces.phase === "ready" || workspaces.state === "error");
+          const summaryBlank =
+            sessionId === undefined ? undefined : sessions.byId[sessionId]?.blank;
+          const sessionBlank = session?.blank ?? true;
+          const sessionRunning = session?.running ?? false;
+          const chatActive =
+            (conversation?.activeTargets.size ?? 0) > 0 ||
+            (!sessionBlank && !(session?.awaitingFirstTurn ?? false)) ||
+            sessionRunning;
+          const chatShellPhase = chatActive
+            ? "active"
+            : session?.promptAttempted
+              ? "engaging"
+              : "blank";
+          const chatSettling =
+            chatShellPhase === "blank" &&
+            (session?.openState ?? "cold") === "loading" &&
+            summaryBlank !== true;
+          const chatHero =
+            sessionId === undefined ||
+            (chatShellPhase === "blank" &&
+              ((session?.openState ?? "cold") === "open" || summaryBlank === true));
+          const chatPhase = chatSettling ? "settling" : chatHero ? "hero" : "active";
+          const chatTitle =
+            sessionId === undefined
+              ? "New thread"
+              : (sessions.byId[sessionId]?.displayTitle ?? "Thread");
+          const chatSubtitle =
+            sessionId === undefined
+              ? "Conversation"
+              : projectTitleForSession(workspaces, sessions, sessionId);
           const drawerRunning =
             drawer.sessionId === undefined
               ? false
@@ -704,6 +684,15 @@ window.__ModuleLoader__.load({
             if (source !== null && source !== id) moveColumn(source, id);
           }
 
+          function showChat(): void {
+            releaseDrawer();
+            setMode("chat");
+          }
+
+          function showBoard(): void {
+            setMode("board");
+          }
+
           function renderCard(card: BoardCard) {
             const title = card.session.displayTitle || "Untitled thread";
             const activity = threadActivity(card.session, card.status);
@@ -765,6 +754,50 @@ window.__ModuleLoader__.load({
             );
           }
 
+          if (mode === "chat") {
+            return (
+              <div className="ak-root">
+                <div className="ak-chat">
+                  <header className="ak-chat-header">
+                    <div className="ak-chat-heading">
+                      <span className="ak-chat-eyebrow">{chatSubtitle}</span>
+                      <h1 className="ak-chat-title">{chatTitle}</h1>
+                    </div>
+                    <div className="ak-chat-actions">
+                      <Button
+                        size="xs"
+                        className="ak-toolbar-button"
+                        title="Show the board"
+                        onClick={showBoard}
+                      >
+                        <Icon name="board" />
+                        <span className="ak-toolbar-button-label">Board</span>
+                      </Button>
+                      {sessionId === undefined || toggleRightRail === undefined ? null : (
+                        <Button
+                          size="xs"
+                          className="ak-toolbar-button"
+                          title="Show or hide the right rail"
+                          onClick={() => toggleRightRail?.()}
+                        >
+                          <Icon name="rail" />
+                          <span className="ak-toolbar-button-label">Right rail</span>
+                        </Button>
+                      )}
+                    </div>
+                  </header>
+                  <div className="ak-chat-body">
+                    {renderFactorySlot(
+                      "conversation.content",
+                      { variant: "main", phase: chatPhase, hero: chatHero },
+                      { slots: { views: FixedChatView } },
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          }
+
           return (
             <div className="ak-root" data-amirreza-kanban="">
               <div className="ak-main" inert={drawer.reference !== undefined}>
@@ -789,7 +822,7 @@ window.__ModuleLoader__.load({
                   size="xs"
                   className="ak-toolbar-button"
                   title="Show the standard chat view"
-                  onClick={() => openView("chat", "")}
+                  onClick={showChat}
                 >
                   <Icon name="chat" />
                   <span className="ak-toolbar-button-label">Chat view</span>
@@ -803,7 +836,7 @@ window.__ModuleLoader__.load({
                   <Icon name="panel" />
                   <span className="ak-toolbar-button-label">Navigation</span>
                 </Button>
-                {toggleRightRail === undefined ? null : (
+                {sessionId === undefined || toggleRightRail === undefined ? null : (
                   <Button
                     size="xs"
                     className="ak-toolbar-button"
@@ -943,13 +976,6 @@ window.__ModuleLoader__.load({
         }, "kanban: styles");
 
         ctx.effect(() => {
-          migrateDefaultView();
-          defaultNewSessionViews();
-
-          return ctx.sessions.list.subscribe(defaultNewSessionViews);
-        }, "kanban: default view");
-
-        ctx.effect(() => {
           const timer = window.setTimeout(() => {
             if (window.innerWidth < 1024) return;
             if (document.querySelector("[data-sidebar-collapsed]") !== null) return;
@@ -963,13 +989,12 @@ window.__ModuleLoader__.load({
           };
         }, "kanban: main takeover");
 
-        ctx.slots.inject("conversation.view", () =>
+        ctx.slots.inject("main", () =>
           ctx.slots.register(
             {
-              name: "conversation.view",
-              id: VIEW_ID,
-              order: 5,
-              label: "Board",
+              name: "main",
+              key: "conversation",
+              priority: -1,
               children: { "amirreza-kanban.drawer": { kind: "single", scope: "session" } },
             },
             KanbanBoard,

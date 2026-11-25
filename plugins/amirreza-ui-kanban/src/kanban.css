@@ -481,25 +481,75 @@
   }
 }
 
-/* The Board is a Conversation View: hide its composer and transcript width handles. */
-[data-conversation-content]:has([data-amirreza-kanban]) [data-composer-seat] {
-  display: none;
+
+.ak-chat {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  width: 100%;
 }
 
-[data-conversation-content]:has([data-amirreza-kanban]) [data-width-handle] {
-  display: none;
+.ak-chat-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--ak-border);
 }
 
-[data-conversation-content]:has([data-amirreza-kanban]) [data-conversation-scroll] {
+.ak-chat-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ak-chat-eyebrow {
   overflow: hidden;
+  color: var(--ak-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
-[data-conversation-content]:has([data-amirreza-kanban]) [data-slot="conversation.session"] > div {
+.ak-chat-title {
+  margin: 0;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ak-chat-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+}
+
+.ak-chat-body {
+  display: flex;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+}
+
+.ak-chat-body > * {
   flex: 1 1 auto;
   min-height: 0;
 }
 
-/* Hide the stock Conversation header while the Board View is active. */
-[data-slot="conversation.header"]:has(~ * [data-amirreza-kanban]) {
-  display: none;
+@media (max-width: 720px) {
+  .ak-chat-eyebrow {
+    display: none;
+  }
 }

@@ -1,6 +1,6 @@
 # Amirreza’s DeepSeek Harness setup
 
-This repo is a collection of DeepSeek Harness profiles and reusable plugins. The `amirreza-web` profile includes Core UI, Core Animations, Codex Usage, Session Spotlight, the custom left sidebar, a Kanban board main view, a Monaco sidebar editor, and whole-interface desktop zoom. It uses the Web template, which shares its UI bundle with Desktop. The repo does not sync changes made in the running app back to Git.
+This repo is a collection of DeepSeek Harness profiles and reusable plugins. The `amirreza-web` profile includes Core UI, Core Animations, Codex Usage, Session Spotlight, the custom left sidebar, a Kanban board main view, a Monaco sidebar editor, and whole-interface desktop zoom. The `board` profile keeps only the Kanban board with Core UI and Core Animations, so the board is the sole main UI. Both use the Web template, which shares its UI bundle with Desktop. The repo does not sync changes made in the running app back to Git.
 
 ## Install into Desktop (optional)
 
@@ -42,6 +42,18 @@ To save a new profile in Git, copy `profiles/amirreza-web` to a new lowercase na
 
 The Session Spotlight snapshot is based on commit `75eb9d0bafd61808667d7cd017860990c6b27c41` and uses Core UI locally. Restoring links the ready-to-use bundles; it does not build them or run their tests.
 
+## Board-only profile
+
+`npm run restore:board` installs the saved `board` profile as a custom profile named `board`, and `dsh --profile board` starts it. `npm run preview:board` previews it in a temporary DSH home.
+
+The profile contains only `amirreza-ui-animations`, `amirreza-ui-core`, and `amirreza-ui-kanban` on top of the Web template. It leaves out the custom Threads sidebar, the Monaco sidebar editor, whole-interface zoom, Codex usage, Session Spotlight, and the Codex system prompt. The Kanban board is the main panel and default view; the stock sidebar is collapsed on startup. The stock right rail and the board's Chat mode remain available.
+
+The profile copies the provider, theme, and permission settings from `amirreza-web`. To make it the Desktop profile, quit Desktop and restore it to the built-in target:
+
+```sh
+npm run restore -- board --target desktop --override
+```
+
 ## Core UI and animations
 
 Session Spotlight and Codex Usage require `amirreza-ui-core` in their profiles. Core UI adapts [shadcn/ui Button and Input](https://ui.shadcn.com/docs/components) to DSH theme tokens with scoped CSS. Its Dialog and Popover wrap native elements to keep keyboard handling, focus, dismissal, and top-layer positioning native.
@@ -70,15 +82,15 @@ Right-click the Threads sidebar background (or press Shift+F10 when it is focuse
 
 ## Kanban board
 
-`amirreza-ui-kanban` adds a **Board** view to the Conversation and selects it for conversations without a saved view. While Board is active it hides the stock conversation header and composer, so the board fills the central column like a main panel. The sidebar is collapsed on startup. **Chat view** in the board toolbar switches back to the stock Chat tab, restoring the header, View tabs, and composer.
+`amirreza-ui-kanban` replaces the main Conversation panel with the board and opens in board mode by default, even with no threads. It does not use the Conversation View tabs; the board itself is the main panel. The sidebar is collapsed on startup. **Chat view** in the board toolbar switches to a chat layout that uses the stock `conversation.content` factory, transcript, and composer, with a small header for **Board** and **Right rail**.
 
 The board shows every thread from every workspace at once; a thread with no workspace is labelled by its folder. The four columns come from the live thread state rather than a stored status: **Needs input** (approval, plan review, or question), **Running**, **Idle**, and **Archived**. Drag a column header to reorder the columns; the order is saved in `localStorage`, and Left/Right on a focused header moves the column without a mouse. Cards use Core UI’s `SidebarThreadCard` with a taller board-specific measure; they show the workspace mark, title, current activity or age, and the checkout branch or folder. Right-click a card (or press Shift+F10 on it) for the same thread menu the sidebar offers, including Archive, Rename, Pin, Fork, and Copy Session ID. Archived cards are shown greyed and do not open; right-click one to restore it through the same menu.
 
-Clicking a card opens it from the left in a drawer over the board. The drawer hosts the same `conversation.content` factory as the standard chat, bound with `SessionProvider`, so the transcript and composer are the stock components rather than a copy. Drag the drawer's right edge to resize it, or focus the handle and use Left/Right; the width is saved in `localStorage`. The close control or the backdrop closes it. The drawer slides in with Core Animations’ **drawer-left** preset, which also honors Reduce Motion.
+Clicking a card selects the thread and opens it from the left in a drawer over the board. The drawer hosts the same `conversation.content` factory as the standard chat, bound with `SessionProvider`, so the transcript and composer are the stock components rather than a copy. Drag the drawer's right edge to resize it, or focus the handle and use Left/Right; the width is saved in `localStorage`. The close control or the backdrop closes it. The drawer slides in with Core Animations’ **drawer-left** preset, which also honors Reduce Motion.
 
-Because the board lives in the Conversation main panel, the stock right rail keeps working on the right: file previews, the editor, the terminal, and the browser open in the app’s right column. The **Right rail** button in the board toolbar shows or hides it, and the left drawer leaves that column free. The right rail’s file links no longer fail with “no session surface is mounted.”
+The main panel keeps the reserved Conversation key, so the stock right rail keeps working on the right: file previews, the editor, the terminal, and the browser open in the app’s right column. The **Right rail** button in the board toolbar shows or hides it, and the left drawer leaves that column free. File links no longer fail with “no session surface is mounted.”
 
-The Board view needs a conversation; a blank New Session keeps the standard hero until its first turn, and the Board tab appears once the header grows its View tabs. DSH resets layout state on reload, so the board collapses the sidebar again on each start. If the workspace list fails to load, the board still shows threads and falls back to their folder names.
+DSH resets layout state on reload, so the board collapses the sidebar again on each start. If the workspace list fails to load, the board still shows threads and falls back to their folder names.
 
 After editing the plugin, install its dependencies and rebuild before restoring:
 
