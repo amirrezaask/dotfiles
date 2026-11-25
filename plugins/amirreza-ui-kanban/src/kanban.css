@@ -139,7 +139,7 @@
   overflow: hidden;
   border: 1px solid var(--ak-border);
   border-radius: 14px;
-  background: var(--dsw-alias-bg-layer-1, color-mix(in srgb, Canvas 4%, transparent));
+  background: transparent;
   transition: border-color 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease;
 }
 
@@ -303,16 +303,6 @@
   color: var(--dsw-alias-label-primary, CanvasText);
   font-size: 14px;
   font-weight: 500;
-}
-
-.ak-drawer-backdrop {
-  position: absolute;
-  inset-block-start: var(--dsh-frame-top-clearance, 0px);
-  inset-block-end: 0;
-  inset-inline: 0;
-  z-index: 59;
-  background: color-mix(in srgb, var(--dsw-alias-bg-base, #000) 28%, transparent);
-  backdrop-filter: blur(1px);
 }
 
 .ak-drawer {

@@ -40,6 +40,8 @@ type SessionReference = {
   release(): void;
 };
 
+type BoardMode = "board" | "chat";
+
 type DrawerState = {
   reference: SessionReference | undefined;
   sessionId: string | undefined;
@@ -226,6 +228,27 @@ window.__ModuleLoader__.load({
           },
         };
 
+        let boardMode: BoardMode = "board";
+        const modeListeners = new Set<() => void>();
+        const modeSource: Observable<BoardMode> = {
+          getSnapshot: () => boardMode,
+          subscribe(listener) {
+            modeListeners.add(listener);
+
+            return () => {
+              modeListeners.delete(listener);
+            };
+          },
+        };
+
+        function setBoardMode(next: BoardMode): void {
+          if (boardMode === next) return;
+
+          boardMode = next;
+
+          for (const listener of modeListeners) listener();
+        }
+
         function publishDrawer(): void {
           drawerSnapshot = { reference: drawerReference, sessionId: drawerSessionId };
 
@@ -373,36 +396,6 @@ window.__ModuleLoader__.load({
             playDrawer?.(element);
 
             const onKeyDown = (event: KeyboardEvent) => {
-              if (event.key === "Tab") {
-                const focusable = [
-                  ...element.querySelectorAll<HTMLElement>(
-                    'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [contenteditable="true"], [tabindex]:not([tabindex="-1"])',
-                  ),
-                ].filter((candidate) => candidate.offsetParent !== null || candidate === document.activeElement);
-
-                if (focusable.length === 0) return;
-
-                const first = focusable[0];
-                const last = focusable[focusable.length - 1];
-
-                if (document.activeElement === element) {
-                  event.preventDefault();
-                  (event.shiftKey ? last : first)?.focus();
-
-                  return;
-                }
-
-                if (!event.shiftKey && document.activeElement === last) {
-                  event.preventDefault();
-                  first?.focus();
-                } else if (event.shiftKey && document.activeElement === first) {
-                  event.preventDefault();
-                  last?.focus();
-                }
-
-                return;
-              }
-
               if (event.key !== "Escape" || event.defaultPrevented) return;
               if (document.querySelector('dialog[open], [role="menu"], [role="listbox"]') !== null)
                 return;
@@ -482,18 +475,16 @@ window.__ModuleLoader__.load({
           }
 
           return (
-            <>
-              <div className="ak-drawer-backdrop" aria-hidden="true" onClick={close} />
-              <div
-                ref={drawer}
-                className="ak-drawer"
-                data-resizing={resizingNow || undefined}
-                style={{ width }}
-                role="dialog"
-                aria-modal="true"
-                aria-label={title}
-                tabIndex={-1}
-              >
+            <div
+              ref={drawer}
+              className="ak-drawer"
+              data-resizing={resizingNow || undefined}
+              style={{ width }}
+              role="dialog"
+              aria-modal="false"
+              aria-label={title}
+              tabIndex={-1}
+            >
                 <header className="ak-drawer-header">
                   <div className="ak-drawer-heading">
                     <span className="ak-drawer-eyebrow">{subtitle}</span>
@@ -528,8 +519,7 @@ window.__ModuleLoader__.load({
                   onLostPointerCapture={endResize}
                   onKeyDown={keyResize}
                 />
-              </div>
-            </>
+            </div>
           );
         }
 
@@ -551,7 +541,10 @@ window.__ModuleLoader__.load({
           const session = useSession((value) => value);
           const conversation = useConversation((value) => value);
           const { getTriggerProps } = useContextMenu();
-          const [mode, setMode] = React.useState<"board" | "chat">("board");
+          const mode = React.useSyncExternalStore(
+            modeSource.subscribe,
+            modeSource.getSnapshot,
+          );
           const drawer = React.useSyncExternalStore(
             drawerSource.subscribe,
             drawerSource.getSnapshot,
@@ -610,14 +603,36 @@ window.__ModuleLoader__.load({
             drawer.sessionId === undefined
               ? false
               : (statuses.get(drawer.sessionId)?.running ?? false);
+          const previousSessionRef = React.useRef(sessionId);
+          const pendingNewSessionRef = React.useRef<string | undefined>(undefined);
+
+          React.useEffect(() => {
+            if (previousSessionRef.current !== sessionId) {
+              previousSessionRef.current = sessionId;
+              pendingNewSessionRef.current = sessionId;
+            }
+
+            const pending = pendingNewSessionRef.current;
+
+            if (pending === undefined || pending !== sessionId) return;
+
+            const summary = sessions.byId[pending];
+
+            if (summary === undefined) return;
+
+            pendingNewSessionRef.current = undefined;
+
+            if (summary.blank) {
+              releaseDrawer();
+              setBoardMode("chat");
+            }
+          }, [sessionId, sessions]);
 
           React.useEffect(() => {
             const timer = window.setInterval(() => setNow(Date.now()), 60_000);
 
             return () => window.clearInterval(timer);
           }, []);
-
-          React.useEffect(() => () => releaseDrawer(), []);
 
           const drawerTitle =
             drawer.sessionId === undefined
@@ -686,11 +701,11 @@ window.__ModuleLoader__.load({
 
           function showChat(): void {
             releaseDrawer();
-            setMode("chat");
+            setBoardMode("chat");
           }
 
           function showBoard(): void {
-            setMode("board");
+            setBoardMode("board");
           }
 
           function renderCard(card: BoardCard) {
@@ -800,7 +815,7 @@ window.__ModuleLoader__.load({
 
           return (
             <div className="ak-root" data-amirreza-kanban="">
-              <div className="ak-main" inert={drawer.reference !== undefined}>
+              <div className="ak-main">
                 <header className="ak-toolbar">
                 <div className="ak-heading">
                   <span className="ak-heading-icon" aria-hidden="true">
