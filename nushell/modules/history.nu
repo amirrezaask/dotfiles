@@ -32,7 +32,7 @@ $env.config.menus ++= [{
         selected_text: green_reverse
         description_text: yellow
     }
-    source: {|buffer, position|
+    source: {|buffer|
         nu-history-suggestions (history --long) $buffer --cwd $env.PWD
     }
 } {
@@ -48,7 +48,7 @@ $env.config.menus ++= [{
         selected_text: green_reverse
         description_text: yellow
     }
-    source: {|buffer, position|
+    source: {|buffer|
         nu-history-suggestions (history --long) $buffer
     }
 }]

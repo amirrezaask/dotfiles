@@ -25,8 +25,9 @@ assert equal (nu-history-suggestions $large_history "old matching") [
 ]
 assert equal ($env.config.menus | where name == global_history_menu | length) 1
 assert equal ($env.config.keybindings | where name == global_history | first | get modifier) control_alt
-for menu in ($env.config.menus | where name in [history_menu global_history_menu]) {
-    let results = (do $menu.source NU_TEST_MISSING_QUERY_7b3e 0)
+for name in [history_menu global_history_menu] {
+    let menu = ($env.config.menus | where name == $name | last)
+    let results = (do $menu.source NU_TEST_MISSING_QUERY_7b3e)
     assert equal $results []
 }
 print "PASS: directory/global history, recency, deduplication, matching before limit"

@@ -14,7 +14,8 @@ $env.config.menus ++= [{
     marker: ""
     type: {layout: columnar columns: 1 col_width: 20 col_padding: 2}
     style: {text: green selected_text: green_reverse description_text: yellow}
-    source: {|buffer, position|
+    source: {|buffer, place|
+        let position = $place.cursor
         let expansion = if $position == ($buffer | str length) { nu-abbr-expansion $buffer } else { null }
         if $expansion == null {
             [{value: "" span: {start: $position end: $position}}]

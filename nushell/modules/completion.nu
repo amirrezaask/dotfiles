@@ -20,6 +20,6 @@ def nu-external-completions [spans: list<string>] {
 }
 
 if not (which carapace | is-empty) {
-    $env.config.completions.external.completer = {|spans| nu-external-completions $spans }
+    $env.config.completions.external.completer = {|place| nu-external-completions $place.command }
 }
 
