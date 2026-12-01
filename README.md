@@ -41,4 +41,14 @@ ghostty +validate-config
 nvim --headless -u nvim/init.lua '+qa'
 ```
 
+On macOS with Vite+ and `gopls` installed, check that Fish finds them from the system PATH:
+
+```sh
+env PATH=/usr/bin:/bin:/usr/sbin:/sbin XDG_CONFIG_HOME="$PWD" "$(command -v fish)" -lc '
+  for name in vp node npm npx pnpm bun yarn gopls
+    command -s "$name"; or exit 1
+  end
+'
+```
+
 The Pi extension under `pi/` has its own usage notes in [`pi/README.md`](pi/README.md). The Vercel palette reference lives in [`themes/vercel/README.md`](themes/vercel/README.md).
