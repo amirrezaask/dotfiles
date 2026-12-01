@@ -1,4 +1,0 @@
-- insert:
-    - id: parallax-signal
-      name: "@local/parallax-signal"
-      config: {}

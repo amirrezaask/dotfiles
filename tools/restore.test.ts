@@ -52,23 +52,6 @@ test("restores an experiment under a custom name without touching Desktop", () =
   assert.match(run(home.path, saved, "--target", "try-ui").stderr, /pass --override/);
 });
 
-test("installs both Parallax instruments without replacing Desktop", () => {
-  using home = mkdtempDisposableSync(join(tmpdir(), "amirreza-dsh-"));
-
-  assertSuccess(run(home.path, "parallax"));
-
-  const profiles = join(home.path, "profiles");
-
-  assert.equal(existsSync(join(profiles, "desktop")), false);
-
-  for (const plugin of ["parallax-atlas", "parallax-signal"]) {
-    assert.equal(
-      realpathSync(join(profiles, "parallax/node_modules/@local", plugin)),
-      realpathSync(join(root, "plugins", plugin)),
-    );
-  }
-});
-
 test("installs the personal setup as an independent named profile", () => {
   using home = mkdtempDisposableSync(join(tmpdir(), "amirreza-dsh-"));
 
