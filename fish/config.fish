@@ -55,6 +55,7 @@ fish_add_path "$HOME/.local/share/nvim/mason/bin"
 # Bun
 set -gx BUN_INSTALL "$HOME/.bun"
 fish_add_path "$BUN_INSTALL/bin"
+fish_add_path --path --append "$HOME/go/bin"
 
 if test -r "$HOME/.cargo/env.fish"
     source "$HOME/.cargo/env.fish"
