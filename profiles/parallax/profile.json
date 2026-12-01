@@ -1,0 +1,4 @@
+{
+  "template": "web",
+  "plugins": ["parallax-atlas", "parallax-signal"]
+}

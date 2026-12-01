@@ -1,0 +1,4 @@
+- insert:
+    - id: parallax-atlas
+      name: "@local/parallax-atlas"
+      config: {}

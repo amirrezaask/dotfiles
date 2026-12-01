@@ -2,6 +2,17 @@
 
 This repo is a collection of DeepSeek Harness profiles and reusable plugins. The `agent-board` profile replaces the entire DSH window with a full-window Kanban board for agents. The `amirreza-web` profile keeps the normal conversation UI with Core UI, Core Animations, Codex Usage, Session Spotlight, the custom left sidebar, a Monaco sidebar editor, and whole-interface desktop zoom. Both use the Web template, which shares its UI bundle with Desktop. The repo does not sync changes made in the running app back to Git.
 
+## Parallax observatory
+
+`parallax` is a separate Web profile with two instruments: **Atlas** for navigating sessions and **Signal Log** for watching Harness activity. Open a conversation from the observatory when you want the native chat and composer.
+
+```sh
+npm run restore -- parallax
+dsh --profile parallax
+```
+
+Run the restore once; subsequent launches only need the second command. Neither step replaces Desktop.
+
 ## Install into Desktop (optional)
 
 Requires Node.js 24+, npm, and DeepSeek Harness. Tested with DSH Desktop `0.2.2-rc.5` on macOS. The installer uses the CLI bundled in the standard macOS install (`/Applications`), or `dsh` on `PATH` if it is not there.
