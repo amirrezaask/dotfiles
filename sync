@@ -11,7 +11,7 @@ usage() {
 	cat <<'EOF'
 Usage: ./sync [--with-platform] [--force]
 
-  --with-platform  Install the small set of managed shell dependencies.
+  --with-platform  Install Fish and Rust if they are missing.
   --force          Replace conflicting files instead of stopping safely.
   -h, --help       Show this help.
 EOF
@@ -57,34 +57,60 @@ OS="$(detect_os)"
 printf 'Detected OS: %s\n' "$OS"
 printf 'Dotfiles: %s\n' "$DOTFILES_DIR"
 
-install_zsh_plugin() {
-	local repo="$1"
-	local target="$2"
+install_fish() {
+	command -v fish >/dev/null 2>&1 && return
 
-	[[ -d "$target" ]] && return
-	command -v git >/dev/null 2>&1 || die "git is required to install zsh plugins"
-	git clone --depth=1 "$repo" "$target"
+	if [[ "$OS" == macos ]]; then
+		local brew
+		brew="$(command -v brew || true)"
+		if [[ -z "$brew" ]]; then
+			for brew in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+				[[ -x "$brew" ]] && break
+			done
+		fi
+		[[ -x "$brew" ]] || die "Homebrew is required to install Fish on macOS"
+		"$brew" install fish
+		return
+	fi
+
+	local as_root=()
+	if [[ "$EUID" != 0 ]]; then
+		command -v sudo >/dev/null 2>&1 || die "install Fish with your system package manager"
+		as_root=(sudo)
+	fi
+	if command -v apt-get >/dev/null 2>&1; then
+		"${as_root[@]}" apt-get update
+		"${as_root[@]}" apt-get install -y fish
+	elif command -v dnf >/dev/null 2>&1; then
+		"${as_root[@]}" dnf install -y fish
+	elif command -v pacman >/dev/null 2>&1; then
+		"${as_root[@]}" pacman -S --needed --noconfirm fish
+	elif command -v zypper >/dev/null 2>&1; then
+		"${as_root[@]}" zypper --non-interactive install fish
+	elif command -v apk >/dev/null 2>&1; then
+		"${as_root[@]}" apk add fish
+	else
+		die "install Fish with your system package manager"
+	fi
 }
 
 install_platform() {
-	if ! command -v cargo >/dev/null 2>&1; then
+	install_fish
+	if ! command -v cargo >/dev/null 2>&1 && [[ ! -x "${CARGO_HOME:-$HOME/.cargo}/bin/cargo" ]]; then
 		command -v curl >/dev/null 2>&1 || die "curl is required to install Rust"
-		curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+		curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --no-modify-path
 	fi
+}
 
-	if [[ -r "$HOME/.cargo/env" ]]; then
-		# shellcheck disable=SC1091
-		. "$HOME/.cargo/env"
+# These were absolute symlinks made by earlier versions of sync. Compare the
+# stored destination so this also works when the symlink is already dangling.
+unlink_config() {
+	local source="$1"
+	local target="$2"
+	if [[ -L "$target" && "$(readlink "$target")" == "$source" ]]; then
+		rm -- "$target"
+		printf 'removed %s\n' "$target"
 	fi
-
-	local plugin_dir="$HOME/.zsh-plugins"
-	mkdir -p "$plugin_dir"
-	install_zsh_plugin https://github.com/zsh-users/zsh-syntax-highlighting.git \
-		"$plugin_dir/zsh-syntax-highlighting"
-	install_zsh_plugin https://github.com/zsh-users/zsh-completions.git \
-		"$plugin_dir/zsh-completions"
-	install_zsh_plugin https://github.com/zsh-users/zsh-autosuggestions.git \
-		"$plugin_dir/zsh-autosuggestions"
 }
 
 link_config() {
@@ -128,13 +154,13 @@ link_config "$DOTFILES_DIR/rex" "$XDG_CONFIG/rex"
 link_config "$DOTFILES_DIR/ghostty" "$XDG_CONFIG/ghostty"
 link_config "$DOTFILES_DIR/starship/starship.toml" "$XDG_CONFIG/starship.toml"
 link_config "$DOTFILES_DIR/.gitconfig" "$HOME/.gitconfig"
-link_config "$DOTFILES_DIR/zsh/.zshrc" "$HOME/.zshrc"
 link_config "$DOTFILES_DIR/tmux" "$XDG_CONFIG/tmux"
 link_config "$DOTFILES_DIR/kitty" "$XDG_CONFIG/kitty"
 link_config "$DOTFILES_DIR/alacritty" "$XDG_CONFIG/alacritty"
 link_config "$DOTFILES_DIR/fish" "$XDG_CONFIG/fish"
-link_config "$DOTFILES_DIR/nushell" "$XDG_CONFIG/nu"
-link_config "$DOTFILES_DIR/nushell" "$XDG_CONFIG/nushell"
+unlink_config "$DOTFILES_DIR/zsh/.zshrc" "$HOME/.zshrc"
+unlink_config "$DOTFILES_DIR/nushell" "$XDG_CONFIG/nu"
+unlink_config "$DOTFILES_DIR/nushell" "$XDG_CONFIG/nushell"
 link_config "$DOTFILES_DIR/ideavimrc/ideavimrc" "$HOME/.ideavimrc"
 link_config "$DOTFILES_DIR/herdr/config.toml" "$XDG_CONFIG/herdr/config.toml"
 link_config "$DOTFILES_DIR/pi/image-attachments.ts" "$HOME/.pi/agent/extensions/image-attachments.ts"
@@ -144,18 +170,18 @@ link_config "$DOTFILES_DIR/pi/session-web" "$HOME/.pi/agent/extensions/pi-sessio
 
 if [[ "$OS" == macos ]]; then
 	APP_SUPPORT="$HOME/Library/Application Support"
-	link_config "$DOTFILES_DIR/nushell/config.nu" "$APP_SUPPORT/nushell/config.nu"
-	link_config "$DOTFILES_DIR/nushell/env.nu" "$APP_SUPPORT/nushell/env.nu"
-	link_config "$DOTFILES_DIR/nushell/modules" "$APP_SUPPORT/nushell/modules"
+	unlink_config "$DOTFILES_DIR/nushell/config.nu" "$APP_SUPPORT/nushell/config.nu"
+	unlink_config "$DOTFILES_DIR/nushell/env.nu" "$APP_SUPPORT/nushell/env.nu"
+	unlink_config "$DOTFILES_DIR/nushell/modules" "$APP_SUPPORT/nushell/modules"
 	link_config "$DOTFILES_DIR/sublime" "$APP_SUPPORT/Sublime Text/Packages/User"
 	for app in Code Cursor Antigravity; do
 		link_config "$DOTFILES_DIR/code/settings.json" "$APP_SUPPORT/$app/User/settings.json"
 		link_config "$DOTFILES_DIR/code/keybindings.json" "$APP_SUPPORT/$app/User/keybindings.json"
 	done
 else
-	link_config "$DOTFILES_DIR/nushell/config.nu" "$XDG_CONFIG/nushell/config.nu"
-	link_config "$DOTFILES_DIR/nushell/env.nu" "$XDG_CONFIG/nushell/env.nu"
-	link_config "$DOTFILES_DIR/nushell/modules" "$XDG_CONFIG/nushell/modules"
+	unlink_config "$DOTFILES_DIR/nushell/config.nu" "$XDG_CONFIG/nushell/config.nu"
+	unlink_config "$DOTFILES_DIR/nushell/env.nu" "$XDG_CONFIG/nushell/env.nu"
+	unlink_config "$DOTFILES_DIR/nushell/modules" "$XDG_CONFIG/nushell/modules"
 	for app in Code Cursor Antigravity; do
 		link_config "$DOTFILES_DIR/code/settings.json" "$XDG_CONFIG/$app/User/settings.json"
 		link_config "$DOTFILES_DIR/code/keybindings.json" "$XDG_CONFIG/$app/User/keybindings.json"

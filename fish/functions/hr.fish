@@ -54,7 +54,8 @@ function hr --description "Claude Code on the Hormouz API via the local Anthropi
     set -l health (__hr_health $port)
     if test -n "$health"
         set -l started (string match -rg '"started":(\d+)' -- $health)
-        if test (stat -f %m $proxy) -gt "$started"
+        set -l modified (command stat -c %Y -- "$proxy" 2>/dev/null; or command stat -f %m "$proxy" 2>/dev/null)
+        if test -n "$modified"; and test -n "$started"; and test "$modified" -gt "$started"
             echo "hr: proxy script changed, restarting it" >&2
             __hr_stop $port
             set health ""

@@ -1,6 +1,6 @@
 # Dotfiles
 
-Personal configuration for Neovim, Rex, Ghostty, Kitty, Alacritty, tmux, Fish, Nushell, Zsh, VS Code/Cursor, Sublime Text, Git, Herdr, and Pi.
+Personal configuration for Neovim, Rex, Ghostty, Kitty, Alacritty, tmux, Fish, VS Code/Cursor, Sublime Text, Git, Herdr, and Pi.
 
 ## Install
 
@@ -8,40 +8,29 @@ Personal configuration for Neovim, Rex, Ghostty, Kitty, Alacritty, tmux, Fish, N
 ./sync
 ```
 
-`sync` creates absolute symlinks into the standard config locations. It is idempotent and refuses to replace an existing file or directory unless explicitly requested:
+`sync` links the configuration into standard locations, including `${XDG_CONFIG_HOME:-$HOME/.config}/fish`. It is idempotent and reports conflicting files or directories. Use `./sync --force` when you intend to replace those conflicts. Existing shell symlinks installed by this checkout for Zsh and Nushell are removed during migration. Local configuration files and shell history stay in place.
 
-```sh
-./sync --force
-```
+Use Fish 3.6 or newer. `./sync --with-platform` installs Fish and Rust if missing, using Homebrew on macOS and the available system package manager on Linux. For a terminal that uses your login shell, set it with `chsh -s "$(command -v fish)"` from a POSIX shell once Fish is listed in `/etc/shells`.
 
-Use `./sync --with-platform` to install Rust and the configured Zsh plugins. Other optional tools used by these configs include `fzf`, `fd`, `rg`, `jq`, `starship`, `nvim`, and `hunk`.
+## Fish
 
-## Nushell
+All Fish sessions load tool paths, including shells started by editors and scripts. The configuration honors existing editor settings, XDG data and cache directories, and explicit tool locations such as `HOMEBREW_PREFIX`, `CARGO_HOME`, `GOBIN`, `GOPATH`, `PNPM_HOME`, `BUN_INSTALL`, and `VP_HOME`. Kiri and Vite+ compatibility shims are fallbacks. Vite+ loads its Fish integration on the first `vp` invocation or completion.
 
-`nushell/config.nu` sources one file per concern from `nushell/modules/` (prompt, title, completion, history, keys, git, aliases, ai), with matching tests in `nushell/tests/`. `sync` links `modules/` next to each `config.nu` link, so add new files there.
+Fish supplies autosuggestions, syntax highlighting, Tab completion, and abbreviations. The prompt uses Starship when installed and includes Git branch and tracked status. Run `gs` for full Git status. With fzf installed, Ctrl-R searches history, Ctrl-T inserts paths, and Alt-C changes directories. Ctrl-Alt-R opens Fish's own history pager. Fish loads its helpers on demand and caches the generated Starship and fzf scripts in `${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles/fish`.
 
-The two-line prompt shows the directory, Git branch and tracked change counts, the last exit code, slow command durations and the time; it needs a Nerd Font. Run `gs` for full Git status, including untracked files and edits within submodules. The tab title is the folder name, plus the running program. Use Tab for fuzzy path completion; install `carapace` (`brew install carapace` on macOS) for command flags and arguments, including Git aliases.
-
-Press Ctrl-R to search history from the current directory, or Ctrl-Alt-R to search all directories. Both menus show unique commands in order of their most recent use. Ctrl-T inserts files picked with fzf, Alt-C changes into a picked folder, and Space after an alias name expands it in place, like fish abbreviations. Run `reload` after changing the configuration.
-
-`sai`, `hr` and `codex-raskarpour`/`codex-amirov` are ported from fish; keep their model ids in sync with `fish/functions/`.
-
-`wip` stages changes, commits with the message `wip`, and pushes the current branch. It stops and reports an error if any step fails.
+Run `reload` to restart Fish with the current configuration or `profile` to time interactive startup. `gpsup` sets the current Git branch's upstream. `wip` stages changes, commits with the message `wip`, and pushes the current branch, stopping at the first failure.
 
 ## Checks
 
 ```sh
 bash -n sync ghostty/scripts/session-picker.sh kitty/scripts/session-picker.sh \
   tmux/session-picker.sh tmux/copy-to-clipboard.sh
-fish -n fish/config.fish fish/conf.d/vite-plus.fish
-nu --env-config nushell/env.nu --config nushell/config.nu --commands 'exit'
-nu --env-config nushell/env.nu --config nushell/config.nu --commands 'source nushell/tests.nu'
-zsh -n zsh/.zshrc
+find fish -name '*.fish' -exec fish -n {} \;
 ghostty +validate-config
 nvim --headless -u nvim/init.lua '+qa'
 ```
 
-On macOS with Vite+ and `gopls` installed, check that Fish finds them from the system PATH:
+With Vite+ and Go's `gopls` installed, check their lookup from a minimal inherited PATH:
 
 ```sh
 env PATH=/usr/bin:/bin:/usr/sbin:/sbin XDG_CONFIG_HOME="$PWD" "$(command -v fish)" -lc '
@@ -51,4 +40,4 @@ env PATH=/usr/bin:/bin:/usr/sbin:/sbin XDG_CONFIG_HOME="$PWD" "$(command -v fish
 '
 ```
 
-The Pi extension under `pi/` has its own usage notes in [`pi/README.md`](pi/README.md). The Vercel palette reference lives in [`themes/vercel/README.md`](themes/vercel/README.md).
+The Pi extension under `pi/` has its own usage notes in [pi/README.md](pi/README.md). See the [Vercel palette reference](themes/vercel/README.md) for the corresponding themes.

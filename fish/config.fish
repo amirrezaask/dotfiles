@@ -1,15 +1,17 @@
-# ===================== Fish config (mirrors ~/.zshrc) =====================
+if not status is-interactive
+    return
+end
 
-set fish_greeting
+set -g fish_greeting
 
 # ---- Editor ----
 abbr vim nvim
 abbr vi nvim
 abbr v nvim
-set -gx EDITOR nvim
-set -gx GIT_EDITOR nvim
-
 abbr opencode opencode2
+abbr o opencode2
+abbr c claude
+abbr gap gapcode
 
 # ---- Git ------------------------------------------------------
 abbr g git
@@ -28,10 +30,15 @@ abbr gl 'git pull --tags --prune --ff-only'
 abbr glg 'git log'
 abbr ga 'git add'
 abbr gp 'git push'
-abbr gpsup 'git push --set-upstream origin (git symbolic-ref --short HEAD)'
 abbr gs 'git status'
 abbr gf 'git fetch --all --prune -f'
 abbr nah 'git restore --staged .; and git restore .; and git clean -fd'
+
+# ---- Files ----
+abbr l 'ls -lah'
+abbr la 'ls -lAh'
+abbr ll 'ls -lh'
+abbr lsa 'ls -lah'
 
 # ---- Go / Sublime ------------------------------------------------
 abbr gg 'go build -v ./...'
@@ -43,72 +50,10 @@ abbr ... 'cd ../..'
 abbr .... 'cd ../../..'
 abbr ..... 'cd ../../../..'
 
-# ---- PATH (order mirrors ~/.zshrc) --------------------------------
-# PNPM
-set -gx PNPM_HOME "$HOME/Library/pnpm"
-fish_add_path "$PNPM_HOME/bin"
-fish_add_path /opt/homebrew/bin
-fish_add_path "$HOME/.local/bin"
-fish_add_path "$HOME/.opencode/bin"
-fish_add_path "$HOME/.gapcode/bin"
-fish_add_path "$HOME/.local/share/nvim/mason/bin"
-# Bun
-set -gx BUN_INSTALL "$HOME/.bun"
-fish_add_path "$BUN_INSTALL/bin"
-fish_add_path --path --append "$HOME/go/bin"
-
-if test -r "$HOME/.cargo/env.fish"
-    source "$HOME/.cargo/env.fish"
+# Keep the existing Starship prompt when available. Fish autoloads the
+# native fallback from functions/fish_prompt.fish.
+if __dotfiles_source_init starship init fish --print-full-init
+    functions -q enable_transience; and enable_transience
+else
+    set -g fish_transient_prompt 1
 end
-
-
-function fish_prompt
-    set -l project (basename (pwd))
-    set_color green
-    printf '%s ' $project
-    set_color normal
-end
-
-function fish_right_prompt
-    set -l branch (git symbolic-ref --short HEAD 2>/dev/null)
-    if test -n "$branch"
-        set_color yellow
-        printf '%s' "($branch)"
-        set_color normal
-    end
-end
-
-# ---- Starship prompt ------------------------------------------------
-if command -q starship
-    starship init fish | source
-end
-
-# ---- fzf key bindings ------------------------------------------------
-if command -q fzf
-    fzf --fish | source
-end
-
-# ---- Functions --------------------------------------------------------
-
-function reload --description 'Reload fish config'
-    source ~/.config/fish/config.fish
-end
-
-function wip
-    set -l branch (git symbolic-ref --short HEAD 2>/dev/null)
-    if test -z "$branch"
-        echo "Not on a git branch."
-        return 1
-    end
-    git add .
-    git commit -m "wip"
-    git push origin "$branch"
-end
-
-function profile --description 'Show fish startup timing'
-    /usr/bin/time fish --command 'exit' 2>&1 | tail -1
-end
-
-
-alias codex-raskarpour='CODEX_HOME="$HOME/.codex_raskarpour" codex'
-alias codex-amirov='CODEX_HOME="$HOME/.codex_comradeamirov" codex'

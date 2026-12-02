@@ -6,3 +6,7 @@ success_symbol = "[󰘧](bold green)"
 
 [git_branch]
 format = '[$branch(:$remote_branch)]($style) '
+
+[git_status]
+untracked = ""
+ignore_submodules = true
