@@ -1,4 +1,6 @@
 {
   "template": "web",
-  "plugins": ["amirreza-ui-core", "amirreza-ui-agent-kanban"]
+  "plugins": [
+    "amirreza-ui-core"
+  ]
 }

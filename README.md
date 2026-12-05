@@ -69,15 +69,6 @@ The sidebar uses Core UI’s reusable `SearchInput` and `SidebarThreadCard`. Car
 
 Right-click the Threads sidebar background (or press Shift+F10 when it is focused) to switch between **Group by workspace** and **Recently updated**, a single newest-first list. The selected view is saved in the profile's settings document and restored on restart. Search works in both views. Hover or focus a workspace header to reveal its **+** and start a thread there. The **+** in the **Recently updated** header uses DSH’s default workspace selection. Right-click a thread for DSH’s built-in actions such as Archive, Rename, Pin, Fork, and Copy Session ID; available actions depend on access and thread state.
 
-## Agent board
-
-`agent-board` is a separate profile that loads only Core UI and `amirreza-ui-agent-kanban`. It replaces the whole window: the board is the startup view, the left navigation is not rendered, and the right rail stays closed. The plugin registers empty occupants for the sidebar, window-chrome leading seat, and right rail, then pins the frame's outer columns to zero, so sidebar plugins in the loaded profile cannot appear even if they remain installed.
-
-The board shows every top-level thread from every workspace as an agent card. Cards reuse Core UI's `SidebarThreadCard` with a taller board measure, so they show the workspace mark, title, live activity or age, and the checkout branch or folder. Columns come from live state: **Needs input**, **Running**, **Idle**, and **Archived**. Drag a column header to reorder; Left/Right on a focused header moves it; the order is saved in `localStorage`. Right-click a card (or press Shift+F10) for the same thread menu as the sidebar, including Archive, Rename, Pin, Fork, and Copy Session ID. Archived cards are greyed and do not open.
-
-Clicking a card selects its session and switches to the stock Conversation panel, full-screen; the transcript, composer, model controls, and subagent navigation are the stock components. A **Board** button in the Conversation header switches the main panel back to `agent-kanban`; both directions use the browser’s View Transition API for a short crossfade, with Reduce Motion respected. The board itself is a keyed `main` panel, so it never overrides the Conversation registration. Its surfaces, borders, labels, and state colors come from the active DSH theme tokens.
-
-**New agent** opens a conversation in the current workspace, or the stock empty conversation when no workspace is selected; **Chat** reopens the current conversation. The board falls back to folder names when the workspace list cannot be loaded.
 
 After editing the plugin, install its dependencies and rebuild before restoring:
 
