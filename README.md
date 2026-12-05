@@ -43,6 +43,17 @@ To save a new profile in Git, copy `profiles/amirreza-web` to a new lowercase na
 
 The Session Spotlight snapshot is based on commit `75eb9d0bafd61808667d7cd017860990c6b27c41` and uses Core UI locally. Restoring links the ready-to-use bundles; it does not build them or run their tests.
 
+## Terminal UI
+
+`profiles/tui` is a native terminal client: no browser, no server, one `dsh-base` Agent process. It uses Ink, renders finished messages through `<Static>` so they are written once, and coalesces streaming deltas to keep typing snappy.
+
+```sh
+npm run restore:tui
+dsh --profile tui
+```
+
+`restore:tui` installs the `tui` profile with the `amirreza-dsh-tui` plugin linked from this checkout. Keep the checkout in place, as with the other local plugins. The TUI supports prompt history, tool cards, permission prompts, user questions, session resume (`--resume <id>`), and `--model` / `--permission-mode`.
+
 ## Core UI and animations
 
 Session Spotlight and Codex Usage require `amirreza-ui-core` in their profiles. Core UI adapts [shadcn/ui Button and Input](https://ui.shadcn.com/docs/components) to DSH theme tokens with scoped CSS. Its Dialog and Popover wrap native elements to keep keyboard handling, focus, dismissal, and top-layer positioning native.
@@ -68,7 +79,6 @@ The profile’s Threads sidebar is inspired by [T3 Code](https://t3.codes/). It 
 The sidebar uses Core UI’s reusable `SearchInput` and `SidebarThreadCard`. Cards show the workspace, last update or live activity, and a recorded worktree branch when available.
 
 Right-click the Threads sidebar background (or press Shift+F10 when it is focused) to switch between **Group by workspace** and **Recently updated**, a single newest-first list. The selected view is saved in the profile's settings document and restored on restart. Search works in both views. Hover or focus a workspace header to reveal its **+** and start a thread there. The **+** in the **Recently updated** header uses DSH’s default workspace selection. Right-click a thread for DSH’s built-in actions such as Archive, Rename, Pin, Fork, and Copy Session ID; available actions depend on access and thread state.
-
 
 After editing the plugin, install its dependencies and rebuild before restoring:
 

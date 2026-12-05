@@ -9,6 +9,7 @@ import {
   realpathSync,
   renameSync,
   rmdirSync,
+  writeFileSync,
 } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
@@ -18,10 +19,25 @@ import { dshCommand } from "./dsh-command.ts";
 
 const root = resolve(import.meta.dirname, "..");
 const templates = ["web", "headless", "acp", "sdk", "sdk-minimal"] as const;
+
+/** Templates this repository owns instead of the DSH distribution. */
+const localTemplates = ["tui"] as const;
+
+const localTemplateSkeleton = {
+  packageJson: {
+    name: "dsh-profile-tui",
+    private: true,
+    dependencies: {},
+    dsh: { profile: { bundles: ["@deepseek-ai/dsh-base"] } },
+  },
+  cordis: "[]\n",
+  workspace: "packages:\n  - .\n\nnodeLinker: hoisted\nautoInstallPeers: false\n",
+};
+
 const profileName = /^[a-z0-9][a-z0-9-]{0,63}$/;
 
 const descriptor = Schema.Struct({
-  template: Schema.Literals(templates),
+  template: Schema.Literals([...templates, ...localTemplates]),
   plugins: Schema.Array(Schema.String.check(Schema.isPattern(profileName))),
 });
 
@@ -100,6 +116,8 @@ function restore(source: string, target: string, override: boolean): void {
     JSON.parse(readFileSync(join(dir, "profile.json"), "utf8")),
   );
 
+  const isLocalTemplate = localTemplates.some((name) => name === template);
+
   if (isDefault && template !== (target === "desktop" ? "web" : target)) {
     throw new Error(`The '${target}' target cannot use the '${template}' template.`);
   }
@@ -146,6 +164,14 @@ function restore(source: string, target: string, override: boolean): void {
         for (const name of ["package.json", "cordis.yml", "pnpm-workspace.yaml"]) {
           copyFileSync(join(seed, name), join(destination, name));
         }
+      } else if (isLocalTemplate) {
+        mkdirSync(destination, { mode: 0o700 });
+        writeFileSync(
+          join(destination, "package.json"),
+          JSON.stringify(localTemplateSkeleton.packageJson, null, 2) + "\n",
+        );
+        writeFileSync(join(destination, "cordis.yml"), localTemplateSkeleton.cordis);
+        writeFileSync(join(destination, "pnpm-workspace.yaml"), localTemplateSkeleton.workspace);
       } else {
         const args = ["--profile", target, "--dump-default-config"];
 

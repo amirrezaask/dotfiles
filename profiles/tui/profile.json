@@ -1,0 +1,4 @@
+{
+  "template": "tui",
+  "plugins": ["amirreza-dsh-tui"]
+}

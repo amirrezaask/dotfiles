@@ -123,3 +123,29 @@ test("puts the old profile back when DSH rejects the restored configuration", ()
   assert.match(result.stderr, /Restore failed/);
   assert.equal(readFileSync(join(target, "sentinel"), "utf8"), "preserve");
 });
+
+test("restores the terminal app from its local template", () => {
+  using home = mkdtempDisposableSync(join(tmpdir(), "amirreza-dsh-"));
+
+  assertSuccess(run(home.path, "tui", "--target", "tui"));
+
+  const profiles = join(home.path, "profiles");
+
+  // SAFETY: the restore tool writes this manifest and validates its shape.
+  const installed = JSON.parse(readFileSync(join(profiles, "tui", "package.json"), "utf8")) as {
+    dsh: { profile: { bundles: string[] } };
+  };
+
+  assert.deepEqual(installed.dsh.profile.bundles, [
+    "@deepseek-ai/dsh-base",
+    "@local/amirreza-dsh-tui",
+  ]);
+  assert.equal(
+    readFileSync(join(profiles, "tui", patch), "utf8"),
+    readFileSync(join(root, "profiles", "tui", patch), "utf8"),
+  );
+  assert.equal(
+    realpathSync(join(profiles, "tui", "node_modules/@local/amirreza-dsh-tui")),
+    realpathSync(join(root, "plugins", "amirreza-dsh-tui")),
+  );
+});

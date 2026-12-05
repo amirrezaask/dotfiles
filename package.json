@@ -9,7 +9,8 @@
     "restore:agent-board": "node tools/restore.ts agent-board --target desktop --override",
     "preview": "node tools/preview.ts",
     "test": "node --test tools/*.test.ts",
-    "lint": "oxlint --deny-warnings tools/*.ts && oxfmt --check"
+    "lint": "oxlint --deny-warnings tools/*.ts && oxfmt --check",
+    "restore:tui": "node tools/restore.ts tui --target tui --override"
   },
   "dependencies": {
     "effect": "4.1.5"
