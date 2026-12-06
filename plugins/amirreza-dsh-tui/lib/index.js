@@ -2933,26 +2933,26 @@ var require_scheduler_development = __commonJS({
           } else {
             startTime2 = currentTime;
           }
-          var timeout;
+          var timeout2;
           switch (priorityLevel) {
             case ImmediatePriority:
-              timeout = IMMEDIATE_PRIORITY_TIMEOUT;
+              timeout2 = IMMEDIATE_PRIORITY_TIMEOUT;
               break;
             case UserBlockingPriority:
-              timeout = USER_BLOCKING_PRIORITY_TIMEOUT;
+              timeout2 = USER_BLOCKING_PRIORITY_TIMEOUT;
               break;
             case IdlePriority:
-              timeout = IDLE_PRIORITY_TIMEOUT;
+              timeout2 = IDLE_PRIORITY_TIMEOUT;
               break;
             case LowPriority:
-              timeout = LOW_PRIORITY_TIMEOUT;
+              timeout2 = LOW_PRIORITY_TIMEOUT;
               break;
             case NormalPriority:
             default:
-              timeout = NORMAL_PRIORITY_TIMEOUT;
+              timeout2 = NORMAL_PRIORITY_TIMEOUT;
               break;
           }
-          var expirationTime = startTime2 + timeout;
+          var expirationTime = startTime2 + timeout2;
           var newTask = {
             id: taskIdCounter++,
             callback,
@@ -34069,6 +34069,115 @@ function Markdown({ text }) {
   return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Box_default, { flexDirection: "column", paddingLeft: 1, children: nodes });
 }
 
+// src/models.ts
+var PROVIDER_PRIORITY = {
+  "deepseek-account": 0,
+  "deepseek-official": 1
+};
+function providerRank(id) {
+  return PROVIDER_PRIORITY[id] ?? 2;
+}
+async function loadModelCatalog(llm) {
+  const failures = [];
+  const providers = [...llm.listProviders()].sort((left, right) => providerRank(left.id) - providerRank(right.id));
+  const groups = await Promise.all(providers.map(async (provider) => {
+    let models;
+    try {
+      models = await llm.listModels(provider.id);
+    } catch (error) {
+      failures.push(`${provider.name ?? provider.id}: ${messageOf(error)}`);
+      return [];
+    }
+    const entries = await Promise.all(models.map(async (model) => {
+      try {
+        const info = await llm.resolveModelInfo(provider.id, model.id);
+        const reasoning = info.reasoning === void 0 ? void 0 : {
+          efforts: info.reasoning.efforts.map((effort) => ({
+            id: String(effort.id),
+            name: effort.name,
+            ...effort.description === void 0 ? {} : { description: effort.description }
+          })),
+          ...info.reasoning.defaultEffort === void 0 ? {} : { defaultEffort: String(info.reasoning.defaultEffort) }
+        };
+        return {
+          provider: provider.id,
+          providerName: provider.name ?? provider.id,
+          model: model.id,
+          name: model.name ?? model.id,
+          ...model.description === void 0 ? {} : { description: model.description },
+          ...info.context?.contextWindow === void 0 ? {} : { contextWindow: info.context.contextWindow },
+          ...reasoning === void 0 ? {} : { reasoning }
+        };
+      } catch (error) {
+        failures.push(`${provider.id}/${model.id}: ${messageOf(error)}`);
+        return void 0;
+      }
+    }));
+    return entries.filter((entry) => entry !== void 0);
+  }));
+  return { models: groups.flat(), failures };
+}
+function fuzzyScore(query, text) {
+  const needle = query.trim().toLowerCase();
+  if (needle === "") return 0;
+  const haystack = text.toLowerCase();
+  if (haystack.startsWith(needle)) return 0;
+  const substring = haystack.indexOf(needle);
+  if (substring >= 0) return 1 + substring / Math.max(1, haystack.length);
+  let position = 0;
+  for (const character of needle) {
+    const found = haystack.indexOf(character, position);
+    if (found < 0) return void 0;
+    position = found + 1;
+  }
+  return 2;
+}
+function messageOf(error) {
+  return error instanceof Error ? error.message : String(error);
+}
+
+// src/commands.ts
+var TUI_COMMANDS = [
+  { name: "help", description: "Show available commands", source: "tui" },
+  { name: "model", description: "Select the model and reasoning effort", input: "[query]", source: "tui" },
+  { name: "new", description: "Start a new session with a fresh context", source: "tui" },
+  { name: "clear", description: "Clear the conversation and start a fresh context", source: "tui" },
+  { name: "resume", description: "Resume a previous session", input: "[query]", source: "tui" },
+  { name: "permissions", description: "Choose the permission preset", source: "tui" },
+  { name: "status", description: "Show the session, model, and working directory", source: "tui" },
+  { name: "cost", description: "Show token usage for this session", source: "tui" },
+  { name: "context", description: "Show context usage and the model window", source: "tui" },
+  { name: "init", description: "Analyze the repository and write AGENTS.md", source: "tui" },
+  { name: "export", description: "Write the session transcript to Markdown", source: "tui" },
+  { name: "quit", description: "Exit the terminal app", source: "tui" },
+  { name: "exit", description: "Exit the terminal app", source: "tui" }
+];
+function parseSlash(line) {
+  const match = /^\/([a-z][a-z0-9_-]*)(?:\s([\s\S]*))?$/.exec(line);
+  if (match === null) return void 0;
+  return { name: match[1], raw: match[2] ?? "" };
+}
+function mergeCommands(local, dsh) {
+  const seen = new Set(local.map((command) => command.name));
+  return [...local, ...dsh.filter((command) => !seen.has(command.name))];
+}
+function rankCommands(commands, token) {
+  const needle = token.trim().toLowerCase();
+  if (needle === "") return [...commands];
+  return commands.map((command, index) => {
+    const name2 = command.name;
+    if (name2.startsWith(needle)) return { command, score: 0, index };
+    if (name2.includes(needle)) return { command, score: 1, index };
+    let position = 0;
+    for (const character of needle) {
+      const found = name2.indexOf(character, position);
+      if (found < 0) return void 0;
+      position = found + 1;
+    }
+    return { command, score: 2, index };
+  }).filter((entry) => entry !== void 0).sort((left, right) => left.score - right.score || left.index - right.index).map((entry) => entry.command);
+}
+
 // src/tool-format.ts
 var MAX_SUMMARY = 96;
 function clip(text, max = MAX_SUMMARY) {
@@ -34172,6 +34281,9 @@ function formatTokens(count) {
 // src/app.tsx
 var import_jsx_runtime2 = __toESM(require_jsx_runtime(), 1);
 var SPINNER = ["\u280B", "\u2819", "\u2839", "\u2838", "\u283C", "\u2834", "\u2826", "\u2827", "\u2807", "\u280F"];
+function shortModel(name2, max = 34) {
+  return name2.length <= max ? name2 : `${name2.slice(0, max - 1)}\u2026`;
+}
 function Spinner({ active, color = "yellow" }) {
   const [frame, setFrame] = (0, import_react22.useState)(0);
   (0, import_react22.useEffect)(() => {
@@ -34349,25 +34461,23 @@ function StatusLine({ store }) {
   const label = store.status === "starting" ? "starting" : store.status === "running" ? "working" : "ready";
   const effort = store.reasoningEffort === void 0 ? "" : `:${store.reasoningEffort}`;
   const tokens = store.usageIn + store.usageOut;
-  const cwd2 = store.cwd === "" ? "" : store.cwd.replace(process.env.HOME ?? "", "~");
+  const cwd2 = store.cwd === "" ? "" : store.cwd.split("/").filter(Boolean).at(-1) ?? "";
   return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(Box_default, { justifyContent: "space-between", width: "100%", marginTop: 1, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(Box_default, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(Box_default, { flexShrink: 1, children: [
       /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Spinner, { active: running }),
       /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Text, { children: " " }),
       /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Text, { color: running ? "yellow" : "green", children: label }),
       store.model !== "" ? /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(Text, { dimColor: true, children: [
         " \xB7 ",
-        store.model,
+        shortModel(store.model, 26),
         effort
+      ] }) : null,
+      store.permission !== "" ? /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(Text, { dimColor: true, children: [
+        " \xB7 ",
+        store.permission
       ] }) : null
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(Box_default, { children: [
-      tokens > 0 ? /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(Text, { dimColor: true, children: [
-        formatTokens(tokens),
-        " tokens \xB7 "
-      ] }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Text, { dimColor: true, children: cwd2 })
-    ] })
+    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Box_default, { flexShrink: 1, children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Text, { dimColor: true, wrap: "truncate", children: tokens > 0 ? `${formatTokens(tokens)} tokens \xB7 ${cwd2}` : cwd2 }) })
   ] });
 }
 function Composer({ store, buffer, cursor }) {
@@ -34381,18 +34491,77 @@ function Composer({ store, buffer, cursor }) {
     /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Text, { children: after.slice(1) })
   ] });
 }
+function scoreItems(items, query) {
+  const needle = query.trim();
+  if (needle === "") return [...items];
+  return items.map((item, index) => {
+    const score = fuzzyScore(needle, `${item.label} ${item.description ?? ""} ${item.id}`);
+    return score === void 0 ? void 0 : { item, score, index };
+  }).filter((entry) => entry !== void 0).sort((left, right) => left.score - right.score || left.index - right.index).map((entry) => entry.item);
+}
+function PickerView({ picker, items, index }) {
+  const start = Math.max(0, Math.min(index - 4, items.length - 10));
+  const window2 = items.slice(start, start + 10);
+  return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(Box_default, { flexDirection: "column", borderStyle: "round", borderColor: "cyan", paddingX: 1, marginTop: 1, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(Box_default, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Text, { bold: true, color: "cyan", children: picker.title }),
+      picker.loading ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Text, { children: " " }) : null,
+      picker.loading ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Spinner, { active: true }) : null
+    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(Text, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Text, { color: "green", children: "search " }),
+      picker.query,
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Text, { inverse: true, children: " " })
+    ] }),
+    picker.error !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Text, { color: "red", children: picker.error }) : null,
+    items.length === 0 && !picker.loading ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Text, { dimColor: true, children: picker.empty ?? "No matches" }) : null,
+    items.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Box_default, { flexDirection: "column", marginTop: 0, children: window2.map((item, offset) => {
+      const active = start + offset === index;
+      return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(Text, { color: active ? "cyan" : void 0, inverse: active, children: [
+        active ? "\u276F " : "  ",
+        item.label,
+        item.badge !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(Text, { color: "green", children: [
+          " [",
+          item.badge,
+          "]"
+        ] }) : null,
+        item.description !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(Text, { dimColor: true, children: [
+          "  ",
+          item.description
+        ] }) : null
+      ] }, item.id);
+    }) }) : null,
+    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Text, { dimColor: true, children: "\u2191/\u2193 select \xB7 enter confirm \xB7 esc cancel" })
+  ] });
+}
 function App2({ store, runtime }) {
   const version = (0, import_react22.useSyncExternalStore)(store.subscribe, store.getSnapshot);
-  const historyLength = store.history.length;
-  const history = (0, import_react22.useMemo)(() => store.history.slice(), [historyLength]);
   const { exit } = use_app_default();
   const [buffer, setBuffer] = (0, import_react22.useState)("");
   const [cursor, setCursor] = (0, import_react22.useState)(0);
   const [prompts, setPrompts] = (0, import_react22.useState)([]);
   const [promptIndex, setPromptIndex] = (0, import_react22.useState)(-1);
   const [hint, setHint] = (0, import_react22.useState)("");
+  const [picker, setPicker] = (0, import_react22.useState)(null);
+  const [suggestionIndex, setSuggestionIndex] = (0, import_react22.useState)(0);
   const lastInterrupt = (0, import_react22.useRef)(0);
   const quitting = (0, import_react22.useRef)(false);
+  const historyLength = store.history.length;
+  const history = (0, import_react22.useMemo)(() => store.history.slice(), [historyLength]);
+  const commands = (0, import_react22.useMemo)(
+    () => runtime.commandList(),
+    // The DSH registry list is session-scoped; local commands never change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [store.sessionId, store.ready]
+  );
+  const suggestions = (0, import_react22.useMemo)(() => {
+    if (picker !== null) return [];
+    if (!buffer.startsWith("/") || buffer.slice(1).includes(" ")) return [];
+    return rankCommands(commands, buffer.slice(1)).slice(0, 7);
+  }, [buffer, commands, picker]);
+  (0, import_react22.useEffect)(() => {
+    setSuggestionIndex(0);
+  }, [buffer]);
   const quit = (0, import_react22.useCallback)(async (code) => {
     if (quitting.current) return;
     quitting.current = true;
@@ -34400,43 +34569,290 @@ function App2({ store, runtime }) {
     await runtime.shutdown();
     exit();
   }, [exit, runtime]);
+  const formatSession = (session) => ({
+    id: session.id,
+    label: session.title ?? session.id,
+    description: [
+      session.cwd ?? "",
+      new Date(session.createdAt).toLocaleString(),
+      session.live ? "live" : ""
+    ].filter(Boolean).join(" \xB7 "),
+    session
+  });
+  const openModelPicker = async (query) => {
+    setPicker({ kind: "model", title: "Select model", query, index: 0, items: [], loading: true });
+    try {
+      const catalog = await runtime.listModels();
+      const current = runtime.currentSelection();
+      const items = catalog.models.map((model) => ({
+        id: `${model.provider}/${model.model}`,
+        label: model.name,
+        description: [
+          model.providerName,
+          model.model,
+          model.contextWindow === void 0 ? "" : `${formatTokens(model.contextWindow)} ctx`
+        ].filter(Boolean).join(" \xB7 "),
+        ...model.provider === current.provider && model.model === current.model ? { badge: "current" } : {},
+        model
+      }));
+      setPicker((previous) => {
+        if (previous === null || previous.kind !== "model") return previous;
+        const currentIndex = items.findIndex((item) => item.model?.provider === current.provider && item.model.model === current.model);
+        return {
+          ...previous,
+          items,
+          loading: false,
+          ...catalog.failures.length === 0 ? {} : { error: `provider unavailable: ${catalog.failures[0]}` },
+          ...items.length === 0 ? { empty: "No models are available" } : {},
+          index: previous.query.trim() === "" ? Math.max(0, currentIndex) : 0
+        };
+      });
+    } catch (error) {
+      setPicker((previous) => previous === null ? null : { ...previous, loading: false, error: messageOf2(error) });
+    }
+  };
+  const applyModel = async (model, effort) => {
+    setPicker(null);
+    try {
+      await runtime.selectModel({
+        provider: model.provider,
+        model: model.model,
+        ...effort === void 0 ? {} : { reasoningEffort: effort }
+      });
+      store.appendNotice(`model ${model.name}${effort === void 0 ? "" : ` \xB7 ${effort}`}`, "muted");
+    } catch (error) {
+      store.appendNotice(messageOf2(error), "error");
+    }
+  };
+  const chooseModel = (model) => {
+    const efforts = model.reasoning?.efforts ?? [];
+    if (efforts.length === 0) {
+      void applyModel(model);
+      return;
+    }
+    const defaultEffort = model.reasoning?.defaultEffort;
+    setPicker({
+      kind: "effort",
+      title: `${model.name} \xB7 reasoning effort`,
+      query: "",
+      model,
+      loading: false,
+      index: defaultEffort === void 0 ? 0 : Math.max(0, efforts.findIndex((effort) => effort.id === defaultEffort) + 1),
+      items: [
+        { id: "default", label: "Default", description: defaultEffort === void 0 ? "adapter default" : `adapter default (${defaultEffort})`, effort: { id: "default", name: "Default" } },
+        ...efforts.map((effort) => ({
+          id: effort.id,
+          label: effort.name,
+          description: effort.description,
+          effort: { id: effort.id, name: effort.name, ...effort.description === void 0 ? {} : { description: effort.description } }
+        }))
+      ]
+    });
+  };
+  const openResumePicker = async (query) => {
+    setPicker({ kind: "resume", title: "Resume session", query, index: 0, items: [], loading: true });
+    try {
+      const sessions = (await runtime.listSessions()).filter((session) => session.id !== store.sessionId && !session.live);
+      setPicker((previous) => previous === null || previous.kind !== "resume" ? previous : {
+        ...previous,
+        items: sessions.map(formatSession),
+        loading: false,
+        ...sessions.length === 0 ? { empty: "No other saved sessions" } : {}
+      });
+    } catch (error) {
+      setPicker((previous) => previous === null ? null : { ...previous, loading: false, error: messageOf2(error) });
+    }
+  };
+  const openPermissionPicker = () => {
+    const { current, options } = runtime.listPermissions();
+    setPicker({
+      kind: "permissions",
+      title: "Permission preset",
+      query: "",
+      loading: false,
+      index: Math.max(0, options.findIndex((option) => option.name === current)),
+      ...options.length === 0 ? { empty: "No permission presets are configured" } : {},
+      items: options.map((option) => ({
+        id: option.name,
+        label: option.name,
+        description: option.description,
+        ...option.name === current ? { badge: "current" } : {},
+        permission: option.name
+      }))
+    });
+  };
+  const resumeChoice = async (session) => {
+    setPicker(null);
+    if (session.id === store.sessionId) {
+      store.appendNotice("already in this session", "muted");
+      return;
+    }
+    try {
+      await runtime.resumeSession(session.id);
+      store.appendNotice(`resumed ${session.id}`, "muted");
+    } catch (error) {
+      store.appendNotice(`resume failed: ${messageOf2(error)}`, "error");
+    }
+  };
+  const handlePickerSelect = (item) => {
+    if (picker === null || item === void 0) return;
+    switch (picker.kind) {
+      case "model":
+        if (item.model !== void 0) chooseModel(item.model);
+        return;
+      case "effort":
+        if (picker.model !== void 0) {
+          const effort = item.effort?.id;
+          void applyModel(picker.model, effort === "default" ? void 0 : effort);
+        }
+        return;
+      case "resume":
+        if (item.session !== void 0) void resumeChoice(item.session);
+        return;
+      case "permissions":
+        if (item.permission !== void 0) {
+          try {
+            runtime.setPermission(item.permission);
+            store.appendNotice(`permission preset ${item.permission}`, "muted");
+          } catch (error) {
+            store.appendNotice(messageOf2(error), "error");
+          }
+          setPicker(null);
+        }
+        return;
+    }
+  };
+  const statusText = () => [
+    `session ${store.sessionId || "starting"}`,
+    `model ${store.provider}/${store.model}${store.reasoningEffort === void 0 ? "" : ` (${store.reasoningEffort})`}`,
+    `cwd ${store.cwd}`,
+    `status ${store.status}${store.permission === "" ? "" : ` \xB7 ${store.permission}`}`,
+    `tokens ${formatTokens(store.usageIn + store.usageOut)} (in ${formatTokens(store.usageIn)}, out ${formatTokens(store.usageOut)})`
+  ].join("\n");
+  const runSlash = async (text) => {
+    const parsed = parseSlash(text);
+    if (parsed === void 0) {
+      store.appendNotice(`unknown command: ${text}`, "error");
+      return;
+    }
+    switch (parsed.name) {
+      case "quit":
+      case "exit":
+        void quit(store.fatal === null ? 0 : 1);
+        return;
+      case "help": {
+        const lines = commands.map((command) => `/${command.name}${command.input === void 0 ? "" : ` ${command.input}`}  ${command.description}`);
+        store.appendNotice(`commands
+${lines.join("\n")}`, "muted");
+        return;
+      }
+      case "model":
+        void openModelPicker(parsed.raw.trim());
+        return;
+      case "new":
+      case "clear": {
+        try {
+          const sessionId = await runtime.newSession();
+          store.appendNotice(`${parsed.name === "new" ? "new" : "fresh"} session ${sessionId}`, "muted");
+        } catch (error) {
+          store.appendNotice(messageOf2(error), "error");
+        }
+        return;
+      }
+      case "resume":
+        void openResumePicker(parsed.raw.trim());
+        return;
+      case "permissions":
+        openPermissionPicker();
+        return;
+      case "init":
+        runtime.submit("Analyze this repository and write an AGENTS.md that tells future coding agents how to build, test, and work in it. Keep it concise and repository-specific.");
+        return;
+      case "export":
+        try {
+          store.appendNotice("exported " + await runtime.exportTranscript(), "success");
+        } catch (error) {
+          store.appendNotice(messageOf2(error), "error");
+        }
+        return;
+      case "status":
+        store.appendNotice(statusText(), "muted");
+        return;
+      case "cost":
+        store.appendNotice(
+          `usage \xB7 in ${formatTokens(store.usageIn)} \xB7 out ${formatTokens(store.usageOut)} \xB7 total ${formatTokens(store.usageIn + store.usageOut)}`,
+          "muted"
+        );
+        return;
+      case "context": {
+        const total = store.usageIn + store.usageOut;
+        store.appendNotice(
+          store.contextWindow === void 0 ? `context \xB7 ${formatTokens(total)} tokens this session \xB7 window unknown` : `context \xB7 ${formatTokens(total)} tokens this session \xB7 window ${formatTokens(store.contextWindow)}`,
+          "muted"
+        );
+        return;
+      }
+      default: {
+        try {
+          const result = await runtime.runDshCommand(text);
+          store.appendNotice(result.text, result.kind === "success" ? "success" : "error");
+        } catch (error) {
+          store.appendNotice(messageOf2(error), "error");
+        }
+      }
+    }
+  };
   const insert = (0, import_react22.useCallback)((text) => {
     setBuffer((value) => value.slice(0, cursor) + text + value.slice(cursor));
     setCursor((value) => value + text.length);
   }, [cursor]);
-  const submit = (0, import_react22.useCallback)(() => {
-    const text = buffer.trim();
+  const submitText = (0, import_react22.useCallback)((value) => {
+    const text = value.trim();
     if (text === "") return;
-    setPrompts((value) => [...value, text]);
+    setPrompts((prompts2) => [...prompts2, text]);
     setPromptIndex(-1);
     setBuffer("");
     setCursor(0);
     if (text.startsWith("/")) {
-      const [command, ...rest] = text.slice(1).split(/\s+/);
-      switch (command) {
-        case "quit":
-        case "exit":
-          void quit(0);
-          return;
-        case "help":
-          store.appendNotice("commands: /help /quit /model /session \xB7 enter send \xB7 ctrl+j newline \xB7 esc interrupt", "muted");
-          return;
-        case "model":
-          store.appendNotice(`${store.provider}/${store.model}${store.reasoningEffort === void 0 ? "" : ` (${store.reasoningEffort})`}`, "muted");
-          return;
-        case "session":
-          store.appendNotice(`session ${store.sessionId}`, "muted");
-          return;
-        default:
-          store.appendNotice(`unknown command: /${command}${rest.length > 0 ? " " + rest.join(" ") : ""}`, "error");
-          return;
-      }
+      void runSlash(text);
+      return;
     }
     runtime.submit(text);
-  }, [buffer, quit, runtime, store]);
+  }, [runSlash, runtime]);
+  const submit = (0, import_react22.useCallback)(() => submitText(buffer), [buffer, submitText]);
+  const suggestionStart = Math.max(0, Math.min(suggestionIndex - 3, suggestions.length - 7));
+  const visibleSuggestions = suggestions.slice(suggestionStart, suggestionStart + 7);
+  const pickerItems = picker === null ? [] : scoreItems(picker.items, picker.query);
+  const pickerIndex = picker === null ? 0 : Math.min(picker.index, Math.max(0, pickerItems.length - 1));
   use_input_default((input, key) => {
     if (store.exiting && !store.fatal) {
       void quit(0);
+      return;
+    }
+    if (picker !== null) {
+      if (key.escape) {
+        setPicker(null);
+        return;
+      }
+      if (key.upArrow) {
+        setPicker({ ...picker, index: (pickerIndex - 1 + Math.max(1, pickerItems.length)) % Math.max(1, pickerItems.length) });
+        return;
+      }
+      if (key.downArrow) {
+        setPicker({ ...picker, index: (pickerIndex + 1) % Math.max(1, pickerItems.length) });
+        return;
+      }
+      if (key.return) {
+        handlePickerSelect(pickerItems[pickerIndex]);
+        return;
+      }
+      if (key.backspace) {
+        setPicker({ ...picker, query: picker.query.slice(0, -1), index: 0 });
+        return;
+      }
+      if (!key.ctrl && !key.meta && input !== "") {
+        setPicker({ ...picker, query: picker.query + input, index: 0 });
+      }
       return;
     }
     if (store.approval !== null) {
@@ -34493,7 +34909,26 @@ function App2({ store, runtime }) {
       return;
     }
     if (store.fatal !== null) return;
+    if (!key.ctrl && !key.meta && /[\r\n]/.test(input) && input !== "\r" && input !== "\n") {
+      const normalized = input.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+      const trailing = /\n$/.test(normalized);
+      const body = trailing ? normalized.replace(/\n+$/, "") : normalized;
+      const next = buffer.slice(0, cursor) + body + buffer.slice(cursor);
+      if (trailing) submitText(next);
+      else {
+        setBuffer(next);
+        setCursor(cursor + body.length);
+      }
+      return;
+    }
     if (key.return) {
+      if (suggestions.length > 0 && !buffer.includes(" ")) {
+        const chosen = suggestions[Math.min(suggestionIndex, suggestions.length - 1)];
+        setBuffer("");
+        setCursor(0);
+        if (chosen !== void 0) void runSlash(`/${chosen.name}`);
+        return;
+      }
       if (key.meta || key.shift) {
         insert("\n");
         return;
@@ -34503,6 +34938,17 @@ function App2({ store, runtime }) {
     }
     if (key.ctrl && input === "j") {
       insert("\n");
+      return;
+    }
+    if (key.tab) {
+      if (suggestions.length > 0) {
+        const chosen = suggestions[Math.min(suggestionIndex, suggestions.length - 1)];
+        if (chosen !== void 0) {
+          const completed = `/${chosen.name}${chosen.input === void 0 ? "" : " "}`;
+          setBuffer(completed);
+          setCursor(completed.length);
+        }
+      }
       return;
     }
     if (key.backspace || key.delete) {
@@ -34543,6 +34989,10 @@ function App2({ store, runtime }) {
       return;
     }
     if (key.upArrow || key.downArrow) {
+      if (suggestions.length > 0) {
+        setSuggestionIndex((value2) => key.upArrow ? (value2 - 1 + suggestions.length) % suggestions.length : (value2 + 1) % suggestions.length);
+        return;
+      }
       if (prompts.length === 0) return;
       const next = key.upArrow ? promptIndex < 0 ? prompts.length - 1 : Math.max(0, promptIndex - 1) : promptIndex < 0 ? -1 : Math.min(prompts.length - 1, promptIndex + 1);
       setPromptIndex(next);
@@ -34551,18 +35001,16 @@ function App2({ store, runtime }) {
       setCursor(value.length);
       return;
     }
-    if (key.tab) return;
     if (input !== "" && !key.ctrl && !key.meta) insert(input);
   });
   const welcome = !store.ready && store.fatal === null;
-  const showPrompt = store.ready && store.question === null && store.fatal === null;
+  const showPrompt = store.ready && store.question === null && picker === null && store.fatal === null;
   return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(Box_default, { flexDirection: "column", paddingX: 1, children: [
     /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(Box_default, { marginBottom: 1, children: [
       /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Text, { bold: true, color: "magenta", children: "\u25C6 DeepSeek Harness" }),
       /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(Text, { dimColor: true, children: [
         "  ",
-        store.provider !== "" ? `${store.provider}/` : "",
-        store.model
+        shortModel(store.model, 40)
       ] })
     ] }),
     welcome ? /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(Box_default, { children: [
@@ -34593,6 +35041,16 @@ function App2({ store, runtime }) {
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Text, { dimColor: true, children: "press ctrl+c to exit" })
     ] }) : null,
+    suggestions.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Box_default, { flexDirection: "column", paddingLeft: 2, marginTop: 1, children: visibleSuggestions.map((command, position) => /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(Text, { color: suggestionStart + position === suggestionIndex ? "cyan" : void 0, inverse: suggestionStart + position === suggestionIndex, children: [
+      "/",
+      command.name,
+      command.input === void 0 ? "" : ` ${command.input}`,
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(Text, { dimColor: true, children: [
+        "  ",
+        command.description
+      ] })
+    ] }, command.name)) }) : null,
+    picker !== null ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(PickerView, { picker, items: pickerItems, index: pickerIndex }) : null,
     store.approval !== null ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(ApprovalView, { store }) : null,
     store.question !== null ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(QuestionView, { store, onAnswer: (answer) => {
       if (answer === "cancelled") store.answerQuestions({ cancelled: true });
@@ -34600,15 +35058,76 @@ function App2({ store, runtime }) {
     } }) : null,
     /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(StatusLine, { store }),
     showPrompt ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Composer, { store, buffer, cursor }) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Box_default, { children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Text, { dimColor: true, children: hint !== "" ? hint : store.approval !== null ? "approval pending" : "enter send \xB7 ctrl+j newline \xB7 esc interrupt \xB7 ctrl+c twice to quit" }) })
+    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Box_default, { children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Text, { dimColor: true, children: hint !== "" ? hint : picker !== null ? "picker open" : store.approval !== null ? "approval pending" : "enter send \xB7 / commands \xB7 ctrl+j newline \xB7 esc interrupt \xB7 ctrl+c twice to quit" }) })
   ] });
+}
+function messageOf2(error) {
+  if (error instanceof Error) return error.message;
+  if (error !== null && typeof error === "object") {
+    const message = error.message;
+    const code = error.code;
+    if (typeof message === "string") return typeof code === "string" ? `${code}: ${message}` : message;
+  }
+  return String(error);
 }
 
 // src/runtime.ts
 import { randomUUID } from "node:crypto";
-var MAX_REPLAY_BLOCKS = 160;
+
+// src/export.ts
+import { writeFile } from "node:fs/promises";
+import { join } from "node:path";
 function messageText(message) {
   return message === void 0 ? "" : textOfContent(message.content);
+}
+async function exportSessionTranscript(session, title, sessionId, directory = process.cwd()) {
+  const total = typeof session.seq === "number" ? session.seq : 0;
+  const heading = title === "" ? sessionId : title;
+  const lines = ["# " + heading, ""];
+  for (let index = 0; index < total; index += 1) {
+    const event = session.eventAt(index);
+    if (event === void 0) break;
+    if (event.type === "user/message" && event.data?.source?.kind === "user") {
+      lines.push("## User", "", messageText(event.data), "");
+    } else if (event.type === "assistant/message") {
+      const text = messageText(event.data?.message);
+      if (text.trim() !== "") lines.push("## Assistant", "", text, "");
+    } else if (event.type === "tool/call") {
+      lines.push("### Tool \xB7 " + String(event.data?.name ?? "tool"), "", "```json", String(event.data?.arguments ?? ""), "```", "");
+    } else if (event.type === "tool/result") {
+      const output = textOfContent(event.data?.message?.content);
+      if (output.trim() !== "") {
+        const body = output.length > 4e3 ? output.slice(0, 4e3) + "\u2026" : output;
+        lines.push("```text", body, "```", "");
+      }
+    }
+  }
+  const safe = String(session.header?.id ?? sessionId).replace(/[^a-zA-Z0-9_.-]/g, "-");
+  const target = join(directory, "dsh-session-" + safe + ".md");
+  await writeFile(target, lines.join("\n"), "utf8");
+  return target;
+}
+
+// src/runtime.ts
+var MAX_REPLAY_BLOCKS = 160;
+var DISPOSE_TIMEOUT_MS = 2500;
+function messageText2(message) {
+  return message === void 0 ? "" : textOfContent(message.content);
+}
+function selectionOf(value) {
+  if (value === null || typeof value !== "object") return void 0;
+  if (typeof value.provider !== "string" || typeof value.model !== "string") return void 0;
+  return {
+    provider: value.provider,
+    model: value.model,
+    ...typeof value.reasoningEffort !== "string" ? {} : { reasoningEffort: value.reasoningEffort }
+  };
+}
+function timeout(ms) {
+  return new Promise((resolve) => {
+    const timer = setTimeout(resolve, ms);
+    timer.unref?.();
+  });
 }
 var TuiRuntime = class {
   exitCode = 0;
@@ -34616,7 +35135,11 @@ var TuiRuntime = class {
   ctx;
   options;
   agent;
+  handle;
+  agents;
+  defaultModel;
   sessions;
+  llm;
   offs = [];
   shutdownPromise;
   disposed = false;
@@ -34634,49 +35157,17 @@ var TuiRuntime = class {
     if (agents === void 0 || defaultModel === void 0 || sessions === void 0) {
       throw new Error("the dsh-base profile layer did not provide agents, sessions and a default model");
     }
+    this.agents = agents;
+    this.defaultModel = defaultModel;
     this.sessions = sessions;
-    const selection = defaultModel.currentSelection() ?? {};
-    const provider = typeof selection.provider === "string" ? selection.provider : "";
-    const model = typeof selection.model === "string" ? selection.model : "";
-    this.store.setStarting(this.options.resume ?? "", provider, model);
-    const agentOptions = { ...selection };
-    if (this.options.model !== void 0) {
-      const prefix = typeof selection.provider === "string" ? `${selection.provider}/` : "";
-      agentOptions.model = this.options.model.startsWith(prefix) ? this.options.model.slice(prefix.length) : this.options.model;
-    }
-    const setup = (_agentCtx, agent) => {
-      if (this.options.model !== void 0 || this.options.resume !== void 0) {
-        try {
-          agent.model?.select(agentOptions);
-        } catch {
-        }
-      }
-    };
-    let created;
+    this.llm = this.ctx.get("llm");
+    const selection = this.defaultSelection();
+    this.store.setStarting(this.options.resume ?? "", selection.provider, selection.model);
     if (this.options.resume !== void 0) {
-      if (this.ctx.get("sessionPersistence") === void 0) {
-        throw new Error("--resume needs session persistence; the dsh-base profile layer provides it");
-      }
-      created = await agents.resume({ resumeSessionId: this.options.resume, agentOptions, setup });
+      await this.resumeSession(this.options.resume, { initial: true });
     } else {
-      const sessionId = `session-${randomUUID()}`;
-      this.store.setStarting(sessionId, provider, model);
-      created = await agents.create({
-        sessionId,
-        meta: { cwd: process.cwd() },
-        agentOptions,
-        setup
-      });
+      await this.createSession({ initial: true });
     }
-    this.agent = created.agent;
-    const preset = this.ctx.get("permissionPresets");
-    if (this.options.permissionMode !== void 0) {
-      if (preset === void 0) throw new Error("--permission-mode needs the permissionPresets service");
-      preset.set(this.agent.session, this.options.permissionMode);
-    }
-    this.attach();
-    this.replay();
-    this.store.setReady(process.cwd());
   }
   submit(text) {
     if (this.agent === void 0) {
@@ -34702,9 +35193,237 @@ var TuiRuntime = class {
       this.store.appendNotice(errorMessage(error), "error");
     }
   }
+  currentSelection() {
+    const current = selectionOf(this.agent?.model?.current());
+    if (current !== void 0) return current;
+    const selection = { provider: this.store.provider, model: this.store.model };
+    if (this.store.reasoningEffort !== void 0) selection.reasoningEffort = this.store.reasoningEffort;
+    return selection;
+  }
+  async selectModel(selection) {
+    if (this.agent === void 0) throw new Error("the agent is not ready");
+    this.agent.model?.select(selection);
+    this.store.setModel(selection.provider, selection.model, selection.reasoningEffort);
+    await this.refreshContextWindow();
+  }
+  async listModels() {
+    if (this.llm === void 0) throw new Error("the LLM registry is unavailable");
+    return loadModelCatalog(this.llm);
+  }
+  commandList() {
+    const registry = this.ctx.get("commands");
+    const descriptors = this.agent !== void 0 && registry !== void 0 ? registry.list(this.agent).map((descriptor) => ({
+      name: String(descriptor.name),
+      description: String(descriptor.description ?? ""),
+      ...typeof descriptor.input?.hint === "string" ? { input: descriptor.input.hint } : {},
+      source: "dsh"
+    })) : [];
+    return mergeCommands(TUI_COMMANDS, descriptors);
+  }
+  async runDshCommand(line) {
+    const registry = this.ctx.get("commands");
+    if (registry === void 0 || this.agent === void 0) {
+      throw new Error("the command registry is unavailable");
+    }
+    const execution = await registry.execute(this.agent, line, [], new AbortController().signal);
+    if (execution === void 0) throw new Error(`unknown command: ${line}`);
+    const result = execution.result;
+    return {
+      kind: result.kind,
+      text: result.text ?? (result.kind === "success" ? "done" : "command failed")
+    };
+  }
+  async newSession() {
+    this.store.setStatus("starting");
+    const selection = this.currentSelection();
+    let created;
+    try {
+      created = await this.createHandle(selection);
+    } catch (error) {
+      this.store.setStatus("idle");
+      throw error;
+    }
+    await this.detachAgent();
+    this.store.resetSession(created.sessionId, selection.provider, selection.model);
+    this.mount(created.handle, selection, true);
+    return created.sessionId;
+  }
+  async resumeSession(id, options = {}) {
+    if (this.agents === void 0) throw new Error("the agent registry is unavailable");
+    if (this.ctx.get("sessionPersistence") === void 0) {
+      throw new Error("resume needs session persistence; the dsh-base profile layer provides it");
+    }
+    this.store.setStatus("starting");
+    const selection = this.currentSelection();
+    let handle;
+    try {
+      handle = await this.agents.resume({
+        resumeSessionId: id,
+        agentOptions: selection,
+        setup: this.setup(selection)
+      });
+    } catch (error) {
+      this.store.setStatus("idle");
+      throw error;
+    }
+    await this.detachAgent();
+    this.store.resetSession(id, selection.provider, selection.model);
+    this.mount(handle, selection, false);
+    if (options.initial === true) this.applyPermissionMode();
+  }
+  async exportTranscript() {
+    if (this.agent === void 0) throw new Error("the agent is not ready");
+    return exportSessionTranscript(this.agent.session, this.store.title, this.store.sessionId);
+  }
+  async listSessions() {
+    const query = this.ctx.get("sessionQuery");
+    if (query === void 0) throw new Error("session history is unavailable");
+    const records = await query.listSessions();
+    const top = records.filter((record) => record?.header?.origin !== "subagent").slice(0, 60);
+    const titles = /* @__PURE__ */ new Map();
+    try {
+      const snapshots = await query.readTitleSnapshots(top.map((record) => record.header.id));
+      for (const snapshot of snapshots) {
+        if (snapshot?.status === "fulfilled" && typeof snapshot.value?.title === "string") {
+          titles.set(String(snapshot.value.session?.id ?? ""), snapshot.value.title);
+        }
+      }
+    } catch {
+    }
+    return top.map((record) => {
+      const header = record.header;
+      const id = String(header.id);
+      const title = titles.get(id);
+      return {
+        id,
+        ...title === void 0 ? {} : { title },
+        ...typeof header.cwd === "string" ? { cwd: header.cwd } : {},
+        createdAt: Number(header.createdAt ?? 0),
+        live: record.live === true,
+        persisted: record.persisted === true
+      };
+    });
+  }
+  listPermissions() {
+    const service = this.ctx.get("permissionPresets");
+    if (service === void 0 || this.agent === void 0) return { current: "", options: [] };
+    const catalog = service.catalog();
+    return {
+      current: String(service.current(this.agent.session)),
+      options: Array.isArray(catalog?.options) ? catalog.options.map((option) => ({
+        name: String(option.name),
+        ...typeof option.description === "string" ? { description: option.description } : {}
+      })) : []
+    };
+  }
+  setPermission(name2) {
+    const service = this.ctx.get("permissionPresets");
+    if (service === void 0 || this.agent === void 0) throw new Error("permission presets are unavailable");
+    service.set(this.agent.session, name2);
+    this.store.setPermission(name2);
+  }
   async shutdown() {
     this.shutdownPromise ??= this.shutdownOnce();
     return this.shutdownPromise;
+  }
+  defaultSelection() {
+    const raw = this.defaultModel?.currentSelection() ?? {};
+    const selection = {
+      provider: typeof raw.provider === "string" ? raw.provider : "",
+      model: typeof raw.model === "string" ? raw.model : ""
+    };
+    if (typeof raw.reasoningEffort === "string") selection.reasoningEffort = raw.reasoningEffort;
+    if (this.options.model !== void 0) {
+      const prefix = selection.provider === "" ? "" : `${selection.provider}/`;
+      selection.model = this.options.model.startsWith(prefix) ? this.options.model.slice(prefix.length) : this.options.model;
+    }
+    return selection;
+  }
+  setup(selection) {
+    return (_agentCtx, agent) => {
+      if (this.options.model !== void 0) {
+        try {
+          agent.model?.select(selection);
+        } catch {
+        }
+      }
+    };
+  }
+  async createHandle(selection) {
+    if (this.agents === void 0) throw new Error("the agent registry is unavailable");
+    const sessionId = `session-${randomUUID()}`;
+    const handle = await this.agents.create({
+      sessionId,
+      meta: { cwd: process.cwd() },
+      agentOptions: selection,
+      setup: this.setup(selection)
+    });
+    return { handle, sessionId };
+  }
+  async createSession(options = {}) {
+    const selection = this.currentSelection();
+    this.store.setStatus("starting");
+    let created;
+    try {
+      created = await this.createHandle(selection);
+    } catch (error) {
+      this.store.setStatus("idle");
+      throw error;
+    }
+    this.store.resetSession(created.sessionId, selection.provider, selection.model);
+    this.mount(created.handle, selection, true);
+    if (options.initial === true) this.applyPermissionMode();
+  }
+  mount(handle, selection, fresh) {
+    this.handle = handle;
+    this.agent = handle.agent;
+    this.attach();
+    this.replay();
+    if (fresh) this.store.setModel(selection.provider, selection.model, selection.reasoningEffort);
+    else {
+      const recorded = selectionOf(handle.agent.model?.current());
+      if (recorded !== void 0) this.store.setModel(recorded.provider, recorded.model, recorded.reasoningEffort);
+    }
+    const cwd2 = typeof handle.agent.session?.header?.cwd === "string" ? handle.agent.session.header.cwd : process.cwd();
+    this.store.setReady(cwd2);
+    const permission = this.listPermissions().current;
+    if (permission !== "") this.store.setPermission(permission);
+    void this.refreshContextWindow();
+  }
+  applyPermissionMode() {
+    if (this.options.permissionMode === void 0) return;
+    const preset = this.ctx.get("permissionPresets");
+    if (preset === void 0) throw new Error("--permission-mode needs the permissionPresets service");
+    if (this.agent !== void 0) preset.set(this.agent.session, this.options.permissionMode);
+  }
+  async refreshContextWindow() {
+    const llm = this.llm;
+    const provider = this.store.provider;
+    const model = this.store.model;
+    if (llm === void 0 || provider === "" || model === "") return;
+    try {
+      const info = await llm.resolveModelInfo(provider, model);
+      const contextWindow = info?.context?.contextWindow;
+      if (typeof contextWindow === "number") this.store.setContextWindow(contextWindow);
+    } catch {
+    }
+  }
+  async detachAgent() {
+    for (const off of this.offs) {
+      try {
+        off();
+      } catch {
+      }
+    }
+    this.offs = [];
+    const handle = this.handle;
+    this.handle = void 0;
+    this.agent = void 0;
+    if (handle === void 0) return;
+    try {
+      await Promise.race([handle.dispose(), timeout(DISPOSE_TIMEOUT_MS)]);
+    } catch {
+    }
   }
   async shutdownOnce() {
     if (this.disposed) return;
@@ -34717,26 +35436,30 @@ var TuiRuntime = class {
       }
     }
     this.offs = [];
-    if (this.agent !== void 0) {
+    const agent = this.agent;
+    const handle = this.handle;
+    if (agent !== void 0) {
       try {
-        this.agent.cancel({ kind: "user" });
+        agent.cancel({ kind: "user" });
       } catch {
       }
       try {
-        const seq = typeof this.agent.session?.seq === "number" ? this.agent.session.seq : 0;
-        const flush = seq > 0 ? this.sessions?.flush(this.agent.session) : void 0;
+        const seq = typeof agent.session?.seq === "number" ? agent.session.seq : 0;
+        const flush = seq > 0 ? this.sessions?.flush(agent.session) : void 0;
         if (flush !== void 0) {
-          await Promise.race([
-            flush,
-            new Promise((resolve) => {
-              const timer = setTimeout(resolve, 1500);
-              timer.unref?.();
-            })
-          ]);
+          await Promise.race([flush, timeout(1500)]);
         }
       } catch {
       }
     }
+    if (handle !== void 0) {
+      try {
+        await Promise.race([handle.dispose(), timeout(DISPOSE_TIMEOUT_MS)]);
+      } catch {
+      }
+    }
+    this.handle = void 0;
+    this.agent = void 0;
   }
   attach() {
     const agent = this.agent;
@@ -34764,6 +35487,7 @@ var TuiRuntime = class {
     });
     on(this.ctx, "agent/error", (payload) => {
       if (payload?.agent !== agent) return;
+      this.lastErrorAt = Date.now();
       this.store.appendNotice(errorMessage(payload.error), "error");
     });
     on(this.ctx, "session/event", (session, event) => {
@@ -34800,11 +35524,11 @@ var TuiRuntime = class {
     switch (event?.type) {
       case "user/message": {
         if (event.data?.source?.kind !== "user") return;
-        this.store.appendUser(messageText(event.data));
+        this.store.appendUser(messageText2(event.data));
         return;
       }
       case "assistant/message": {
-        this.store.commitAssistant(messageText(event.data?.message));
+        this.store.commitAssistant(messageText2(event.data?.message));
         this.store.addUsage(event.data?.usage);
         return;
       }
@@ -34840,6 +35564,7 @@ var TuiRuntime = class {
         const data = event.data ?? {};
         if (typeof data.provider === "string" && typeof data.model === "string") {
           this.store.setModel(data.provider, data.model, data.reasoningEffort);
+          void this.refreshContextWindow();
         }
         return;
       }
@@ -34871,11 +35596,11 @@ var TuiRuntime = class {
         if (event === void 0) break;
         switch (event.type) {
           case "user/message": {
-            if (event.data?.source?.kind === "user") this.store.appendUser(messageText(event.data));
+            if (event.data?.source?.kind === "user") this.store.appendUser(messageText2(event.data));
             break;
           }
           case "assistant/message": {
-            const text = messageText(event.data?.message);
+            const text = messageText2(event.data?.message);
             if (text.trim() !== "") this.store.append({ kind: "assistant", text });
             this.store.addUsage(event.data?.usage);
             break;
@@ -34947,6 +35672,8 @@ var TuiStore = class {
   provider = "";
   model = "";
   reasoningEffort;
+  contextWindow;
+  permission = "";
   sessionId = "";
   cwd = "";
   title = "";
@@ -35032,10 +35759,46 @@ var TuiStore = class {
     this.status = status;
     this.emit(true);
   }
-  setModel(provider, model, reasoningEffort) {
+  setModel(provider, model, reasoningEffort, contextWindow) {
     this.provider = provider;
     this.model = model;
     this.reasoningEffort = reasoningEffort;
+    if (contextWindow !== void 0) this.contextWindow = contextWindow;
+    this.emit(true);
+  }
+  /**
+   * Clear every projection of the previous Session before a new or resumed one
+   * mounts. Pending answerers fail closed because their Agent is being disposed.
+   */
+  resetSession(sessionId, provider, model, contextWindow) {
+    this.resolveAllCancelled();
+    this.history.length = 0;
+    this.tools.length = 0;
+    this.liveText = "";
+    this.liveReasoning = "";
+    this.sessionId = sessionId;
+    this.provider = provider;
+    this.model = model;
+    this.reasoningEffort = void 0;
+    this.contextWindow = contextWindow;
+    this.permission = "";
+    this.title = "";
+    this.usageIn = 0;
+    this.usageOut = 0;
+    this.status = "starting";
+    this.ready = false;
+    this.fatal = null;
+    this.hint = "";
+    this.emit(true);
+  }
+  setPermission(name2) {
+    if (name2 === this.permission) return;
+    this.permission = name2;
+    this.emit(true);
+  }
+  setContextWindow(contextWindow) {
+    if (contextWindow === this.contextWindow) return;
+    this.contextWindow = contextWindow;
     this.emit(true);
   }
   setTitle(title) {

@@ -104,6 +104,8 @@ export class TuiStore {
   provider = ''
   model = ''
   reasoningEffort: string | undefined
+  contextWindow: number | undefined
+  permission = ''
   sessionId = ''
   cwd = ''
   title = ''
@@ -197,10 +199,49 @@ export class TuiStore {
     this.emit(true)
   }
 
-  setModel(provider: string, model: string, reasoningEffort?: string): void {
+  setModel(provider: string, model: string, reasoningEffort?: string, contextWindow?: number): void {
     this.provider = provider
     this.model = model
     this.reasoningEffort = reasoningEffort
+    if (contextWindow !== undefined) this.contextWindow = contextWindow
+    this.emit(true)
+  }
+
+  /**
+   * Clear every projection of the previous Session before a new or resumed one
+   * mounts. Pending answerers fail closed because their Agent is being disposed.
+   */
+  resetSession(sessionId: string, provider: string, model: string, contextWindow?: number): void {
+    this.resolveAllCancelled()
+    this.history.length = 0
+    this.tools.length = 0
+    this.liveText = ''
+    this.liveReasoning = ''
+    this.sessionId = sessionId
+    this.provider = provider
+    this.model = model
+    this.reasoningEffort = undefined
+    this.contextWindow = contextWindow
+    this.permission = ''
+    this.title = ''
+    this.usageIn = 0
+    this.usageOut = 0
+    this.status = 'starting'
+    this.ready = false
+    this.fatal = null
+    this.hint = ''
+    this.emit(true)
+  }
+
+  setPermission(name: string): void {
+    if (name === this.permission) return
+    this.permission = name
+    this.emit(true)
+  }
+
+  setContextWindow(contextWindow: number | undefined): void {
+    if (contextWindow === this.contextWindow) return
+    this.contextWindow = contextWindow
     this.emit(true)
   }
 

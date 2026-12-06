@@ -2,10 +2,16 @@ import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExtern
 import { Box, Text, Static, useApp, useInput } from 'ink'
 import { Markdown } from './markdown.tsx'
 import type { Block, QuestionAsk, QuestionAnswerItem, TuiStore, ToolBlock } from './store.ts'
+import { fuzzyScore, type ModelChoice } from './models.ts'
+import { parseSlash, rankCommands } from './commands.ts'
 import { formatDuration, formatTokens, previewOutput } from './tool-format.ts'
-import type { TuiRuntime } from './runtime.ts'
+import type { PermissionOption, SessionChoice, TuiRuntime } from './runtime.ts'
 
 const SPINNER = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏']
+
+function shortModel(name: string, max = 34): string {
+  return name.length <= max ? name : `${name.slice(0, max - 1)}…`
+}
 
 function Spinner({ active, color = 'yellow' }: { active: boolean; color?: string }): React.ReactElement {
   const [frame, setFrame] = useState(0)
@@ -181,18 +187,18 @@ function StatusLine({ store }: { store: TuiStore }): React.ReactElement {
   const label = store.status === 'starting' ? 'starting' : store.status === 'running' ? 'working' : 'ready'
   const effort = store.reasoningEffort === undefined ? '' : `:${store.reasoningEffort}`
   const tokens = store.usageIn + store.usageOut
-  const cwd = store.cwd === '' ? '' : store.cwd.replace(process.env.HOME ?? '', '~')
+  const cwd = store.cwd === '' ? '' : store.cwd.split('/').filter(Boolean).at(-1) ?? ''
   return (
     <Box justifyContent="space-between" width="100%" marginTop={1}>
-      <Box>
+      <Box flexShrink={1}>
         <Spinner active={running} />
         <Text> </Text>
         <Text color={running ? 'yellow' : 'green'}>{label}</Text>
-        {store.model !== '' ? <Text dimColor> · {store.model}{effort}</Text> : null}
+        {store.model !== '' ? <Text dimColor> · {shortModel(store.model, 26)}{effort}</Text> : null}
+        {store.permission !== '' ? <Text dimColor> · {store.permission}</Text> : null}
       </Box>
-      <Box>
-        {tokens > 0 ? <Text dimColor>{formatTokens(tokens)} tokens · </Text> : null}
-        <Text dimColor>{cwd}</Text>
+      <Box flexShrink={1}>
+        <Text dimColor wrap="truncate">{tokens > 0 ? `${formatTokens(tokens)} tokens · ${cwd}` : cwd}</Text>
       </Box>
     </Box>
   )
@@ -216,20 +222,108 @@ function Composer({ store, buffer, cursor }: {
   )
 }
 
+interface PickerItem {
+  id: string
+  label: string
+  description?: string
+  badge?: string
+  model?: ModelChoice
+  effort?: { id: string; name: string; description?: string }
+  session?: SessionChoice
+  permission?: string
+}
+
+interface PickerState {
+  kind: 'model' | 'effort' | 'resume' | 'permissions'
+  title: string
+  query: string
+  index: number
+  items: PickerItem[]
+  loading: boolean
+  error?: string
+  empty?: string
+  model?: ModelChoice
+}
+
+function scoreItems(items: readonly PickerItem[], query: string): PickerItem[] {
+  const needle = query.trim()
+  if (needle === '') return [...items]
+  return items
+    .map((item, index) => {
+      const score = fuzzyScore(needle, `${item.label} ${item.description ?? ''} ${item.id}`)
+      return score === undefined ? undefined : { item, score, index }
+    })
+    .filter((entry): entry is { item: PickerItem; score: number; index: number } => entry !== undefined)
+    .sort((left, right) => left.score - right.score || left.index - right.index)
+    .map(entry => entry.item)
+}
+
+function PickerView({ picker, items, index }: {
+  picker: PickerState
+  items: readonly PickerItem[]
+  index: number
+}): React.ReactElement {
+  const start = Math.max(0, Math.min(index - 4, items.length - 10))
+  const window = items.slice(start, start + 10)
+  return (
+    <Box flexDirection="column" borderStyle="round" borderColor="cyan" paddingX={1} marginTop={1}>
+      <Box>
+        <Text bold color="cyan">{picker.title}</Text>
+        {picker.loading ? <Text> </Text> : null}
+        {picker.loading ? <Spinner active /> : null}
+      </Box>
+      <Text><Text color="green">search </Text>{picker.query}<Text inverse> </Text></Text>
+      {picker.error !== undefined ? <Text color="red">{picker.error}</Text> : null}
+      {items.length === 0 && !picker.loading ? <Text dimColor>{picker.empty ?? 'No matches'}</Text> : null}
+      {items.length > 0 ? (
+        <Box flexDirection="column" marginTop={0}>
+          {window.map((item, offset) => {
+            const active = start + offset === index
+            return (
+              <Text key={item.id} color={active ? 'cyan' : undefined} inverse={active}>
+                {active ? '❯ ' : '  '}{item.label}
+                {item.badge !== undefined ? <Text color="green"> [{item.badge}]</Text> : null}
+                {item.description !== undefined ? <Text dimColor>  {item.description}</Text> : null}
+              </Text>
+            )
+          })}
+        </Box>
+      ) : null}
+      <Text dimColor>↑/↓ select · enter confirm · esc cancel</Text>
+    </Box>
+  )
+}
+
 export function App({ store, runtime }: { store: TuiStore; runtime: TuiRuntime }): React.ReactElement {
   const version = useSyncExternalStore(store.subscribe, store.getSnapshot)
-  // Static memoizes on the items array identity, so hand it a fresh slice per
-  // committed version; anything else leaves new blocks invisible.
-  const historyLength = store.history.length
-  const history = useMemo(() => store.history.slice(), [historyLength])
   const { exit } = useApp()
   const [buffer, setBuffer] = useState('')
   const [cursor, setCursor] = useState(0)
   const [prompts, setPrompts] = useState<string[]>([])
   const [promptIndex, setPromptIndex] = useState(-1)
   const [hint, setHint] = useState('')
+  const [picker, setPicker] = useState<PickerState | null>(null)
+  const [suggestionIndex, setSuggestionIndex] = useState(0)
   const lastInterrupt = useRef(0)
   const quitting = useRef(false)
+
+  const historyLength = store.history.length
+  const history = useMemo(() => store.history.slice(), [historyLength])
+
+  const commands = useMemo(
+    () => runtime.commandList(),
+    // The DSH registry list is session-scoped; local commands never change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [store.sessionId, store.ready],
+  )
+
+  const suggestions = useMemo(() => {
+    if (picker !== null) return []
+    if (!buffer.startsWith('/') || buffer.slice(1).includes(' ')) return []
+    return rankCommands(commands, buffer.slice(1)).slice(0, 7)
+  }, [buffer, commands, picker])
+
+  useEffect(() => { setSuggestionIndex(0) }, [buffer])
 
   const quit = useCallback(async (code: number): Promise<void> => {
     if (quitting.current) return
@@ -239,44 +333,282 @@ export function App({ store, runtime }: { store: TuiStore; runtime: TuiRuntime }
     exit()
   }, [exit, runtime])
 
+  const formatSession = (session: SessionChoice): PickerItem => ({
+    id: session.id,
+    label: session.title ?? session.id,
+    description: [
+      session.cwd ?? '',
+      new Date(session.createdAt).toLocaleString(),
+      session.live ? 'live' : '',
+    ].filter(Boolean).join(' · '),
+    session,
+  })
+
+  const openModelPicker = async (query: string): Promise<void> => {
+    setPicker({ kind: 'model', title: 'Select model', query, index: 0, items: [], loading: true })
+    try {
+      const catalog = await runtime.listModels()
+      const current = runtime.currentSelection()
+      const items: PickerItem[] = catalog.models.map(model => ({
+        id: `${model.provider}/${model.model}`,
+        label: model.name,
+        description: [
+          model.providerName,
+          model.model,
+          model.contextWindow === undefined ? '' : `${formatTokens(model.contextWindow)} ctx`,
+        ].filter(Boolean).join(' · '),
+        ...model.provider === current.provider && model.model === current.model ? { badge: 'current' } : {},
+        model,
+      }))
+      setPicker(previous => {
+        if (previous === null || previous.kind !== 'model') return previous
+        const currentIndex = items.findIndex(item =>
+          item.model?.provider === current.provider && item.model.model === current.model)
+        return {
+          ...previous,
+          items,
+          loading: false,
+          ...catalog.failures.length === 0 ? {} : { error: `provider unavailable: ${catalog.failures[0]}` },
+          ...items.length === 0 ? { empty: 'No models are available' } : {},
+          index: previous.query.trim() === '' ? Math.max(0, currentIndex) : 0,
+        }
+      })
+    } catch (error) {
+      setPicker(previous => previous === null ? null : { ...previous, loading: false, error: messageOf(error) })
+    }
+  }
+
+  const applyModel = async (model: ModelChoice, effort?: string): Promise<void> => {
+    setPicker(null)
+    try {
+      await runtime.selectModel({
+        provider: model.provider,
+        model: model.model,
+        ...effort === undefined ? {} : { reasoningEffort: effort },
+      })
+      store.appendNotice(`model ${model.name}${effort === undefined ? '' : ` · ${effort}`}`, 'muted')
+    } catch (error) {
+      store.appendNotice(messageOf(error), 'error')
+    }
+  }
+
+  const chooseModel = (model: ModelChoice): void => {
+    const efforts = model.reasoning?.efforts ?? []
+    if (efforts.length === 0) { void applyModel(model); return }
+    const defaultEffort = model.reasoning?.defaultEffort
+    setPicker({
+      kind: 'effort',
+      title: `${model.name} · reasoning effort`,
+      query: '',
+      model,
+      loading: false,
+      index: defaultEffort === undefined ? 0 : Math.max(0, efforts.findIndex(effort => effort.id === defaultEffort) + 1),
+      items: [
+        { id: 'default', label: 'Default', description: defaultEffort === undefined ? 'adapter default' : `adapter default (${defaultEffort})`, effort: { id: 'default', name: 'Default' } },
+        ...efforts.map(effort => ({
+          id: effort.id,
+          label: effort.name,
+          description: effort.description,
+          effort: { id: effort.id, name: effort.name, ...effort.description === undefined ? {} : { description: effort.description } },
+        })),
+      ],
+    })
+  }
+
+  const openResumePicker = async (query: string): Promise<void> => {
+    setPicker({ kind: 'resume', title: 'Resume session', query, index: 0, items: [], loading: true })
+    try {
+      const sessions = (await runtime.listSessions()).filter(session =>
+        session.id !== store.sessionId && !session.live)
+      setPicker(previous => previous === null || previous.kind !== 'resume' ? previous : {
+        ...previous,
+        items: sessions.map(formatSession),
+        loading: false,
+        ...sessions.length === 0 ? { empty: 'No other saved sessions' } : {},
+      })
+    } catch (error) {
+      setPicker(previous => previous === null ? null : { ...previous, loading: false, error: messageOf(error) })
+    }
+  }
+
+  const openPermissionPicker = (): void => {
+    const { current, options } = runtime.listPermissions()
+    setPicker({
+      kind: 'permissions',
+      title: 'Permission preset',
+      query: '',
+      loading: false,
+      index: Math.max(0, options.findIndex(option => option.name === current)),
+      ...options.length === 0 ? { empty: 'No permission presets are configured' } : {},
+      items: options.map((option: PermissionOption) => ({
+        id: option.name,
+        label: option.name,
+        description: option.description,
+        ...option.name === current ? { badge: 'current' } : {},
+        permission: option.name,
+      })),
+    })
+  }
+
+  const resumeChoice = async (session: SessionChoice): Promise<void> => {
+    setPicker(null)
+    if (session.id === store.sessionId) { store.appendNotice('already in this session', 'muted'); return }
+    try {
+      await runtime.resumeSession(session.id)
+      store.appendNotice(`resumed ${session.id}`, 'muted')
+    } catch (error) {
+      store.appendNotice(`resume failed: ${messageOf(error)}`, 'error')
+    }
+  }
+
+  const handlePickerSelect = (item: PickerItem | undefined): void => {
+    if (picker === null || item === undefined) return
+    switch (picker.kind) {
+      case 'model': if (item.model !== undefined) chooseModel(item.model); return
+      case 'effort':
+        if (picker.model !== undefined) {
+          const effort = item.effort?.id
+          void applyModel(picker.model, effort === 'default' ? undefined : effort)
+        }
+        return
+      case 'resume': if (item.session !== undefined) void resumeChoice(item.session); return
+      case 'permissions':
+        if (item.permission !== undefined) {
+          try {
+            runtime.setPermission(item.permission)
+            store.appendNotice(`permission preset ${item.permission}`, 'muted')
+          } catch (error) {
+            store.appendNotice(messageOf(error), 'error')
+          }
+          setPicker(null)
+        }
+        return
+    }
+  }
+
+  const statusText = (): string => [
+    `session ${store.sessionId || 'starting'}`,
+    `model ${store.provider}/${store.model}${store.reasoningEffort === undefined ? '' : ` (${store.reasoningEffort})`}`,
+    `cwd ${store.cwd}`,
+    `status ${store.status}${store.permission === '' ? '' : ` · ${store.permission}`}`,
+    `tokens ${formatTokens(store.usageIn + store.usageOut)} (in ${formatTokens(store.usageIn)}, out ${formatTokens(store.usageOut)})`,
+  ].join('\n')
+
+  const runSlash = async (text: string): Promise<void> => {
+    const parsed = parseSlash(text)
+    if (parsed === undefined) {
+      store.appendNotice(`unknown command: ${text}`, 'error')
+      return
+    }
+    switch (parsed.name) {
+      case 'quit':
+      case 'exit':
+        void quit(store.fatal === null ? 0 : 1)
+        return
+      case 'help': {
+        const lines = commands.map(command =>
+          `/${command.name}${command.input === undefined ? '' : ` ${command.input}`}  ${command.description}`)
+        store.appendNotice(`commands\n${lines.join('\n')}`, 'muted')
+        return
+      }
+      case 'model':
+        void openModelPicker(parsed.raw.trim())
+        return
+      case 'new':
+      case 'clear': {
+        try {
+          const sessionId = await runtime.newSession()
+          store.appendNotice(`${parsed.name === 'new' ? 'new' : 'fresh'} session ${sessionId}`, 'muted')
+        } catch (error) {
+          store.appendNotice(messageOf(error), 'error')
+        }
+        return
+      }
+      case 'resume':
+        void openResumePicker(parsed.raw.trim())
+        return
+      case 'permissions':
+        openPermissionPicker()
+        return
+      case 'init':
+        runtime.submit('Analyze this repository and write an AGENTS.md that tells future coding agents how to build, test, and work in it. Keep it concise and repository-specific.')
+        return
+      case 'export':
+        try { store.appendNotice('exported ' + await runtime.exportTranscript(), 'success') }
+        catch (error) { store.appendNotice(messageOf(error), 'error') }
+        return
+      case 'status':
+        store.appendNotice(statusText(), 'muted')
+        return
+      case 'cost':
+        store.appendNotice(
+          `usage · in ${formatTokens(store.usageIn)} · out ${formatTokens(store.usageOut)} · total ${formatTokens(store.usageIn + store.usageOut)}`,
+          'muted',
+        )
+        return
+      case 'context': {
+        const total = store.usageIn + store.usageOut
+        store.appendNotice(
+          store.contextWindow === undefined
+            ? `context · ${formatTokens(total)} tokens this session · window unknown`
+            : `context · ${formatTokens(total)} tokens this session · window ${formatTokens(store.contextWindow)}`,
+          'muted',
+        )
+        return
+      }
+      default: {
+        try {
+          const result = await runtime.runDshCommand(text)
+          store.appendNotice(result.text, result.kind === 'success' ? 'success' : 'error')
+        } catch (error) {
+          store.appendNotice(messageOf(error), 'error')
+        }
+      }
+    }
+  }
+
   const insert = useCallback((text: string): void => {
     setBuffer(value => value.slice(0, cursor) + text + value.slice(cursor))
     setCursor(value => value + text.length)
   }, [cursor])
 
-  const submit = useCallback((): void => {
-    const text = buffer.trim()
+  const submitText = useCallback((value: string): void => {
+    const text = value.trim()
     if (text === '') return
-    setPrompts(value => [...value, text])
+    setPrompts(prompts => [...prompts, text])
     setPromptIndex(-1)
     setBuffer('')
     setCursor(0)
-    if (text.startsWith('/')) {
-      const [command, ...rest] = text.slice(1).split(/\s+/)
-      switch (command) {
-        case 'quit':
-        case 'exit':
-          void quit(0)
-          return
-        case 'help':
-          store.appendNotice('commands: /help /quit /model /session · enter send · ctrl+j newline · esc interrupt', 'muted')
-          return
-        case 'model':
-          store.appendNotice(`${store.provider}/${store.model}${store.reasoningEffort === undefined ? '' : ` (${store.reasoningEffort})`}`, 'muted')
-          return
-        case 'session':
-          store.appendNotice(`session ${store.sessionId}`, 'muted')
-          return
-        default:
-          store.appendNotice(`unknown command: /${command}${rest.length > 0 ? ' ' + rest.join(' ') : ''}`, 'error')
-          return
-      }
-    }
+    if (text.startsWith('/')) { void runSlash(text); return }
     runtime.submit(text)
-  }, [buffer, quit, runtime, store])
+  }, [runSlash, runtime])
+
+  const submit = useCallback((): void => submitText(buffer), [buffer, submitText])
+
+  const suggestionStart = Math.max(0, Math.min(suggestionIndex - 3, suggestions.length - 7))
+  const visibleSuggestions = suggestions.slice(suggestionStart, suggestionStart + 7)
+  const pickerItems = picker === null ? [] : scoreItems(picker.items, picker.query)
+  const pickerIndex = picker === null ? 0 : Math.min(picker.index, Math.max(0, pickerItems.length - 1))
 
   useInput((input, key) => {
     if (store.exiting && !store.fatal) { void quit(0); return }
+    if (picker !== null) {
+      if (key.escape) { setPicker(null); return }
+      if (key.upArrow) {
+        setPicker({ ...picker, index: (pickerIndex - 1 + Math.max(1, pickerItems.length)) % Math.max(1, pickerItems.length) })
+        return
+      }
+      if (key.downArrow) {
+        setPicker({ ...picker, index: (pickerIndex + 1) % Math.max(1, pickerItems.length) })
+        return
+      }
+      if (key.return) { handlePickerSelect(pickerItems[pickerIndex]); return }
+      if (key.backspace) { setPicker({ ...picker, query: picker.query.slice(0, -1), index: 0 }); return }
+      if (!key.ctrl && !key.meta && input !== '') {
+        setPicker({ ...picker, query: picker.query + input, index: 0 })
+      }
+      return
+    }
     if (store.approval !== null) {
       if (input === 'y' || input === 'Y') { store.answerApproval('allowed-once'); return }
       if (input === 'n' || input === 'N') { store.answerApproval('rejected'); return }
@@ -288,7 +620,6 @@ export function App({ store, runtime }: { store: TuiStore; runtime: TuiRuntime }
     if (key.ctrl && input === 'c') {
       const now = Date.now()
       if (store.status === 'running') {
-        // The first press interrupts; a quick second press still leaves.
         if (now - lastInterrupt.current < 900) { void quit(store.fatal === null ? 0 : 1); return }
         lastInterrupt.current = now
         runtime.cancel()
@@ -311,12 +642,41 @@ export function App({ store, runtime }: { store: TuiStore; runtime: TuiRuntime }
       return
     }
     if (store.fatal !== null) return
+    // Ink delivers a fast keystroke run or a paste as one chunk. Keep the
+    // literal text, but honour the newline that ends it as submission.
+    if (!key.ctrl && !key.meta && /[\r\n]/.test(input) && input !== '\r' && input !== '\n') {
+      const normalized = input.replace(/\r\n/g, '\n').replace(/\r/g, '\n')
+      const trailing = /\n$/.test(normalized)
+      const body = trailing ? normalized.replace(/\n+$/, '') : normalized
+      const next = buffer.slice(0, cursor) + body + buffer.slice(cursor)
+      if (trailing) submitText(next)
+      else { setBuffer(next); setCursor(cursor + body.length) }
+      return
+    }
     if (key.return) {
+      if (suggestions.length > 0 && !buffer.includes(' ')) {
+        const chosen = suggestions[Math.min(suggestionIndex, suggestions.length - 1)]
+        setBuffer('')
+        setCursor(0)
+        if (chosen !== undefined) void runSlash(`/${chosen.name}`)
+        return
+      }
       if (key.meta || key.shift) { insert('\n'); return }
       submit()
       return
     }
     if (key.ctrl && input === 'j') { insert('\n'); return }
+    if (key.tab) {
+      if (suggestions.length > 0) {
+        const chosen = suggestions[Math.min(suggestionIndex, suggestions.length - 1)]
+        if (chosen !== undefined) {
+          const completed = `/${chosen.name}${chosen.input === undefined ? '' : ' '}`
+          setBuffer(completed)
+          setCursor(completed.length)
+        }
+      }
+      return
+    }
     if (key.backspace || key.delete) {
       if (cursor === 0) return
       setBuffer(value => value.slice(0, cursor - 1) + value.slice(cursor))
@@ -336,6 +696,12 @@ export function App({ store, runtime }: { store: TuiStore; runtime: TuiRuntime }
       return
     }
     if (key.upArrow || key.downArrow) {
+      if (suggestions.length > 0) {
+        setSuggestionIndex(value => key.upArrow
+          ? (value - 1 + suggestions.length) % suggestions.length
+          : (value + 1) % suggestions.length)
+        return
+      }
       if (prompts.length === 0) return
       const next = key.upArrow
         ? (promptIndex < 0 ? prompts.length - 1 : Math.max(0, promptIndex - 1))
@@ -346,18 +712,17 @@ export function App({ store, runtime }: { store: TuiStore; runtime: TuiRuntime }
       setCursor(value.length)
       return
     }
-    if (key.tab) return
     if (input !== '' && !key.ctrl && !key.meta) insert(input)
   })
 
   const welcome = !store.ready && store.fatal === null
-  const showPrompt = store.ready && store.question === null && store.fatal === null
+  const showPrompt = store.ready && store.question === null && picker === null && store.fatal === null
 
   return (
     <Box flexDirection="column" paddingX={1}>
       <Box marginBottom={1}>
         <Text bold color="magenta">◆ DeepSeek Harness</Text>
-        <Text dimColor>  {store.provider !== '' ? `${store.provider}/` : ''}{store.model}</Text>
+        <Text dimColor>  {shortModel(store.model, 40)}</Text>
       </Box>
       {welcome ? (
         <Box>
@@ -389,6 +754,19 @@ export function App({ store, runtime }: { store: TuiStore; runtime: TuiRuntime }
           <Text dimColor>press ctrl+c to exit</Text>
         </Box>
       ) : null}
+      {suggestions.length > 0 ? (
+        <Box flexDirection="column" paddingLeft={2} marginTop={1}>
+          {visibleSuggestions.map((command, position) => (
+            <Text key={command.name} color={suggestionStart + position === suggestionIndex ? 'cyan' : undefined} inverse={suggestionStart + position === suggestionIndex}>
+              /{command.name}{command.input === undefined ? '' : ` ${command.input}`}
+              <Text dimColor>  {command.description}</Text>
+            </Text>
+          ))}
+        </Box>
+      ) : null}
+      {picker !== null ? (
+        <PickerView picker={picker} items={pickerItems} index={pickerIndex} />
+      ) : null}
       {store.approval !== null ? <ApprovalView store={store} /> : null}
       {store.question !== null ? (
         <QuestionView store={store} onAnswer={answer => {
@@ -399,8 +777,26 @@ export function App({ store, runtime }: { store: TuiStore; runtime: TuiRuntime }
       <StatusLine store={store} />
       {showPrompt ? <Composer store={store} buffer={buffer} cursor={cursor} /> : null}
       <Box>
-        <Text dimColor>{hint !== '' ? hint : store.approval !== null ? 'approval pending' : 'enter send · ctrl+j newline · esc interrupt · ctrl+c twice to quit'}</Text>
+        <Text dimColor>
+          {hint !== ''
+            ? hint
+            : picker !== null
+              ? 'picker open'
+              : store.approval !== null
+                ? 'approval pending'
+                : 'enter send · / commands · ctrl+j newline · esc interrupt · ctrl+c twice to quit'}
+        </Text>
       </Box>
     </Box>
   )
+}
+
+function messageOf(error: unknown): string {
+  if (error instanceof Error) return error.message
+  if (error !== null && typeof error === 'object') {
+    const message = (error as { message?: unknown }).message
+    const code = (error as { code?: unknown }).code
+    if (typeof message === 'string') return typeof code === 'string' ? `${code}: ${message}` : message
+  }
+  return String(error)
 }

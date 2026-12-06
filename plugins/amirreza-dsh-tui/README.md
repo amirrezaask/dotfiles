@@ -11,7 +11,7 @@ English
 
 A terminal client for DeepSeek Harness. It boots `dsh-base` in one process — no HTTP host, no browser, no Electron window — and renders the Agent's durable session stream with [Ink](https://github.com/vadimdemedes/ink). It is the native `tui` profile: the same Agent, tools, approvals, and persistence as the other surfaces.
 
-The hot path is built for a terminal: finished conversation blocks go through Ink's `<Static>` and are written once, while only the streaming text, running tools, status line, and composer re-render. Text deltas are coalesced to roughly 35 fps.
+The hot path is built for a terminal: finished conversation blocks go through Ink's `<Static>` and are written once, while only the streaming text, running tools, status line, and composer re-render. Text deltas are coalesced to roughly 35 fps. A searchable command menu completes slash names as you type.
 
 ## Install
 
@@ -37,6 +37,27 @@ dsh --profile tui --resume session-…
 dsh --profile tui --model deepseek-v4 --permission-mode read-only
 ```
 
+### Commands
+
+Type `/` for the command menu. Local commands:
+
+| Command | Action |
+|---|---|
+| `/model [query]` | Searchable model picker, then reasoning effort when the model advertises it |
+| `/new` / `/clear` | Start a fresh session and clear the transcript |
+| `/resume [query]` | Pick a persisted session and replay it |
+| `/permissions` | Pick a permission preset |
+| `/status` | Session, model, working directory, permission, tokens |
+| `/cost` | Token usage for this session |
+| `/context` | Token usage against the model's context window |
+| `/export` | Write `dsh-session-<id>.md` into the working directory |
+| `/init` | Ask the agent to write a repository `AGENTS.md` |
+| `/help`, `/quit`, `/exit` | Help and exit |
+
+The DSH command registry is delegated to: `/compact`, `/plan`, `/goal`, `/permission <preset>`, and `/feedback`. Their handlers run against the live Agent; results appear in the transcript.
+
+### Keys
+
 | Key | Action |
 |---|---|
 | `enter` | Send; queues a follow-up while the agent runs |
@@ -54,17 +75,23 @@ Slash commands: `/help`, `/model`, `/session`, `/quit`.
 
 `cordis.patch.yml` inserts one row over `@deepseek-ai/dsh-base`:
 
-- `src/runtime.ts` owns the Agent: create or resume, attach to `session/event`, `agent/assistant-stream`, `agent/status`, and answer `approval/request` / `user-questions/request` on the Agent scope.
+- `src/runtime.ts` owns the Agent: create, resume, switch sessions, model selection, permission presets, transcript export, and the `commands` registry; it attaches to `session/event`, `agent/assistant-stream`, `agent/status`, and answers `approval/request` / `user-questions/request` on the Agent scope.
+- `src/models.ts` reads `ctx.llm` into the searchable provider catalog with reasoning metadata and context windows.
+- `src/commands.ts` parses slash syntax and merges the TUI commands with the DSH registry.
 - `src/store.ts` projects durable events into immutable history blocks and bounded live state.
-- `src/app.tsx` is the Ink tree: `<Static>` transcript, live stream, tool cards, permission and question dialogs, composer, status line.
+- `src/app.tsx` is the Ink tree: `<Static>` transcript, live stream, tool cards, command menu, pickers, permission and question dialogs, composer, status line.
 - `src/markdown.tsx` renders fenced code, headings, lists, and inline code once per committed message.
 
 The bundled `lib/index.js` includes Ink and React; the profile only links this package. Build with `npm run build` after editing `src`.
 
+## Providers and credentials
+
+`profiles/tui/cordis.patch.yml` carries the same `llm-pi-ai` provider table as the personal web profile and defaults the TUI to `hormoz/~deepseek/deepseek-flash-latest`, which resolves from the shared DSH credential store. `/model` lists every configured provider; OpenAI Codex, for example, uses the Codex OAuth store and needs its own successful sign-in. A route without a credential reports the provider's error in the transcript and leaves other routes selectable.
+
 ## Known limitations
 
 - No image rendering; image tool results show as text.
-- Completed tool output is previewed (six lines); full output stays in the session log.
+- Completed tool output is previewed (six lines); full output stays in the session log and the `/export` transcript.
 - Session resume replays the most recent 160 blocks, not the whole history.
-- `/new` and an in-app model picker are not implemented yet; start a new process or pass `--model`.
-- The profile uses `dsh-base` credentials; a model route without a key reports the provider's missing-credential error in the transcript.
+- `/init` is model-driven and writes the file through the Agent; it does not analyze the repository locally.
+- The TUI does not implement the browser-only Claude Code commands (`/login`, `/config`, `/mcp`, `/doctor`, `/vim`).

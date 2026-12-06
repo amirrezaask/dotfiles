@@ -52,7 +52,7 @@ npm run restore:tui
 dsh --profile tui
 ```
 
-`restore:tui` installs the `tui` profile with the `amirreza-dsh-tui` plugin linked from this checkout. Keep the checkout in place, as with the other local plugins. The TUI supports prompt history, tool cards, permission prompts, user questions, session resume (`--resume <id>`), and `--model` / `--permission-mode`.
+`restore:tui` installs the `tui` profile with the `amirreza-dsh-tui` plugin linked from this checkout. Keep the checkout in place, as with the other local plugins. The TUI supports prompt history, tool cards, permission prompts, user questions, a searchable `/model` picker with reasoning effort, `/new` and `/clear`, `/resume`, `/permissions`, `/compact`, `/export`, `/status`, `/cost`, `/context`, and `--model` / `--permission-mode`. `profiles/tui` carries the same provider table as the personal web profile and defaults to Hormoz/DeepSeek Flash, so it works from the shared credential store without extra setup.
 
 ## Core UI and animations
 
