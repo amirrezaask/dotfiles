@@ -10,7 +10,10 @@
     "preview": "node tools/preview.ts",
     "test": "node --test tools/*.test.ts",
     "lint": "oxlint --deny-warnings tools/*.ts && oxfmt --check",
-    "restore:tui": "node tools/restore.ts tui --target tui --override"
+    "restore:tui": "node tools/restore.ts tui --target tui --override",
+    "demo": "npm --prefix plugins/amirreza-dsh-tui run demo --",
+    "demo:tui": "npm --prefix plugins/amirreza-dsh-tui run demo --",
+    "demo:setup": "npm ci --prefix plugins/amirreza-dsh-tui"
   },
   "dependencies": {
     "effect": "4.1.5"
