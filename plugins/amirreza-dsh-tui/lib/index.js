@@ -34136,6 +34136,25 @@ function messageOf(error) {
   return error instanceof Error ? error.message : String(error);
 }
 
+// src/limits.ts
+function tailLines(text, maxLines, columns) {
+  const lines = text.split("\n");
+  const shown = lines.slice(-maxLines).map((line) => {
+    const width = Math.max(1, columns - 6);
+    return line.length <= width ? line : line.slice(0, Math.max(1, width - 1)) + "\u2026";
+  });
+  return (lines.length > maxLines ? "\u2026\n" : "") + shown.join("\n");
+}
+function compactComposer(buffer, cursor, columns) {
+  const budget = Math.max(16, columns - 8);
+  const start = Math.max(0, cursor - (budget - 8));
+  const before = buffer.slice(start, cursor).replace(/\n/g, "\u23CE");
+  const after = buffer.slice(cursor, cursor + 1).replace(/\n/g, "\u23CE");
+  const room = Math.max(0, budget - (start > 0 ? 1 : 0) - before.length - 1);
+  const rest = buffer.slice(cursor + 1, cursor + 1 + room).replace(/\n/g, "\u23CE");
+  return { start, before, after, rest };
+}
+
 // src/commands.ts
 var TUI_COMMANDS = [
   { name: "help", description: "Show available commands", source: "tui" },
@@ -34281,6 +34300,23 @@ function formatTokens(count) {
 // src/app.tsx
 var import_jsx_runtime2 = __toESM(require_jsx_runtime(), 1);
 var SPINNER = ["\u280B", "\u2819", "\u2839", "\u2838", "\u283C", "\u2834", "\u2826", "\u2827", "\u2807", "\u280F"];
+function useTerminalSize() {
+  const [size, setSize] = (0, import_react22.useState)({
+    rows: process.stdout.rows ?? 40,
+    columns: process.stdout.columns ?? 100
+  });
+  (0, import_react22.useEffect)(() => {
+    const update = () => setSize({
+      rows: process.stdout.rows ?? 40,
+      columns: process.stdout.columns ?? 100
+    });
+    process.stdout.on("resize", update);
+    return () => {
+      process.stdout.off("resize", update);
+    };
+  }, []);
+  return size;
+}
 function shortModel(name2, max = 34) {
   return name2.length <= max ? name2 : `${name2.slice(0, max - 1)}\u2026`;
 }
@@ -34480,10 +34516,24 @@ function StatusLine({ store }) {
     /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Box_default, { flexShrink: 1, children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Text, { dimColor: true, wrap: "truncate", children: tokens > 0 ? `${formatTokens(tokens)} tokens \xB7 ${cwd2}` : cwd2 }) })
   ] });
 }
-function Composer({ store, buffer, cursor }) {
+function Composer({ store, buffer, cursor, columns }) {
+  const running = store.status === "running";
+  const lines = buffer.split("\n");
+  const compact = buffer.length > Math.max(160, columns * 2) || lines.length > 6;
+  if (compact) {
+    const preview = compactComposer(buffer, cursor, columns);
+    return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(Box_default, { borderStyle: "round", borderColor: running ? "yellow" : "gray", paddingX: 1, width: "100%", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Text, { color: running ? "yellow" : "green", children: "> " }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(Text, { children: [
+        preview.start > 0 ? "\u2026" : "",
+        preview.before
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Text, { inverse: true, children: preview.after === "" ? " " : preview.after }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Text, { children: preview.rest })
+    ] });
+  }
   const before = buffer.slice(0, cursor);
   const after = buffer.slice(cursor);
-  const running = store.status === "running";
   return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(Box_default, { borderStyle: "round", borderColor: running ? "yellow" : "gray", paddingX: 1, width: "100%", children: [
     /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Text, { color: running ? "yellow" : "green", children: "> " }),
     /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Text, { children: before }),
@@ -34499,9 +34549,10 @@ function scoreItems(items, query) {
     return score === void 0 ? void 0 : { item, score, index };
   }).filter((entry) => entry !== void 0).sort((left, right) => left.score - right.score || left.index - right.index).map((entry) => entry.item);
 }
-function PickerView({ picker, items, index }) {
-  const start = Math.max(0, Math.min(index - 4, items.length - 10));
-  const window2 = items.slice(start, start + 10);
+function PickerView({ picker, items, index, rows }) {
+  const size = Math.max(3, Math.min(10, rows - 16));
+  const start = Math.max(0, Math.min(index - Math.floor(size / 2), items.length - size));
+  const window2 = items.slice(start, start + size);
   return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(Box_default, { flexDirection: "column", borderStyle: "round", borderColor: "cyan", paddingX: 1, marginTop: 1, children: [
     /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(Box_default, { children: [
       /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Text, { bold: true, color: "cyan", children: picker.title }),
@@ -34536,6 +34587,9 @@ function PickerView({ picker, items, index }) {
 }
 function App2({ store, runtime }) {
   const version = (0, import_react22.useSyncExternalStore)(store.subscribe, store.getSnapshot);
+  const { rows, columns } = useTerminalSize();
+  const liveLimit = Math.max(2, Math.min(10, rows - 22));
+  const toolLimit = Math.max(1, Math.min(3, rows - 26));
   const { exit } = use_app_default();
   const [buffer, setBuffer] = (0, import_react22.useState)("");
   const [cursor, setCursor] = (0, import_react22.useState)(0);
@@ -35022,8 +35076,8 @@ ${lines.join("\n")}`, "muted");
       "\u2234 thinking ",
       store.liveReasoning.split("\n").slice(-3).join("\n")
     ] }) }) : null,
-    store.liveText !== "" ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Box_default, { paddingLeft: 1, marginTop: 1, children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Text, { children: store.liveText }) }) : null,
-    store.tools.map((tool) => /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(Box_default, { marginTop: 1, children: [
+    store.liveText !== "" ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Box_default, { paddingLeft: 1, marginTop: 1, children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Text, { children: tailLines(store.liveText, liveLimit, columns) }) }) : null,
+    store.tools.slice(-toolLimit).map((tool) => /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(Box_default, { marginTop: 1, children: [
       /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Spinner, { active: true }),
       /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(Text, { bold: true, children: [
         " ",
@@ -35034,6 +35088,11 @@ ${lines.join("\n")}`, "muted");
         tool.summary
       ] }) : null
     ] }, tool.callId)),
+    store.tools.length > toolLimit ? /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(Text, { dimColor: true, children: [
+      "  \u2026 ",
+      store.tools.length - toolLimit,
+      " more running"
+    ] }) : null,
     store.fatal !== null ? /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(Box_default, { marginTop: 1, flexDirection: "column", children: [
       /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(Text, { color: "red", bold: true, children: [
         "\u2716 ",
@@ -35050,14 +35109,14 @@ ${lines.join("\n")}`, "muted");
         command.description
       ] })
     ] }, command.name)) }) : null,
-    picker !== null ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(PickerView, { picker, items: pickerItems, index: pickerIndex }) : null,
+    picker !== null ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(PickerView, { picker, items: pickerItems, index: pickerIndex, rows }) : null,
     store.approval !== null ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(ApprovalView, { store }) : null,
     store.question !== null ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(QuestionView, { store, onAnswer: (answer) => {
       if (answer === "cancelled") store.answerQuestions({ cancelled: true });
       else store.answerQuestions({ answers: answer });
     } }) : null,
     /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(StatusLine, { store }),
-    showPrompt ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Composer, { store, buffer, cursor }) : null,
+    showPrompt ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Composer, { store, buffer, cursor, columns }) : null,
     /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Box_default, { children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Text, { dimColor: true, children: hint !== "" ? hint : picker !== null ? "picker open" : store.approval !== null ? "approval pending" : "enter send \xB7 / commands \xB7 ctrl+j newline \xB7 esc interrupt \xB7 ctrl+c twice to quit" }) })
   ] });
 }

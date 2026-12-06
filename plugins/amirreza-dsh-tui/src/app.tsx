@@ -3,11 +3,30 @@ import { Box, Text, Static, useApp, useInput } from 'ink'
 import { Markdown } from './markdown.tsx'
 import type { Block, QuestionAsk, QuestionAnswerItem, TuiStore, ToolBlock } from './store.ts'
 import { fuzzyScore, type ModelChoice } from './models.ts'
+import { compactComposer, tailLines } from './limits.ts'
 import { parseSlash, rankCommands } from './commands.ts'
 import { formatDuration, formatTokens, previewOutput } from './tool-format.ts'
 import type { PermissionOption, SessionChoice, TuiRuntime } from './runtime.ts'
 
 const SPINNER = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏']
+
+/** Keep the dynamic area shorter than the terminal so Ink never clears every frame. */
+function useTerminalSize(): { rows: number; columns: number } {
+  const [size, setSize] = useState({
+    rows: process.stdout.rows ?? 40,
+    columns: process.stdout.columns ?? 100,
+  })
+  useEffect(() => {
+    const update = (): void => setSize({
+      rows: process.stdout.rows ?? 40,
+      columns: process.stdout.columns ?? 100,
+    })
+    process.stdout.on('resize', update)
+    return () => { process.stdout.off('resize', update) }
+  }, [])
+  return size
+}
+
 
 function shortModel(name: string, max = 34): string {
   return name.length <= max ? name : `${name.slice(0, max - 1)}…`
@@ -204,14 +223,29 @@ function StatusLine({ store }: { store: TuiStore }): React.ReactElement {
   )
 }
 
-function Composer({ store, buffer, cursor }: {
+function Composer({ store, buffer, cursor, columns }: {
   store: TuiStore
   buffer: string
   cursor: number
+  columns: number
 }): React.ReactElement {
+  const running = store.status === 'running'
+  const lines = buffer.split('\n')
+  const compact = buffer.length > Math.max(160, columns * 2) || lines.length > 6
+  if (compact) {
+    // Keep the composer one visual line tall for a pasted or very long prompt.
+    const preview = compactComposer(buffer, cursor, columns)
+    return (
+      <Box borderStyle="round" borderColor={running ? 'yellow' : 'gray'} paddingX={1} width="100%">
+        <Text color={running ? 'yellow' : 'green'}>{'> '}</Text>
+        <Text>{preview.start > 0 ? '…' : ''}{preview.before}</Text>
+        <Text inverse>{preview.after === '' ? ' ' : preview.after}</Text>
+        <Text>{preview.rest}</Text>
+      </Box>
+    )
+  }
   const before = buffer.slice(0, cursor)
   const after = buffer.slice(cursor)
-  const running = store.status === 'running'
   return (
     <Box borderStyle="round" borderColor={running ? 'yellow' : 'gray'} paddingX={1} width="100%">
       <Text color={running ? 'yellow' : 'green'}>{'> '}</Text>
@@ -258,13 +292,15 @@ function scoreItems(items: readonly PickerItem[], query: string): PickerItem[] {
     .map(entry => entry.item)
 }
 
-function PickerView({ picker, items, index }: {
+function PickerView({ picker, items, index, rows }: {
   picker: PickerState
   items: readonly PickerItem[]
   index: number
+  rows: number
 }): React.ReactElement {
-  const start = Math.max(0, Math.min(index - 4, items.length - 10))
-  const window = items.slice(start, start + 10)
+  const size = Math.max(3, Math.min(10, rows - 16))
+  const start = Math.max(0, Math.min(index - Math.floor(size / 2), items.length - size))
+  const window = items.slice(start, start + size)
   return (
     <Box flexDirection="column" borderStyle="round" borderColor="cyan" paddingX={1} marginTop={1}>
       <Box>
@@ -296,6 +332,9 @@ function PickerView({ picker, items, index }: {
 
 export function App({ store, runtime }: { store: TuiStore; runtime: TuiRuntime }): React.ReactElement {
   const version = useSyncExternalStore(store.subscribe, store.getSnapshot)
+  const { rows, columns } = useTerminalSize()
+  const liveLimit = Math.max(2, Math.min(10, rows - 22))
+  const toolLimit = Math.max(1, Math.min(3, rows - 26))
   const { exit } = useApp()
   const [buffer, setBuffer] = useState('')
   const [cursor, setCursor] = useState(0)
@@ -738,16 +777,19 @@ export function App({ store, runtime }: { store: TuiStore; runtime: TuiRuntime }
       ) : null}
       {store.liveText !== '' ? (
         <Box paddingLeft={1} marginTop={1}>
-          <Text>{store.liveText}</Text>
+          <Text>{tailLines(store.liveText, liveLimit, columns)}</Text>
         </Box>
       ) : null}
-      {store.tools.map(tool => (
+      {store.tools.slice(-toolLimit).map(tool => (
         <Box key={tool.callId} marginTop={1}>
           <Spinner active />
           <Text bold> {tool.name}</Text>
           {tool.summary !== '' ? <Text dimColor> {tool.summary}</Text> : null}
         </Box>
       ))}
+      {store.tools.length > toolLimit ? (
+        <Text dimColor>  … {store.tools.length - toolLimit} more running</Text>
+      ) : null}
       {store.fatal !== null ? (
         <Box marginTop={1} flexDirection="column">
           <Text color="red" bold>✖ {store.fatal}</Text>
@@ -765,7 +807,7 @@ export function App({ store, runtime }: { store: TuiStore; runtime: TuiRuntime }
         </Box>
       ) : null}
       {picker !== null ? (
-        <PickerView picker={picker} items={pickerItems} index={pickerIndex} />
+        <PickerView picker={picker} items={pickerItems} index={pickerIndex} rows={rows} />
       ) : null}
       {store.approval !== null ? <ApprovalView store={store} /> : null}
       {store.question !== null ? (
@@ -775,7 +817,7 @@ export function App({ store, runtime }: { store: TuiStore; runtime: TuiRuntime }
         }} />
       ) : null}
       <StatusLine store={store} />
-      {showPrompt ? <Composer store={store} buffer={buffer} cursor={cursor} /> : null}
+      {showPrompt ? <Composer store={store} buffer={buffer} cursor={cursor} columns={columns} /> : null}
       <Box>
         <Text dimColor>
           {hint !== ''

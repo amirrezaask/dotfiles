@@ -88,6 +88,12 @@ The bundled `lib/index.js` includes Ink and React; the profile only links this p
 
 `profiles/tui/cordis.patch.yml` carries the same `llm-pi-ai` provider table as the personal web profile and defaults the TUI to `hormoz/~deepseek/deepseek-flash-latest`, which resolves from the shared DSH credential store. `/model` lists every configured provider; OpenAI Codex, for example, uses the Codex OAuth store and needs its own successful sign-in. A route without a credential reports the provider's error in the transcript and leaves other routes selectable.
 
+## Long sessions
+
+The live assistant tail is capped to the terminal height and clipped to its width, so a long reply cannot force Ink to clear and rewrite the full screen on every frame; the complete message is still committed to `<Static>` at the end. A pasted or very long prompt collapses to one caret-centered line. Resume replays the newest 160 blocks.
+
+After `npm ci` in this package, `npm run demo` renders the real Ink tree with synthetic history and no model calls. Scenarios are `history` (default), `stream`, `tools`, `input`, and `short`; `MOCK_HISTORY`, `MOCK_LINES`, and `MOCK_HOLD` scale the fixture.
+
 ## Known limitations
 
 - No image rendering; image tool results show as text.
