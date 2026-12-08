@@ -1,6 +1,6 @@
 # Amirreza’s DeepSeek Harness setup
 
-This repo is a collection of DeepSeek Harness profiles and reusable plugins. The `agent-board` profile replaces the entire DSH window with a full-window Kanban board for agents. The `amirreza-web` profile keeps the normal conversation UI with Core UI, Core Animations, Codex Usage, Session Spotlight, the custom left sidebar, a Monaco sidebar editor, and whole-interface desktop zoom. Both use the Web template, which shares its UI bundle with Desktop. The repo does not sync changes made in the running app back to Git.
+This repo is a collection of DeepSeek Harness profiles and reusable plugins. The `agent-board` profile replaces the entire DSH window with a full-window Kanban board for agents. The `web` profile keeps the normal conversation UI with Core UI, Core Animations, Codex Usage, Session Spotlight, the custom left sidebar, a Monaco sidebar editor, and whole-interface desktop zoom. Both use the Web template, which shares its UI bundle with Desktop. The repo does not sync changes made in the running app back to Git.
 
 ## Install into Desktop (optional)
 
@@ -11,7 +11,7 @@ npm ci
 npm run restore:desktop
 ```
 
-The shortcut restores the saved `amirreza-web` profile to the built-in `desktop` target; it is equivalent to `npm run restore -- amirreza-web --target desktop --override`. `npm run restore:web` restores the same profile to the built-in `web` target. To install the full-window agent board instead, quit DeepSeek Harness and run `npm run restore:agent-board` (or `npm run restore -- agent-board --target desktop --override`).
+The shortcut restores the saved `web` profile to the built-in `desktop` target; it is equivalent to `npm run restore -- web --target desktop --override`. `npm run restore:web` restores the same profile to the built-in `web` target. To install the full-window agent board instead, quit DeepSeek Harness and run `npm run restore:agent-board` (or `npm run restore -- agent-board --target desktop --override`).
 
 Fully quit DeepSeek Harness Desktop before restoring `desktop`, and run the command in an external terminal. No Plugins UI or first launch is needed. Start Desktop again after the command succeeds. The plugin bundles are linked to this checkout; keep it in place, or rerun the restore from its new location.
 
@@ -22,7 +22,7 @@ The personal profile intentionally preserves the current **full-access, no-appro
 ## Preview without touching Desktop
 
 ```sh
-npm run preview -- amirreza-web
+npm run preview -- web
 npm run preview -- agent-board
 ```
 
@@ -33,13 +33,13 @@ The preview doesn’t read the live profile or copy its credentials. It is not a
 ## Keep a separate profile
 
 ```sh
-npm run restore -- amirreza-web --target try-ui
+npm run restore -- web --target try-ui
 dsh --profile try-ui
 ```
 
-Omit `--target` to install using the saved name (`amirreza-web`). A custom target uses the Web template as its base and does not replace the macOS app’s profile.
+Omit `--target` to install using the saved name (`web`). A custom target uses the Web template as its base and does not replace the macOS app’s profile.
 
-To save a new profile in Git, copy `profiles/amirreza-web` to a new lowercase name under `profiles/`. Its `profile.json` specifies a DSH template and the plugin directory names from `plugins/` in load order. Keep only that profile’s settings in `cordis.patch.yml` (use `[]` for no overrides). A built-in target must match the saved template; `desktop` accepts Web-based setups.
+To save a new profile in Git, copy `profiles/web` to a new lowercase name under `profiles/`. Its `profile.json` specifies a DSH template and the plugin directory names from `plugins/` in load order. Keep only that profile’s settings in `cordis.patch.yml` (use `[]` for no overrides). A built-in target must match the saved template; `desktop` accepts Web-based setups.
 
 The Session Spotlight snapshot is based on commit `75eb9d0bafd61808667d7cd017860990c6b27c41` and uses Core UI locally. Restoring links the ready-to-use bundles; it does not build them or run their tests.
 

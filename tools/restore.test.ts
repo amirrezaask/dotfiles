@@ -14,7 +14,7 @@ import { join, resolve } from "node:path";
 import { test } from "node:test";
 
 const root = resolve(import.meta.dirname, "..");
-const saved = "amirreza-web";
+const saved = "web";
 const patch = "cordis.patch.yml";
 const savedPatch = readFileSync(join(root, "profiles", saved, patch), "utf8");
 
@@ -55,7 +55,7 @@ test("restores an experiment under a custom name without touching Desktop", () =
 test("installs the personal setup as an independent named profile", () => {
   using home = mkdtempDisposableSync(join(tmpdir(), "amirreza-dsh-"));
 
-  assertSuccess(run(home.path, saved));
+  assertSuccess(run(home.path, saved, "--override"));
 
   const profiles = join(home.path, "profiles");
 
