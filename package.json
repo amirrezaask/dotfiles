@@ -4,8 +4,8 @@
   "type": "module",
   "scripts": {
     "restore": "node tools/restore.ts",
-    "restore:desktop": "node tools/restore.ts amirreza-web --target desktop --override",
-    "restore:web": "node tools/restore.ts amirreza-web --target web --override",
+    "restore:desktop": "node tools/restore.ts web --target desktop --override",
+    "restore:web": "node tools/restore.ts web --target web --override",
     "restore:agent-board": "node tools/restore.ts agent-board --target desktop --override",
     "preview": "node tools/preview.ts",
     "test": "node --test tools/*.test.ts",
