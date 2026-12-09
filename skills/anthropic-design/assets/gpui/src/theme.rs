@@ -113,52 +113,52 @@ impl Theme {
             text: ink(0.9, 0.93),
             text_secondary: ink(0.6, 0.57),
             text_muted: ink(0.47, 0.4),
-            text_danger: pick(0xa42528, 0xf17778),
+            text_danger: pick(0xa42528, 0xfa8080),
             border: ink(0.08, 0.04),
             border_line: ink(0.12, 0.12),
             fill_primary: pick(0x191919, 0xefefef),
             fill_primary_hover: pick(0x3c3c3c, 0xd7d7d7),
             on_primary: pick(0xffffff, 0x191919),
             fill_secondary: ink(0.05, 0.15),
-            fill_secondary_hover: ink(0.08, 0.22),
-            fill_hover: ink(0.05, 0.08),
+            fill_secondary_hover: ink(0.075, 0.216),
+            fill_hover: ink(0.05, 0.075),
             fill_selected: ink(0.1, 0.15),
-            fill_card: ink(0.04, 0.03),
+            fill_card: ink(0.035, 0.03),
             fill_user_message: ink(0.05, 0.05),
-            fill_brand: hex(0xc6613f),
+            fill_brand: hex(0xba5b3c),
             fill_brand_hover: hex(0xd97757),
             on_brand: hex(0xffffff),
         }
     }
 
-    /// Warm slate ramp. The dark half is derived from the ramp.
+    /// Warm slate ramp, shipped anthropic.com/claude.com semantics. Dark
+    /// values are the sites' shipped dark-section theme, not derived.
     fn brand(dark: bool) -> Self {
         let pick = |light: u32, dark_hex: u32| hex(if dark { dark_hex } else { light });
 
         Self {
             dark,
             surface_0: pick(0xf5f4ed, 0x1f1e1d),
-            surface_1: pick(0xfaf9f5, 0x262624),
+            surface_1: pick(0xfaf9f5, 0x141413),
             surface_2: pick(0xffffff, 0x30302e),
             surface_popover: pick(0xffffff, 0x30302e),
             text: pick(0x141413, 0xfaf9f5),
-            text_secondary: pick(0x5e5d59, 0xc2c0b6),
-            text_muted: pick(0x73726c, 0x9c9a92),
+            text_secondary: pick(0x30302e, 0xb0aea5),
+            text_muted: pick(0x5e5d59, 0x87867f),
             text_danger: pick(0xbf4d43, 0xe8a083),
-            border: pick(0xe8e6dc, 0x3d3d3a),
-            border_line: pick(0xdedcd1, 0x4d4c48),
+            border: pick(0xf0eee6, 0x3d3d3a),
+            border_line: pick(0xdedcd1, 0x3d3d3a),
             fill_primary: pick(0x141413, 0xfaf9f5),
-            fill_primary_hover: pick(0x3d3d3a, 0xe8e6dc),
+            fill_primary_hover: pick(0x3d3d3a, 0xf0eee6),
             on_primary: pick(0xfaf9f5, 0x141413),
-            fill_secondary: pick(0xf0eee6, 0x3d3d3a),
-            fill_secondary_hover: pick(0xe8e6dc, 0x4d4c48),
-            // Dark hover is translucent ivory so it never matches surface 2.
-            fill_hover: if dark { rgba(0xfaf9f514).into() } else { hex(0xf0eee6) },
+            fill_secondary: pick(0xe8e6dc, 0x30302e),
+            fill_secondary_hover: pick(0xd1cfc5, 0x3d3d3a),
+            fill_hover: pick(0xf0eee6, 0x262624),
             fill_selected: pick(0xe8e6dc, 0x3d3d3a),
             fill_card: pick(0xf5f4ed, 0x30302e),
             fill_user_message: pick(0xf0eee6, 0x30302e),
-            fill_brand: hex(0xc6613f),
-            fill_brand_hover: hex(0xd97757),
+            fill_brand: hex(0xd97757),
+            fill_brand_hover: hex(0xc6613f),
             on_brand: hex(0xffffff),
         }
     }

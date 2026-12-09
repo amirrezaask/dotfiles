@@ -4,54 +4,72 @@
  *
  * Mode:     follows the OS; force with data-mode="light" | "dark" on any element.
  * Register: product (neutral, default) or data-register="brand" (warm paper).
+ *
+ * Product values are the shipped Claude desktop theme (app 6.28899.6,
+ * data-cds-fizzy-lake) resolved in Chrome on 2026-12-10. Brand values are the
+ * shipped anthropic.com / claude.com semantic tokens from the same day.
  */
 
 :root {
   color-scheme: light dark;
 
-  /* Surfaces: each step is one level of elevation. */
+  /* Surfaces: each step is one level of elevation. Page ground is Surface 1. */
   --ad-surface-0: light-dark(#f9f9f9, #0b0b0b);
   --ad-surface-1: light-dark(#ffffff, #191919);
   --ad-surface-2: light-dark(#ffffff, #1f1f1f);
+  --ad-surface-3: light-dark(#ffffff, #1f1f1f);
   --ad-surface-popover: light-dark(#ffffff, #303030);
+  --ad-page-bg: var(--ad-surface-1);
+  --ad-sidebar-bg: light-dark(#fafafa, #1f1f1f);
 
-  /* Text: one ink at four opacities. */
+  /* Text: one ink at four opacities. Disabled sits on the neutral ramp. */
   --ad-text: light-dark(rgb(0 0 0 / 0.9), rgb(255 255 255 / 0.93));
   --ad-text-secondary: light-dark(rgb(0 0 0 / 0.6), rgb(255 255 255 / 0.57));
   --ad-text-muted: light-dark(rgb(0 0 0 / 0.47), rgb(255 255 255 / 0.4));
-  --ad-text-disabled: light-dark(rgb(0 0 0 / 0.35), rgb(255 255 255 / 0.35));
+  --ad-text-disabled: light-dark(rgb(11 11 11 / 0.35), rgb(255 255 255 / 0.35));
 
   /* Lines. */
   --ad-border: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.04));
   --ad-border-line: light-dark(rgb(0 0 0 / 0.12), rgb(255 255 255 / 0.12));
-  --ad-border-strong: light-dark(rgb(0 0 0 / 0.2), rgb(255 255 255 / 0.2));
+  --ad-border-line-muted: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.1));
+  --ad-border-strong: light-dark(rgb(11 11 11 / 0.2), rgb(255 255 255 / 0.2));
+  --ad-border-stronger: light-dark(rgb(11 11 11 / 0.4), rgb(255 255 255 / 0.4));
 
   /* Fills. */
   --ad-fill-primary: light-dark(#191919, #efefef);
   --ad-fill-primary-hover: light-dark(#3c3c3c, #d7d7d7);
   --ad-on-primary: light-dark(#ffffff, #191919);
+  --ad-fill-primary-layer: light-dark(rgb(255 255 255 / 0.15), rgb(0 0 0 / 0.1));
   --ad-fill-secondary: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.15));
-  --ad-fill-secondary-hover: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.22));
-  --ad-fill-hover: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.08));
+  --ad-fill-secondary-hover: light-dark(rgb(0 0 0 / 0.075), rgb(255 255 255 / 0.216));
+  --ad-fill-hover: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.075));
   --ad-fill-selected: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.15));
-  --ad-fill-card: light-dark(rgb(0 0 0 / 0.04), rgb(255 255 255 / 0.03));
+  --ad-fill-card: light-dark(rgb(0 0 0 / 0.035), rgb(255 255 255 / 0.03));
+  --ad-fill-card-hover: light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.05));
   --ad-fill-field: light-dark(rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.05));
-  --ad-fill-control: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.1));
+  --ad-fill-control: light-dark(rgb(11 11 11 / 0.1), rgb(255 255 255 / 0.1));
+  --ad-fill-control-hover: light-dark(rgb(11 11 11 / 0.2), rgb(255 255 255 / 0.2));
   --ad-fill-user-message: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.05));
 
-  /* Brand and status. */
+  /* Brand and status. Clay pairings are register-specific; see tokens.md. */
   --ad-clay: #d97757;
-  --ad-fill-brand: #c6613f;
+  --ad-clay-emphasized: #ba5b3c;
+  --ad-fill-brand: #ba5b3c;
   --ad-fill-brand-hover: #d97757;
+  --ad-fill-brand-icon-only: #c6613f;
   --ad-on-brand: #ffffff;
   --ad-accent: #257de0;
   --ad-accent-hover: #2171ca;
   --ad-text-accent: light-dark(#1757ac, #6aabf1);
   --ad-fill-danger: light-dark(#c83839, #dc3c3d);
-  --ad-text-danger: light-dark(#a42528, #f17778);
+  --ad-fill-danger-hover: light-dark(#b43233, #c63637);
+  --ad-on-danger: #ffffff;
+  --ad-text-danger: light-dark(#a42528, #fa8080);
   --ad-fill-success: #10a122;
+  --ad-fill-success-hover: #0e911f;
   --ad-text-success: light-dark(#006c10, #53c556);
   --ad-fill-warning: #fbb315;
+  --ad-fill-warning-hover: #e2a113;
   --ad-on-warning: #442800;
   --ad-text-warning: light-dark(#895902, #e49c06);
 
@@ -167,36 +185,46 @@
 }
 
 /*
- * Brand register: warm paper. Same roles, values from the slate ramp. The dark
- * half is derived from the ramp; anthropic.com itself is a light site.
+ * Brand register: warm paper, from the shipped anthropic.com and claude.com
+ * semantic tokens. Surface steps are background primary/secondary/tertiary;
+ * text steps are foreground primary/secondary/tertiary/quaternary. Hover
+ * steps marked derived step one ramp stop from the measured role.
  */
 [data-register="brand"] {
   --ad-surface-0: light-dark(#f5f4ed, #1f1e1d);
-  --ad-surface-1: light-dark(#faf9f5, #262624);
+  --ad-surface-1: light-dark(#faf9f5, #141413);
   --ad-surface-2: light-dark(#ffffff, #30302e);
+  --ad-surface-3: light-dark(#ffffff, #30302e);
   --ad-surface-popover: light-dark(#ffffff, #30302e);
+  --ad-sidebar-bg: light-dark(#f5f4ed, #1f1e1d);
 
   --ad-text: light-dark(#141413, #faf9f5);
-  --ad-text-secondary: light-dark(#5e5d59, #c2c0b6);
-  --ad-text-muted: light-dark(#73726c, #9c9a92);
-  --ad-text-disabled: light-dark(#b0aea5, #73726c);
+  --ad-text-secondary: light-dark(#30302e, #b0aea5);
+  --ad-text-muted: light-dark(#5e5d59, #87867f);
+  --ad-text-disabled: light-dark(#87867f, #5e5d59);
 
-  --ad-border: light-dark(#e8e6dc, #3d3d3a);
-  --ad-border-line: light-dark(#dedcd1, #4d4c48);
-  --ad-border-strong: light-dark(#d1cfc5, #5e5d59);
+  --ad-border: light-dark(#f0eee6, #3d3d3a);
+  --ad-border-line: light-dark(#dedcd1, #3d3d3a);
+  --ad-border-line-muted: light-dark(#e8e6dc, #262624);
+  --ad-border-strong: light-dark(#c2c0b6, #3d3d3a);
+  --ad-border-stronger: light-dark(#b0aea5, #4d4c48);
 
   --ad-fill-primary: light-dark(#141413, #faf9f5);
-  --ad-fill-primary-hover: light-dark(#3d3d3a, #e8e6dc);
+  --ad-fill-primary-hover: light-dark(#3d3d3a, #f0eee6);
   --ad-on-primary: light-dark(#faf9f5, #141413);
-  --ad-fill-secondary: light-dark(#f0eee6, #3d3d3a);
-  --ad-fill-secondary-hover: light-dark(#e8e6dc, #4d4c48);
-  /* Dark hover is translucent ivory so it never matches the raised surface. */
-  --ad-fill-hover: light-dark(#f0eee6, rgb(250 249 245 / 0.08));
-  --ad-fill-selected: light-dark(#e8e6dc, #3d3d3a);
+  --ad-fill-secondary: light-dark(#e8e6dc, #30302e);
+  --ad-fill-secondary-hover: light-dark(#d1cfc5, #3d3d3a);
+  --ad-fill-hover: light-dark(#f0eee6, #262624);
+  --ad-fill-selected: light-dark(#e8e6dc, #30302e);
   --ad-fill-card: light-dark(#f5f4ed, #30302e);
   --ad-fill-field: light-dark(#ffffff, #30302e);
   --ad-fill-control: light-dark(#e8e6dc, #4d4c48);
   --ad-fill-user-message: light-dark(#f0eee6, #30302e);
+
+  /* Brand clay darkens on hover here, the opposite direction from product. */
+  --ad-fill-brand: #d97757;
+  --ad-fill-brand-hover: #c6613f;
+  --ad-clay-emphasized: #c46849;
 
   --ad-accent: #2c84db;
   --ad-accent-hover: #2171ca;

@@ -17,17 +17,18 @@ html.dd-anthropic-theme,
   --muted-foreground: var(--anthropic-text-muted);
   --accent: var(--anthropic-fill-hover);
   --accent-foreground: var(--foreground);
-  --destructive: light-dark(#ae292d, #ff8e88);
-  --destructive-foreground: light-dark(#ffffff, #421014);
+  --destructive: var(--anthropic-fill-danger);
+  --destructive-foreground: var(--anthropic-on-danger);
   --border: var(--anthropic-border-line);
   --input: var(--anthropic-border-strong);
   --ring: var(--anthropic-accent);
-  --chart-1: light-dark(#a4492e, #efa386);
-  --chart-2: light-dark(#1757ac, #8fbaf0);
-  --chart-3: light-dark(#356954, #81c5a5);
-  --chart-4: light-dark(#785328, #eac37f);
-  --chart-5: light-dark(#675086, #c8b3e4);
-  --sidebar: var(--anthropic-surface-0);
+  /* Charts reuse the measured tint text pairs (clay, accent, success, warning, pro). */
+  --chart-1: light-dark(#ba5b3c, #d97757);
+  --chart-2: light-dark(#1757ac, #6aabf1);
+  --chart-3: light-dark(#006c10, #53c556);
+  --chart-4: light-dark(#895902, #e49c06);
+  --chart-5: light-dark(#5437b8, #a89af0);
+  --sidebar: var(--anthropic-sidebar-bg);
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
@@ -70,30 +71,55 @@ html.dd-anthropic-theme[data-anthropic-mode="dark"] {
     --anthropic-surface-0: light-dark(#f9f9f9, #0b0b0b);
     --anthropic-surface-1: light-dark(#ffffff, #191919);
     --anthropic-surface-2: light-dark(#ffffff, #1f1f1f);
+    --anthropic-surface-3: light-dark(#ffffff, #1f1f1f);
     --anthropic-surface-popover: light-dark(#ffffff, #303030);
-    --anthropic-page: var(--anthropic-surface-0);
+    --anthropic-page: var(--anthropic-surface-1);
+    --anthropic-sidebar-bg: light-dark(#fafafa, #1f1f1f);
 
     --anthropic-text: light-dark(rgb(0 0 0 / 0.9), rgb(255 255 255 / 0.93));
     --anthropic-text-secondary: light-dark(rgb(0 0 0 / 0.6), rgb(255 255 255 / 0.57));
-    --anthropic-text-muted: light-dark(rgb(0 0 0 / 0.6), rgb(255 255 255 / 0.5));
+    --anthropic-text-muted: light-dark(rgb(0 0 0 / 0.47), rgb(255 255 255 / 0.4));
+    --anthropic-text-disabled: light-dark(rgb(11 11 11 / 0.35), rgb(255 255 255 / 0.35));
 
-    --anthropic-border: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.06));
+    --anthropic-border: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.04));
     --anthropic-border-line: light-dark(rgb(0 0 0 / 0.12), rgb(255 255 255 / 0.12));
-    --anthropic-border-strong: light-dark(rgb(0 0 0 / 0.2), rgb(255 255 255 / 0.2));
+    --anthropic-border-line-muted: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.1));
+    --anthropic-border-strong: light-dark(rgb(11 11 11 / 0.2), rgb(255 255 255 / 0.2));
+    --anthropic-border-stronger: light-dark(rgb(11 11 11 / 0.4), rgb(255 255 255 / 0.4));
 
     --anthropic-fill-primary: light-dark(#191919, #efefef);
     --anthropic-fill-primary-hover: light-dark(#3c3c3c, #d7d7d7);
     --anthropic-on-primary: light-dark(#ffffff, #191919);
     --anthropic-fill-secondary: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.15));
-    --anthropic-fill-secondary-hover: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.22));
-    --anthropic-fill-hover: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.08));
+    --anthropic-fill-secondary-hover: light-dark(rgb(0 0 0 / 0.075), rgb(255 255 255 / 0.216));
+    --anthropic-fill-hover: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.075));
+    --anthropic-fill-selected: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.15));
+    --anthropic-fill-card: light-dark(rgb(0 0 0 / 0.035), rgb(255 255 255 / 0.03));
+    --anthropic-fill-card-hover: light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.05));
     --anthropic-fill-field: light-dark(rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.05));
-    --anthropic-fill-danger: light-dark(#b92b2d, #c03234);
+    --anthropic-fill-control: light-dark(rgb(11 11 11 / 0.1), rgb(255 255 255 / 0.1));
+    --anthropic-fill-user-message: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.05));
+    --anthropic-fill-danger: light-dark(#c83839, #dc3c3d);
+    --anthropic-fill-danger-hover: light-dark(#b43233, #c63637);
     --anthropic-on-danger: #ffffff;
-    --anthropic-fill-brand: #a4492e;
-    --anthropic-fill-brand-hover: #b55335;
+    --anthropic-text-danger: light-dark(#a42528, #fa8080);
+    --anthropic-fill-success: #10a122;
+    --anthropic-text-success: light-dark(#006c10, #53c556);
+    --anthropic-fill-warning: #fbb315;
+    --anthropic-on-warning: #442800;
+    --anthropic-text-warning: light-dark(#895902, #e49c06);
+    --anthropic-clay: #d97757;
+    --anthropic-clay-emphasized: #ba5b3c;
+    --anthropic-fill-brand: #ba5b3c;
+    --anthropic-fill-brand-hover: #d97757;
+    --anthropic-fill-brand-icon-only: #c6613f;
     --anthropic-on-brand: #ffffff;
-    --anthropic-accent: light-dark(#1757ac, #6aabf1);
+    --anthropic-accent: #257de0;
+    --anthropic-accent-hover: #2171ca;
+    --anthropic-text-accent: light-dark(#1757ac, #6aabf1);
+    --anthropic-tooltip-bg: light-dark(#0b0b0b, #303030);
+    --anthropic-tooltip-fg: light-dark(#ffffff, rgb(255 255 255 / 0.93));
+    --anthropic-backdrop: light-dark(rgb(0 0 0 / 0.4), rgb(0 0 0 / 0.5));
 
     --anthropic-font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     --anthropic-font-serif: ui-serif, Georgia, Cambria, "Times New Roman", serif;
@@ -108,7 +134,7 @@ html.dd-anthropic-theme[data-anthropic-mode="dark"] {
     --anthropic-shadow-card:
       inset 0 0 0 1px light-dark(transparent, rgb(255 255 255 / 0.06)),
       0 0 0 1px light-dark(rgb(0 0 0 / 0.06), transparent),
-      0 4px 24px light-dark(rgb(0 0 0 / 0.04), rgb(0 0 0 / 0.12));
+      0 4px 24px light-dark(rgb(0 0 0 / 0.04), rgb(0 0 0 / 0.08));
   }
 
   .dd-anthropic-theme {
@@ -131,27 +157,45 @@ html.dd-anthropic-theme[data-anthropic-mode="dark"] {
 
   :where(.dd-anthropic-theme[data-anthropic-register="brand"]) {
     --anthropic-surface-0: light-dark(#f5f4ed, #1f1e1d);
-    --anthropic-surface-1: light-dark(#faf9f5, #262624);
+    --anthropic-surface-1: light-dark(#faf9f5, #141413);
     --anthropic-surface-2: light-dark(#ffffff, #30302e);
+    --anthropic-surface-3: light-dark(#ffffff, #30302e);
     --anthropic-surface-popover: light-dark(#ffffff, #30302e);
     --anthropic-page: var(--anthropic-surface-1);
+    --anthropic-sidebar-bg: light-dark(#f5f4ed, #1f1e1d);
 
     --anthropic-text: light-dark(#141413, #faf9f5);
-    --anthropic-text-secondary: light-dark(#5e5d59, #c2c0b6);
-    --anthropic-text-muted: light-dark(#6f6e65, #9d9b91);
+    --anthropic-text-secondary: light-dark(#30302e, #b0aea5);
+    --anthropic-text-muted: light-dark(#5e5d59, #87867f);
+    --anthropic-text-disabled: light-dark(#87867f, #5e5d59);
 
-    --anthropic-border: light-dark(rgb(20 20 19 / 0.08), rgb(250 249 245 / 0.06));
-    --anthropic-border-line: light-dark(rgb(20 20 19 / 0.12), rgb(250 249 245 / 0.12));
-    --anthropic-border-strong: light-dark(rgb(20 20 19 / 0.2), rgb(250 249 245 / 0.2));
+    --anthropic-border: light-dark(#f0eee6, #3d3d3a);
+    --anthropic-border-line: light-dark(#dedcd1, #3d3d3a);
+    --anthropic-border-line-muted: light-dark(#e8e6dc, #262624);
+    --anthropic-border-strong: light-dark(#c2c0b6, #3d3d3a);
+    --anthropic-border-stronger: light-dark(#b0aea5, #4d4c48);
 
-    --anthropic-fill-primary: light-dark(#191919, #faf9f5);
-    --anthropic-fill-primary-hover: light-dark(#3c3c3c, #e1dfd5);
-    --anthropic-on-primary: light-dark(#ffffff, #262624);
-    --anthropic-fill-secondary: light-dark(rgb(20 20 19 / 0.05), rgb(250 249 245 / 0.12));
-    --anthropic-fill-secondary-hover: light-dark(rgb(20 20 19 / 0.08), rgb(250 249 245 / 0.18));
-    --anthropic-fill-hover: light-dark(rgb(20 20 19 / 0.05), rgb(250 249 245 / 0.08));
-    --anthropic-fill-field: light-dark(rgb(255 255 255 / 0.7), rgb(250 249 245 / 0.05));
-    --anthropic-accent: light-dark(#1757ac, #8fbaf0);
+    --anthropic-fill-primary: light-dark(#141413, #faf9f5);
+    --anthropic-fill-primary-hover: light-dark(#3d3d3a, #f0eee6);
+    --anthropic-on-primary: light-dark(#faf9f5, #141413);
+    --anthropic-fill-secondary: light-dark(#e8e6dc, #30302e);
+    --anthropic-fill-secondary-hover: light-dark(#d1cfc5, #3d3d3a);
+    --anthropic-fill-hover: light-dark(#f0eee6, #262624);
+    --anthropic-fill-selected: light-dark(#e8e6dc, #30302e);
+    --anthropic-fill-card: light-dark(#f5f4ed, #30302e);
+    --anthropic-fill-card-hover: light-dark(#f0eee6, #3d3d3a);
+    --anthropic-fill-field: light-dark(#ffffff, #30302e);
+    --anthropic-fill-control: light-dark(#e8e6dc, #4d4c48);
+    --anthropic-fill-user-message: light-dark(#f0eee6, #30302e);
+    --anthropic-fill-brand: #d97757;
+    --anthropic-fill-brand-hover: #c6613f;
+    --anthropic-clay-emphasized: #c46849;
+    --anthropic-fill-danger: #bf4d43;
+    --anthropic-text-danger: light-dark(#bf4d43, #e8a083);
+    --anthropic-accent: #2c84db;
+    --anthropic-text-accent: light-dark(#184f95, #90c3f6);
+    --anthropic-tooltip-bg: light-dark(#141413, #3d3d3a);
+    --anthropic-tooltip-fg: #faf9f5;
   }
 
   .dd-anthropic-button {

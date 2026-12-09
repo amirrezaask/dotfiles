@@ -26,7 +26,7 @@ one step.
 | Primary | fill primary | fill primary hover | on primary | The one main action in a view |
 | Secondary | fill secondary | fill secondary hover | text | Everything else that needs to look like a button |
 | Ghost | none | fill ghost hover | text secondary, text on hover | Toolbars, message actions, dense rows |
-| Brand | `#c6613f` | `#d97757` | white | One call to action on a brand surface |
+| Brand | fill brand, `#ba5b3c` | fill brand hover, `#d97757` | white | One clay call to action (product) |
 | Danger | fill danger | darker step | white | Confirming a destructive action, never the trigger |
 
 Icon-only buttons are square at the control height with the same radius. On desktop
@@ -62,7 +62,7 @@ focused; a persistent blue outline would be the loudest thing on screen.
 | Property | Value |
 | --- | --- |
 | Width | 288† |
-| Surface | Surface 0, no divider against the window edge |
+| Surface | Sidebar `#fafafa` (light) / `#1f1f1f` (dark), no divider against the window edge |
 | Row height | 32† (compact 26†) |
 | Row text | 14† / 20, text secondary, one line with ellipsis |
 | Row radius | 6† |
@@ -145,7 +145,7 @@ matching status text color, never a solid saturated block.
 
 ## Switch and checkbox
 
-Both are 20† high. The switch track is ink 20% (light) or 10% (dark)† and becomes
+Both are 20† high. The switch track is `fill control` and becomes
 `fill primary` when on; the knob is white. A checkbox is a 6-radius box with a
 `border strong` ring that fills with `fill primary` and shows an `on primary` check.
 On and off are ink, not blue or green: the state is clear from the shape.

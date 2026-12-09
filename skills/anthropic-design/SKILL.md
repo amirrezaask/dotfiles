@@ -15,7 +15,7 @@ because mixing them is the most common way to miss the look.
 | | Product register | Brand register |
 | --- | --- | --- |
 | Where it lives | Claude desktop, claude.ai, tools you work in for hours | anthropic.com, docs, reports, landing and reading pages |
-| Ground | Neutral gray, `#f9f9f9` / `#0b0b0b` | Warm paper, `#faf9f5` / `#262624` |
+| Ground | Neutral gray: `#f9f9f9` ground, `#ffffff` page / `#0b0b0b`, `#191919` | Warm paper, `#faf9f5` / `#141413` |
 | Ink | Black or white at an opacity | Warm slate `#141413` ramp |
 | Type | 14px Sans chrome, Serif only for Claude's voice | 16px body, Serif headings throughout |
 | Density | 28px controls, 32px rows | Generous: 48px+ between sections |
@@ -28,8 +28,8 @@ it is unclear which they mean, ask; do not blend.
 ## Rules
 
 1. **One ink, layered.** Text, dividers and quiet fills are the same ink at
-   different opacities (90, 60, 47 percent for text; 8 to 12 for lines; 5 to 10 for
-   fills). They stay correct on every surface, and hierarchy comes from opacity
+   different opacities (90, 60, 47 percent for text; 4 to 12 for lines; 3.5 to 10
+   for fills). They stay correct on every surface, and hierarchy comes from opacity
    before it comes from size or weight. Do not introduce a gray hex per use.
 2. **Elevation is surface + ring + soft shadow.** A raised thing is one surface
    step lighter, has a 1px hairline ring, and casts a wide, faint two-layer shadow.
@@ -95,8 +95,9 @@ These are the tells that a screen only resembles the language:
   (see the tokens reference), and do not bundle them into something you distribute.
 - The language is the system, not the marks. Do not use Anthropic's logos or the
   Claude spark, and do not present a product as made by Anthropic.
-- Values were measured on 2026-11-12 and shift between releases. When exactness
-  matters, re-measure from the shipped stylesheet instead of trusting a number here.
+- Values were measured on 2026-12-10 from Claude.app 6.28899.6, anthropic.com,
+  and claude.com shipped CSS, and shift between releases. When exactness matters,
+  re-measure from the shipped stylesheet instead of trusting a number here.
 
 ## References
 

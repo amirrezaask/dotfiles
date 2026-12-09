@@ -1,25 +1,85 @@
 {
   "manifest_version": 3,
   "name": "Anthropic Dark",
-  "version": "1.1.0",
-  "description": "A Claude desktop-inspired designDNA theme for Chrome with warm charcoal surfaces and soft ivory text.",
+  "version": "1.2.0",
+  "description": "Exact Claude desktop product palette for Chrome: #1f1f1f sidebar frame, #191919 page and toolbar, #0b0b0b ground. Measured from Claude.app 6.28899.6.",
   "theme": {
     "colors": {
-      "frame": [31, 30, 29],
-      "frame_inactive": [20, 20, 19],
-      "background_tab": [31, 30, 29],
-      "background_tab_inactive": [20, 20, 19],
-      "tab_background_text": [194, 192, 182],
-      "tab_background_text_inactive": [176, 174, 165],
-      "tab_text": [250, 249, 245],
-      "toolbar": [38, 38, 36],
-      "toolbar_text": [250, 249, 245],
-      "toolbar_button_icon": [194, 192, 182],
-      "bookmark_text": [194, 192, 182],
-      "omnibox_background": [48, 48, 46],
-      "omnibox_text": [250, 249, 245],
-      "ntp_background": [38, 38, 36],
-      "ntp_text": [250, 249, 245]
+      "frame": [
+        31,
+        31,
+        31
+      ],
+      "frame_inactive": [
+        11,
+        11,
+        11
+      ],
+      "background_tab": [
+        25,
+        25,
+        25
+      ],
+      "background_tab_inactive": [
+        11,
+        11,
+        11
+      ],
+      "tab_background_text": [
+        150,
+        150,
+        150
+      ],
+      "tab_background_text_inactive": [
+        109,
+        109,
+        109
+      ],
+      "tab_text": [
+        239,
+        239,
+        239
+      ],
+      "toolbar": [
+        25,
+        25,
+        25
+      ],
+      "toolbar_text": [
+        239,
+        239,
+        239
+      ],
+      "toolbar_button_icon": [
+        156,
+        156,
+        156
+      ],
+      "bookmark_text": [
+        156,
+        156,
+        156
+      ],
+      "omnibox_background": [
+        31,
+        31,
+        31
+      ],
+      "omnibox_text": [
+        239,
+        239,
+        239
+      ],
+      "ntp_background": [
+        25,
+        25,
+        25
+      ],
+      "ntp_text": [
+        239,
+        239,
+        239
+      ]
     }
   }
 }

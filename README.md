@@ -77,7 +77,7 @@ The full bundle also includes `AnthropicTheme`, `AnthropicButton`, `AnthropicTex
 
 ## Rex Terminal
 
-[Anthropic Light](themes/rex/Anthropic%20Light) and [Anthropic Dark](themes/rex/Anthropic%20Dark) carry the warm brand palette into Rex, with ivory and charcoal backgrounds, a clay cursor, and 16 ANSI colors per theme.
+[Anthropic Light](themes/rex/Anthropic%20Light) and [Anthropic Dark](themes/rex/Anthropic%20Dark) carry the exact Claude desktop product palette into Rex: neutral ground backgrounds (`#f9f9f9` / `#0b0b0b`), a clay-emphasized/clay cursor (`#ba5b3c` / `#d97757`), and 16 ANSI colors mapped from the measured Claude status roles and gray/blue/green ramps (see [tokens](skills/anthropic-design/references/tokens.md)).
 
 In Rex, go to **Settings → Themes → Import Theme** and import both files. Choose **Anthropic Light** under **Light Mode** and **Anthropic Dark** under **Dark Mode**. The files use the Ghostty theme format supported by Rex. [Rex theme settings](https://www.superlogical.com/rex/docs/reference/mac-settings#themes)
 
@@ -91,7 +91,7 @@ For a sidebar layout like Claude desktop, right-click the tab strip and choose *
 
 ### Use the Claude desktop palette
 
-[Anthropic Light](themes/chrome/anthropic-light) and [Anthropic Dark](themes/chrome/anthropic-dark) bring Claude’s warm sidebar, ivory and charcoal surfaces, and muted controls to Chrome’s tabs, toolbar, address bar, and New Tab page. Chrome’s theme manifest accepts one fixed palette, so each file is installed separately. [Chrome theme manifest](https://developer.chrome.com/docs/extensions/develop/ui/themes)
+[Anthropic Light](themes/chrome/anthropic-light) and [Anthropic Dark](themes/chrome/anthropic-dark) bring the exact Claude desktop surfaces to Chrome's tabs, toolbar, address bar, and New Tab page: sidebar `#fafafa` / `#1f1f1f` frame, page `#ffffff` / `#191919` toolbar and active tab, and `#f9f9f9` / `#0b0b0b` ground for inactive tabs and the omnibox. Chrome’s theme manifest accepts one fixed palette, so each file is installed separately. [Chrome theme manifest](https://developer.chrome.com/docs/extensions/develop/ui/themes)
 
 1. Open `chrome://extensions` and enable **Developer mode**.
 2. Click **Load unpacked** and select `themes/chrome/anthropic-light` or `themes/chrome/anthropic-dark` in your designDNA checkout.
