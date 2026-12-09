@@ -1,4 +1,4 @@
-(()=>{var s=`/*
+(()=>{var e=`/*
  * Claude desktop design language for the DeepSeek Harness Web UI.
  *
  * Values are measured from the installed Claude desktop app (6.28899.6,
@@ -364,8 +364,10 @@ html body [data-chat-flow-kind="assistant-step"] :is(summary, details, button, i
   font-family: var(--dsw-font-family);
 }
 
-/* The markdown body owns the prose size; the wrapper alone only inherits. */
-html body [data-chat-flow-kind="assistant-step"] [class*="_body_"] {
+/* The markdown body owns the prose size; the wrapper alone only inherits.
+   The app's CSS modules name classes \`<hash>_body\`, while the older bundled
+   primitives use \`_body_<hash>\`; match the shared \`_body\` fragment. */
+html body [data-chat-flow-kind="assistant-step"] [class*="_body"] {
   font-size: max(16px, var(--dsh-content-font-size, 15px));
   line-height: 1.4;
 }
@@ -441,4 +443,4 @@ html body ::selection {
 html body[data-ds-dark-theme] ::selection {
   background: rgb(250 249 245 / 22%);
 }
-`;window.__ModuleLoader__.load({id:"@local/amirreza-ui-claude-theme",factory(){return{apply(e){e.effect(()=>{let a=document.createElement("style");return a.dataset.claudeTheme="",a.textContent=s,document.head.append(a),()=>a.remove()},"claude theme: stylesheet")}}}});})();
+`;window.__ModuleLoader__.load({id:"@local/amirreza-ui-claude-theme",factory(){return{apply(s){s.effect(()=>{let a=document.createElement("style");return a.dataset.claudeTheme="",a.textContent=e,document.head.append(a),()=>a.remove()},"claude theme: stylesheet")}}}});})();

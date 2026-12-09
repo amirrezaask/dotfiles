@@ -364,8 +364,10 @@ html body [data-chat-flow-kind="assistant-step"] :is(summary, details, button, i
   font-family: var(--dsw-font-family);
 }
 
-/* The markdown body owns the prose size; the wrapper alone only inherits. */
-html body [data-chat-flow-kind="assistant-step"] [class*="_body_"] {
+/* The markdown body owns the prose size; the wrapper alone only inherits.
+   The app's CSS modules name classes `<hash>_body`, while the older bundled
+   primitives use `_body_<hash>`; match the shared `_body` fragment. */
+html body [data-chat-flow-kind="assistant-step"] [class*="_body"] {
   font-size: max(16px, var(--dsh-content-font-size, 15px));
   line-height: 1.4;
 }
