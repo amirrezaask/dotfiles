@@ -1,4 +1,65 @@
 /* Scoped Anthropic product and brand tokens. Import once in the consuming app. */
+
+/* shadcn declares these variables outside cascade layers. Match that layer here. */
+html.dd-anthropic-theme,
+.dd-anthropic-theme {
+  --background: var(--anthropic-page);
+  --foreground: var(--anthropic-text);
+  --card: var(--anthropic-surface-2);
+  --card-foreground: var(--foreground);
+  --popover: var(--anthropic-surface-popover);
+  --popover-foreground: var(--foreground);
+  --primary: var(--anthropic-fill-primary);
+  --primary-foreground: var(--anthropic-on-primary);
+  --secondary: var(--anthropic-fill-secondary);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--anthropic-fill-secondary);
+  --muted-foreground: var(--anthropic-text-muted);
+  --accent: var(--anthropic-fill-hover);
+  --accent-foreground: var(--foreground);
+  --destructive: light-dark(#ae292d, #ff8e88);
+  --destructive-foreground: light-dark(#ffffff, #421014);
+  --border: var(--anthropic-border-line);
+  --input: var(--anthropic-border-strong);
+  --ring: var(--anthropic-accent);
+  --chart-1: light-dark(#a4492e, #efa386);
+  --chart-2: light-dark(#1757ac, #8fbaf0);
+  --chart-3: light-dark(#356954, #81c5a5);
+  --chart-4: light-dark(#785328, #eac37f);
+  --chart-5: light-dark(#675086, #c8b3e4);
+  --sidebar: var(--anthropic-surface-0);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+  --radius: var(--anthropic-radius);
+  --font-sans: var(--anthropic-font-sans);
+  --font-heading: var(--anthropic-font-sans);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+html.dd-anthropic-theme {
+  color-scheme: light;
+}
+
+html.dd-anthropic-theme.dark {
+  color-scheme: dark;
+}
+
+html.dd-anthropic-theme[data-anthropic-mode="light"] {
+  color-scheme: light;
+}
+
+html.dd-anthropic-theme[data-anthropic-mode="dark"] {
+  color-scheme: dark;
+}
+
+.dd-anthropic-theme[data-anthropic-register="brand"] {
+  --font-heading: var(--anthropic-font-serif);
+}
 @layer components {
   :where(
     .dd-anthropic-theme,
@@ -9,6 +70,7 @@
     --anthropic-surface-0: light-dark(#f9f9f9, #0b0b0b);
     --anthropic-surface-1: light-dark(#ffffff, #191919);
     --anthropic-surface-2: light-dark(#ffffff, #1f1f1f);
+    --anthropic-surface-popover: light-dark(#ffffff, #303030);
     --anthropic-page: var(--anthropic-surface-0);
 
     --anthropic-text: light-dark(rgb(0 0 0 / 0.9), rgb(255 255 255 / 0.93));
@@ -55,6 +117,10 @@
     font-family: var(--anthropic-font-sans);
   }
 
+  :where(.dd-anthropic-theme) :where(h1, h2, h3, h4, h5, h6, [data-slot="card-title"]) {
+    font-family: var(--font-heading);
+  }
+
   :where(.dd-anthropic-theme[data-anthropic-mode="light"]) {
     color-scheme: light;
   }
@@ -67,6 +133,7 @@
     --anthropic-surface-0: light-dark(#f5f4ed, #1f1e1d);
     --anthropic-surface-1: light-dark(#faf9f5, #262624);
     --anthropic-surface-2: light-dark(#ffffff, #30302e);
+    --anthropic-surface-popover: light-dark(#ffffff, #30302e);
     --anthropic-page: var(--anthropic-surface-1);
 
     --anthropic-text: light-dark(#141413, #faf9f5);
@@ -224,8 +291,17 @@
   }
 
   @media (pointer: coarse) {
-    .dd-anthropic-button {
+    .dd-anthropic-button,
+    :where(.dd-anthropic-theme) :where(
+      [data-slot="button"],
+      [data-slot="input"],
+      [data-slot="select-trigger"]
+    ) {
       min-height: 2.75rem;
+    }
+
+    :where(.dd-anthropic-theme) :where([data-slot="button"]) {
+      min-width: 2.75rem;
     }
   }
 
@@ -234,5 +310,29 @@
     .dd-anthropic-textarea {
       transition-duration: 1ms;
     }
+  }
+}
+
+@layer utilities {
+  .dd-anthropic-theme :is(
+    [data-slot="card"],
+    [data-slot="alert-dialog-content"],
+    [data-slot="dialog-content"],
+    [data-slot="popover-content"],
+    [data-slot="dropdown-menu-content"],
+    [data-slot="context-menu-content"],
+    [data-slot="select-content"],
+    [data-slot="hover-card-content"],
+    [data-slot="combobox-content"]
+  ) {
+    box-shadow: var(--anthropic-shadow-card);
+  }
+
+  .dd-anthropic-theme .font-sans {
+    font-family: var(--font-sans);
+  }
+
+  .dd-anthropic-theme .font-heading {
+    font-family: var(--font-heading);
   }
 }

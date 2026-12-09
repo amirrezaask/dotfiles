@@ -5,6 +5,10 @@ How to apply the language with CSS, Tailwind and React. The values live in
 [example.html](../assets/web/example.html). Open the example in a browser before
 writing anything, because it shows every rule at once.
 
+## shadcn projects
+
+The designDNA registry provides a theme for the full shadcn UI catalog, including popovers, dialogs, charts, and sidebars. Use the standard shadcn components and opt in at the document root so portaled interfaces use the same palette. [Install the registry and activate the theme](https://github.com/amirrezaask/designDNA#shadcn-components)
+
 ## Setup
 
 Copy `tokens.css` into the project and load it before any component styles. Every
