@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "designDNA",
+  "homepage": "https://github.com/amirrezaask/designDNA",
+  "items": [
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "anthropic",
+      "type": "registry:block",
+      "title": "Anthropic-inspired primitives",
+      "description": "Original React primitives with scoped neutral and warm light and dark theme tokens.",
+      "files": [
+        {
+          "path": "registry/anthropic/tokens.css",
+          "type": "registry:style",
+          "target": "@ui/anthropic/tokens.css"
+        },
+        {
+          "path": "registry/anthropic/theme.tsx",
+          "type": "registry:component",
+          "target": "@ui/anthropic/theme.tsx"
+        },
+        {
+          "path": "registry/anthropic/button.tsx",
+          "type": "registry:component",
+          "target": "@ui/anthropic/button.tsx"
+        },
+        {
+          "path": "registry/anthropic/textarea.tsx",
+          "type": "registry:component",
+          "target": "@ui/anthropic/textarea.tsx"
+        },
+        {
+          "path": "registry/anthropic/card.tsx",
+          "type": "registry:component",
+          "target": "@ui/anthropic/card.tsx"
+        },
+        {
+          "path": "registry/anthropic/index.ts",
+          "type": "registry:lib",
+          "target": "@ui/anthropic/index.ts"
+        }
+      ]
+    }
+  ]
+}

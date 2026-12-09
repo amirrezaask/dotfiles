@@ -1,0 +1,12 @@
+{
+  "name": "designdna",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Company design language references and copyable shadcn components",
+  "scripts": {
+    "build": "shadcn build --output dist/registry"
+  },
+  "devDependencies": {
+    "shadcn": "4.24.1"
+  }
+}
