@@ -16,7 +16,8 @@
     "demo:setup": "npm ci --prefix plugins/amirreza-dsh-tui"
   },
   "dependencies": {
-    "effect": "4.1.5"
+    "effect": "4.1.5",
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
     "@oxlint/plugins": "1.95.0",

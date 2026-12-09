@@ -12,6 +12,7 @@ import {
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
+import { isMap, isSeq, parseDocument } from "yaml";
 
 const root = resolve(import.meta.dirname, "..");
 const saved = "web";
@@ -122,6 +123,94 @@ test("puts the old profile back when DSH rejects the restored configuration", ()
   assert.equal(result.status, 1, result.stdout);
   assert.match(result.stderr, /Restore failed/);
   assert.equal(readFileSync(join(target, "sentinel"), "utf8"), "preserve");
+});
+
+test("keeps providers the live profile declares but the saved profile does not", () => {
+  using home = mkdtempDisposableSync(join(tmpdir(), "amirreza-dsh-"));
+  const target = join(home.path, "profiles/tui", patch);
+
+  assertSuccess(run(home.path, "tui", "--target", "tui"));
+
+  const live = `      openrouter:
+        apiKeyEnv: OPENROUTER_API_KEY
+        models:
+          - id: openrouter/free
+      openrouter-muse:
+        apiKeyEnv: OPENROUTER_API_KEY
+        api: openai-completions
+        baseURL: https://openrouter.ai/api/v1
+        models:
+          - id: meta/muse-ember-1.1:free
+`;
+
+  const saved = readFileSync(target, "utf8");
+
+  writeFileSync(target, saved.replace("    providers:\n", "    providers:\n" + live));
+  assertSuccess(run(home.path, "tui", "--target", "tui", "--override"));
+
+  const document = parseDocument(readFileSync(target, "utf8"));
+  const entries = isSeq(document.contents) ? document.contents.items : [];
+  const entry = entries.find((item) => isMap(item) && item.get("id") === "llm-pi-ai");
+  const providers = isMap(entry) ? entry.getIn(["config", "providers"]) : undefined;
+
+  assert.ok(isMap(providers));
+  assert.ok(providers.has("openrouter"), "OpenRouter survives the restore");
+  assert.ok(providers.has("openrouter-muse"), "OpenRouter Muse survives the restore");
+  assert.ok(providers.has("hormoz"), "saved providers remain");
+});
+
+test("keeps live-only models of providers the saved profile already declares", () => {
+  using home = mkdtempDisposableSync(join(tmpdir(), "amirreza-dsh-"));
+  const target = join(home.path, "profiles/desktop", patch);
+
+  // The desktop target is the path that matters: it keeps the merged patch
+  // verbatim, while other targets canonicalize it through dump-config.
+  assertSuccess(run(home.path, saved, "--target", "desktop", "--override"));
+
+  const live = parseDocument(readFileSync(target, "utf8"));
+  const entries = isSeq(live.contents) ? live.contents.items : [];
+  const entry = entries.find((item) => isMap(item) && item.get("id") === "llm-pi-ai");
+  const providers = isMap(entry) ? entry.getIn(["config", "providers"]) : undefined;
+
+  assert.ok(isMap(providers));
+  const hormoz = providers.get("hormoz");
+
+  assert.ok(isMap(hormoz));
+  const models = hormoz.get("models");
+
+  assert.ok(isSeq(models));
+  const savedCount = models.items.length;
+
+  models.add(
+    live.createNode({ id: "live-only-model", name: "Live Only Model", contextWindow: 1048576 }),
+  );
+  writeFileSync(target, live.toString());
+
+  assertSuccess(run(home.path, saved, "--target", "desktop", "--override"));
+
+  const restored = parseDocument(readFileSync(target, "utf8"));
+  const restoredEntries = isSeq(restored.contents) ? restored.contents.items : [];
+
+  const restoredEntry = restoredEntries.find(
+    (item) => isMap(item) && item.get("id") === "llm-pi-ai",
+  );
+
+  const restoredProviders = isMap(restoredEntry)
+    ? restoredEntry.getIn(["config", "providers"])
+    : undefined;
+
+  assert.ok(isMap(restoredProviders));
+  const restoredHormoz = restoredProviders.get("hormoz");
+
+  assert.ok(isMap(restoredHormoz));
+  const restoredModels = restoredHormoz.get("models");
+
+  assert.ok(isSeq(restoredModels));
+  assert.equal(restoredModels.items.length, savedCount + 1, "saved models remain");
+  assert.ok(
+    restoredModels.items.some((model) => isMap(model) && model.get("id") === "live-only-model"),
+    "live-only model survives the restore",
+  );
 });
 
 test("restores the terminal app from its local template", () => {
