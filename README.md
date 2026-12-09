@@ -1,6 +1,6 @@
 # Amirreza’s DeepSeek Harness setup
 
-This repo is a collection of DeepSeek Harness profiles and reusable plugins. The `agent-board` profile replaces the entire DSH window with a full-window Kanban board for agents. The `amirreza-web` profile keeps the normal conversation UI with Core UI, Core Animations, Codex Usage, Session Spotlight, the custom left sidebar, a Monaco sidebar editor, and whole-interface desktop zoom. Both use the Web template, which shares its UI bundle with Desktop. The repo does not sync changes made in the running app back to Git.
+This repo is a collection of DeepSeek Harness profiles and reusable plugins. The `agent-board` profile replaces the entire DSH window with a full-window Kanban board for agents. The `web` profile keeps the normal conversation UI with Core UI, Core Animations, Codex Usage, Session Spotlight, the Claude desktop theme, the custom left sidebar, a Monaco sidebar editor, and whole-interface desktop zoom. Both use the Web template, which shares its UI bundle with Desktop. The repo does not sync changes made in the running app back to Git.
 
 ## Install into Desktop (optional)
 
@@ -70,6 +70,18 @@ Core UI's overlays opt into [Motion](https://motion.dev/) automatically: Session
 To use Core UI in another plugin, add `@local/amirreza-ui-core` to the client manifest’s `inject` list and add `coreUi` to the client factory’s `inject` list. The components are available at `ctx.coreUi`. Plugins with their own native dialogs or popovers can still use `data-dsh-animate-in="dialog"`, `data-dsh-animate-in="drawer"` or `data-dsh-animate-in="popover"` directly; other surfaces call the optional `ctx.uiAnimations.play(preset, element)` service with `ctx.inject(['uiAnimations'], …)`.
 
 Both clients are bundled for offline use. After editing one, run `npm ci --prefix plugins/<plugin>` and `npm run build --prefix plugins/<plugin>`, then commit the rebuilt bundle. The agent board’s client is bundled the same way.
+
+## Claude desktop theme
+
+`amirreza-ui-claude-theme` maps the Harness `--dsw-*` tokens onto the Claude desktop design language, measured from Claude 6.28899.6: a warm ivory ground (`#fcfcfb` page, `#faf9f5` sidebar), `#141413` ink, clay marks, 16/22 serif assistant prose, and the 14px composer. It is one browser stylesheet; no stock component is forked, and removing `amirreza-ui-claude-theme` from the saved profile restores the stock look. The plugin also restyles the assistant prose, the empty-state hero, the user bubble, and menu/dialog radii.
+
+Anthropic Sans and Anthropic Serif are proprietary and no font bytes live in this repository. The stylesheet names them first, so they render when the families are installed locally; otherwise it falls back to the system sans and Georgia. To preview the theme without touching Desktop:
+
+```sh
+npm run preview -- web
+```
+
+After editing the stylesheet, rebuild the bundle before previewing or restoring: `npm run build --prefix plugins/amirreza-ui-claude-theme`.
 
 ## Desktop zoom
 

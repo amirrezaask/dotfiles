@@ -5,8 +5,9 @@
     "amirreza-ui-core",
     "dsh-codex-usage",
     "dsh-session-spotlight",
-    // "amirreza-ui-sidebar-left",
+    "amirreza-ui-sidebar-left",
     "amirreza-sidebar-editor",
-    "amirreza-ui-zoom"
+    "amirreza-ui-zoom",
+    "amirreza-ui-claude-theme"
   ]
 }

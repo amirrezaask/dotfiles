@@ -1,0 +1,4 @@
+- insert:
+    - id: amirreza-ui-claude-theme
+      name: "@local/amirreza-ui-claude-theme"
+      config: {}
