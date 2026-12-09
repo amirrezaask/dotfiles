@@ -70,34 +70,34 @@ function syntax(dark: boolean): {
 /** Define the editor theme from the current Claude tokens. */
 export function applyTheme(): void {
   const dark = darkMode();
-  const background = color("bg", dark ? "#1f1e1d" : "#f5f4ed");
-  const foreground = color("fg", dark ? "#faf9f5" : "#141413");
-  const gutter = color("gutter", dark ? "#818898" : "#6e7687");
-  const gutterActive = color("gutter-active", dark ? "#c2c0b6" : "#3d3d3a");
-  const line = color("line", dark ? "#ffffff0d" : "#1a1a1a0a");
-  const selection = color("selection", dark ? "#faf9f52e" : "#14141324");
-  const selectionInactive = color("selection-inactive", dark ? "#faf9f517" : "#14141312");
-  const selectionHighlight = color("selection-highlight", dark ? "#faf9f51f" : "#14141317");
-  const widgetBackground = color("widget-bg", dark ? "#30302e" : "#ffffff");
-  const widgetForeground = color("widget-fg", dark ? "#faf9f5" : "#141413");
-  const widgetBorder = color("widget-border", dark ? "#faf9f51a" : "#1414131f");
-  const widgetRow = color("widget-row", dark ? "#3d3d3a" : "#f0eee6");
-  const guide = color("guide", dark ? "#faf9f514" : "#14141314");
-  const guideActive = color("guide-active", dark ? "#faf9f533" : "#1414132e");
+  const background = color("bg", dark ? "#0b0b0b" : "#f9f9f9");
+  const foreground = color("fg", dark ? "#efefef" : "#191919");
+  const gutter = color("gutter", dark ? "#6d6d6d" : "#848484");
+  const gutterActive = color("gutter-active", dark ? "#969696" : "#646464");
+  const line = color("line", dark ? "#ffffff0d" : "#0b0b0b0a");
+  const selection = color("selection", dark ? "#ffffff2e" : "#0b0b0b24");
+  const selectionInactive = color("selection-inactive", dark ? "#ffffff17" : "#0b0b0b12");
+  const selectionHighlight = color("selection-highlight", dark ? "#ffffff1f" : "#0b0b0b17");
+  const widgetBackground = color("widget-bg", dark ? "#303030" : "#ffffff");
+  const widgetForeground = color("widget-fg", dark ? "#efefef" : "#191919");
+  const widgetBorder = color("widget-border", dark ? "#ffffff1a" : "#0b0b0b1f");
+  const widgetRow = color("widget-row", dark ? "#383838" : "#ececec");
+  const guide = color("guide", dark ? "#ffffff14" : "#0b0b0b14");
+  const guideActive = color("guide-active", dark ? "#ffffff33" : "#0b0b0b2e");
   const bracket1 = color("bracket-1", dark ? "#ffd014" : "#945d00");
   const bracket2 = color("bracket-2", dark ? "#f3c0d3" : "#ad3d66");
   const bracket3 = color("bracket-3", dark ? "#3bbd8c" : "#0e6e53");
   const find = color("find", dark ? "#ffd5002e" : "#ffd5008c");
-  const findForeground = color("find-fg", dark ? "#faf9f5" : "#000000");
+  const findForeground = color("find-fg", dark ? "#efefef" : "#000000");
   const findOther = color("find-other", dark ? "#ffd5001f" : "#ffd50040");
-  const accent = token("--dsw-alias-state-business-primary", dark ? "#6aabf1" : "#2c84db");
-  const error = token("--dsw-alias-state-error-primary", dark ? "#dc3c3d" : "#bf4d43");
+  const accent = token("--dsw-alias-state-business-primary", dark ? "#6aabf1" : "#1757ac");
+  const error = token("--dsw-alias-state-error-primary", dark ? "#dc3c3d" : "#c83839");
   const warning = token("--dsw-alias-state-warn-primary", dark ? "#e49c06" : "#fbb315");
   const warningLabel = token("--dsw-alias-state-warn-label", dark ? "#e49c06" : "#895902");
   const success = token("--dsw-alias-state-success-primary", dark ? "#53c556" : "#10a122");
-  const scroller = dark ? "#faf9f514" : "#14141314";
-  const scrollerHover = dark ? "#faf9f524" : "#14141324";
-  const scrollerActive = dark ? "#faf9f533" : "#14141333";
+  const scroller = dark ? "#ffffff14" : "#0b0b0b14";
+  const scrollerHover = dark ? "#ffffff24" : "#0b0b0b24";
+  const scrollerActive = dark ? "#ffffff33" : "#0b0b0b33";
   const focusRing = token("--dsw-focus-ring-color", accent);
   const shadow = dark ? "#00000066" : "#0000001a";
   const s = syntax(dark);
@@ -282,7 +282,7 @@ export function applyTheme(): void {
     "quickInputTitle.background": widgetRow,
     "button.background": foreground,
     "button.foreground": background,
-    "button.hoverBackground": dark ? "#e8e6dc" : "#3d3d3a",
+    "button.hoverBackground": dark ? "#d7d7d7" : "#3c3c3c",
     "badge.background": foreground,
     "badge.foreground": background,
     "progressBar.background": accent,

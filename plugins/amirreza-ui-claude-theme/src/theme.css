@@ -2,9 +2,13 @@
  * Claude desktop design language for the DeepSeek Harness Web UI.
  *
  * Values are measured from the installed Claude desktop app (6.28899.6,
- * 2026-11-21): warm ivory ground, #141413 ink, clay accents, 16/22 serif
- * prose, 14px composer. The palette is applied to the Harness alias tokens,
- * so every stock surface follows without forking a component.
+ * re-measured 2026-12-10): the shipped fizzy-lake product palette, page
+ * #ffffff/#191919, sidebar #fafafa/#1f1f1f, ground #f9f9f9/#0b0b0b, ink at
+ * 90/93 percent, clay accents, 16/22 serif prose, 14px composer. This
+ * supersedes the 2026-11-21 warm brand-register palette, which matched
+ * anthropic.com rather than the current desktop app. The palette is applied
+ * to the Harness alias tokens, so every stock surface follows without
+ * forking a component.
  *
  * Fonts: Claude ships Anthropic Sans/Serif, which are proprietary. They are
  * named first here and used when installed locally; otherwise the stack falls
@@ -47,176 +51,176 @@ html:root {
   --ds-transition-duration: 120ms;
   --ds-transition-duration-slow: 200ms;
 
-  --dsw-focus-ring-color: #2c84db;
+  --dsw-focus-ring-color: #257de0;
   --dsw-focus-ring-width: 1.5px;
 }
 
 html body {
   /* Surfaces: page, ground/sidebar, raised panels, popovers. */
-  /* Brand register: warm paper. The conversation column is anthropic.com's
-     ivory page; the sidebar sits a step deeper, like its nav. */
-  --dsw-alias-bg-base: #faf9f5;
-  --dsw-alias-bg-document-preview: #f5f4ed;
-  --dsw-alias-label-document-preview: #3d3d3a;
+  /* Product register (fizzy-lake): the conversation column is Surface 1;
+     the sidebar sits on its own step over the window ground. */
+  --dsw-alias-bg-base: #ffffff;
+  --dsw-alias-bg-document-preview: #f9f9f9;
+  --dsw-alias-label-document-preview: rgb(0 0 0 / 60%);
   --dsw-alias-bg-layer-1: #ffffff;
   --dsw-alias-bg-layer-2: #ffffff;
   --dsw-alias-bg-layer-3: #ffffff;
-  --dsw-alias-bg-module-platform: #f0eee6;
-  --dsw-alias-bg-multi-select: #f0eee6;
+  --dsw-alias-bg-module-platform: #f9f9f9;
+  --dsw-alias-bg-multi-select: #ececec;
   --dsw-alias-bg-overlay: #ffffff;
-  --dsw-alias-bg-skeleton: rgb(20 20 19 / 4%);
+  --dsw-alias-bg-skeleton: rgb(0 0 0 / 4%);
 
   /* Ink at its three useful steps. */
-  --dsw-alias-label-primary: #141413;
-  --dsw-alias-label-secondary: #3d3d3a;
-  --dsw-alias-label-tertiary: #73726c;
-  --dsw-alias-label-caption: #73726c;
-  --dsw-alias-label-dimmed: #b0aea5;
-  --dsw-alias-label-primary-dimmed: #141413;
-  --dsw-alias-label-primary-inverted: #faf9f5;
-  --dsw-alias-label-primary-foreground: #faf9f5;
+  --dsw-alias-label-primary: rgb(0 0 0 / 90%);
+  --dsw-alias-label-secondary: rgb(0 0 0 / 60%);
+  --dsw-alias-label-tertiary: rgb(0 0 0 / 47%);
+  --dsw-alias-label-caption: rgb(0 0 0 / 47%);
+  --dsw-alias-label-dimmed: rgb(11 11 11 / 35%);
+  --dsw-alias-label-primary-dimmed: rgb(0 0 0 / 90%);
+  --dsw-alias-label-primary-inverted: #ffffff;
+  --dsw-alias-label-primary-foreground: #ffffff;
   --dsw-alias-label-on-color: #ffffff;
   --dsw-alias-label-primary-bluish: #1757ac;
-  --dsw-alias-label-deep-diving: #8a4a35;
-  --dsw-alias-label-deep-diving-shimmer: rgb(138 74 53 / 40%);
-  --dsw-alias-label-shimmer: rgb(20 20 19 / 30%);
-  --dsw-alias-menu-icon: #3d3d3a;
-  --dsw-alias-link: #2c84db;
+  --dsw-alias-label-deep-diving: #ba5b3c;
+  --dsw-alias-label-deep-diving-shimmer: rgb(186 91 60 / 40%);
+  --dsw-alias-label-shimmer: rgb(0 0 0 / 30%);
+  --dsw-alias-menu-icon: rgb(0 0 0 / 60%);
+  --dsw-alias-link: #1757ac;
 
   /* Hairlines are the same ink, never a gray hex per use. */
-  --dsw-alias-border-l1: rgb(20 20 19 / 8%);
-  --dsw-alias-border-l2: rgb(20 20 19 / 12%);
-  --dsw-alias-border-l2-darkmode-thin: rgb(20 20 19 / 12%);
-  --dsw-alias-border-l3: rgb(20 20 19 / 12%);
-  --dsw-alias-border-l4: rgb(20 20 19 / 20%);
-  --dsw-alias-border-selected: #87867f;
+  --dsw-alias-border-l1: rgb(0 0 0 / 8%);
+  --dsw-alias-border-l2: rgb(0 0 0 / 12%);
+  --dsw-alias-border-l2-darkmode-thin: rgb(0 0 0 / 12%);
+  --dsw-alias-border-l3: rgb(0 0 0 / 12%);
+  --dsw-alias-border-l4: rgb(11 11 11 / 20%);
+  --dsw-alias-border-selected: rgb(11 11 11 / 20%);
   --dsw-alias-border-inverted: transparent;
   --dsw-alias-border-inverted2: transparent;
 
   /* Quiet fills. */
-  --dsw-alias-interactive-bg-hover: rgb(20 20 19 / 5%);
-  --dsw-alias-interactive-bg-hover-solid: #f0eee6;
-  --dsw-alias-interactive-bg-hover-accent: rgb(20 20 19 / 8%);
-  --dsw-alias-interactive-bg-hover-danger: rgb(191 77 67 / 6%);
-  --dsw-alias-interactive-bg-active: rgb(20 20 19 / 10%);
+  --dsw-alias-interactive-bg-hover: rgb(0 0 0 / 5%);
+  --dsw-alias-interactive-bg-hover-solid: #ececec;
+  --dsw-alias-interactive-bg-hover-accent: rgb(0 0 0 / 7.5%);
+  --dsw-alias-interactive-bg-hover-danger: rgb(220 60 61 / 6%);
+  --dsw-alias-interactive-bg-active: rgb(0 0 0 / 10%);
 
   /* Actions: ink primary, clay as a signature, blue only for information. */
-  --dsw-alias-brand-primary: #141413;
-  --dsw-alias-brand-text: #141413;
-  --dsw-alias-brand-primary-invert: #faf9f5;
-  --dsw-alias-brand-primary-new-colorprimary-new-color: #2c84db;
-  --dsw-alias-button-primary-fill: #141413;
-  --dsw-alias-button-primary-hover: #3d3d3a;
-  --dsw-alias-button-primary-dimmed: #f0eee6;
-  --dsw-alias-button-contrast-fill: #3d3d3a;
+  --dsw-alias-brand-primary: #191919;
+  --dsw-alias-brand-text: #191919;
+  --dsw-alias-brand-primary-invert: #ffffff;
+  --dsw-alias-brand-primary-new-colorprimary-new-color: #257de0;
+  --dsw-alias-button-primary-fill: #191919;
+  --dsw-alias-button-primary-hover: #3c3c3c;
+  --dsw-alias-button-primary-dimmed: #efefef;
+  --dsw-alias-button-contrast-fill: #3c3c3c;
   --dsw-alias-button-elevated-fill: #ffffff;
   --dsw-alias-button-floating-fill: #ffffff;
-  --dsw-alias-button-floating-hover: #f5f4ed;
-  --dsw-alias-button-ghost-active-fill: #f0eee6;
-  --dsw-alias-button-ghost-active-border: #d1cfc5;
-  --dsw-alias-button-ghost-active-hover: #e8e6dc;
-  --dsw-alias-button-info-fill: #2c84db;
+  --dsw-alias-button-floating-hover: #f9f9f9;
+  --dsw-alias-button-ghost-active-fill: #e6e6e6;
+  --dsw-alias-button-ghost-active-border: rgb(11 11 11 / 20%);
+  --dsw-alias-button-ghost-active-hover: #d1d1d1;
+  --dsw-alias-button-info-fill: #257de0;
   --dsw-alias-button-info-hover: #2171ca;
 
   /* Cards, code and message material. */
-  --dsw-alias-card-fill: #faf9f5;
-  --dsw-alias-card-fill-hover: #f5f4ed;
+  --dsw-alias-card-fill: #ffffff;
+  --dsw-alias-card-fill-hover: #f9f9f9;
   --dsw-alias-card-tile-fill: rgb(255 255 255 / 50%);
-  --dsw-alias-markdown-inline-code: #f0eee6;
-  --dsw-alias-markdown-code-block: #f5f4ed;
-  --dsw-alias-markdown-code-block-banner: #f0eee6;
+  --dsw-alias-markdown-inline-code: #f6f6f6;
+  --dsw-alias-markdown-code-block: #f9f9f9;
+  --dsw-alias-markdown-code-block-banner: #f3f3f3;
   --dsw-alias-markdown-code-segment-selected: #ffffff;
-  --dsw-alias-markdown-code-segment-unselected: #f0eee6;
-  --dsw-alias-markdown-tag: #f0eee6;
-  --dsw-alias-markdown-citation: #f0eee6;
-  --dsw-alias-markdown-placeholder: #e8e6dc;
+  --dsw-alias-markdown-code-segment-unselected: #f6f6f6;
+  --dsw-alias-markdown-tag: #f6f6f6;
+  --dsw-alias-markdown-citation: #f6f6f6;
+  --dsw-alias-markdown-placeholder: #ececec;
   --dsw-alias-turn-trigger-bg: var(--dsw-alias-markdown-code-block);
   --dsw-alias-turn-trigger-bg-hover: var(--dsw-alias-interactive-bg-hover);
-  --dsw-specific-bubble: rgb(20 20 19 / 5%);
-  --dsw-specific-bubble-highlight: rgb(20 20 19 / 10%);
+  --dsw-specific-bubble: rgb(0 0 0 / 5%);
+  --dsw-specific-bubble-highlight: rgb(0 0 0 / 10%);
   --dsw-specific-file-upload-track: rgb(0 0 0 / 8%);
 
   /* Semantic color: only when it carries state. */
-  --dsw-alias-state-business-primary: #2c84db;
-  --dsw-alias-state-business-tertiary: #e8f1fc;
-  --dsw-alias-state-error-primary: #bf4d43;
-  --dsw-alias-state-error-secondary: #d4776f;
+  --dsw-alias-state-business-primary: #1757ac;
+  --dsw-alias-state-business-tertiary: #e4f0fd;
+  --dsw-alias-state-error-primary: #c83839;
+  --dsw-alias-state-error-secondary: #a42528;
   --dsw-alias-state-success-primary: #10a122;
-  --dsw-alias-state-success-secondary: #4cc45a;
-  --dsw-alias-state-success-tertiary: #e7f5e9;
+  --dsw-alias-state-success-secondary: #53c556;
+  --dsw-alias-state-success-tertiary: #def2e0;
   --dsw-alias-state-warn-primary: #fbb315;
   --dsw-alias-state-warn-secondary: #e2a113;
-  --dsw-alias-state-warn-tertiary: #fdf1d6;
+  --dsw-alias-state-warn-tertiary: #fff6e3;
   --dsw-alias-state-warn-label: #895902;
-  --dsw-alias-state-idle-primary: #d1cfc5;
-  --dsw-alias-state-done-primary: #5e5d59;
-  --dsw-alias-hovercard-state-done: #b0aea5;
-  --dsw-alias-hovercard-state-error: #d4776f;
-  --dsw-alias-chart-messages: #2c84db;
-  --dsw-alias-chart-system: #b0aea5;
-  --dsw-alias-chart-tools: #788c5d;
-  --dsw-alias-trajectory-accent: #2c84db;
+  --dsw-alias-state-idle-primary: #d1d1d1;
+  --dsw-alias-state-done-primary: #878787;
+  --dsw-alias-hovercard-state-done: #a4a4a4;
+  --dsw-alias-hovercard-state-error: #f17778;
+  --dsw-alias-chart-messages: #257de0;
+  --dsw-alias-chart-system: #a4a4a4;
+  --dsw-alias-chart-tools: #019c7f;
+  --dsw-alias-trajectory-accent: #257de0;
   --dsw-alias-code-diff-added: rgb(16 161 34 / 8%);
-  --dsw-alias-code-diff-deleted: rgb(191 77 67 / 8%);
+  --dsw-alias-code-diff-deleted: rgb(200 56 57 / 8%);
   --dsw-alias-file-diff-added-bg: rgb(16 161 34 / 8%);
   --dsw-alias-file-diff-added-gutter: rgb(16 161 34 / 12%);
   --dsw-alias-file-diff-added-marker: #10a122;
-  --dsw-alias-file-diff-deleted-bg: rgb(191 77 67 / 8%);
-  --dsw-alias-file-diff-deleted-gutter: rgb(191 77 67 / 12%);
-  --dsw-alias-file-diff-deleted-marker: #bf4d43;
+  --dsw-alias-file-diff-deleted-bg: rgb(200 56 57 / 8%);
+  --dsw-alias-file-diff-deleted-gutter: rgb(200 56 57 / 12%);
+  --dsw-alias-file-diff-deleted-marker: #c83839;
 
   /* Floating material. */
-  --dsw-alias-hovercard-bg: #141413;
-  --dsw-alias-hovercard-label-primary: #faf9f5;
-  --dsw-alias-hovercard-label-secondary: #c2c0b6;
-  --dsw-alias-hovercard-label-tertiary: #9c9a92;
-  --dsw-alias-tooltip-bg: #141413;
-  --dsw-alias-tooltip-label: #faf9f5;
-  --dsw-alias-tooltip-key-bg: rgb(250 249 245 / 14%);
-  --dsw-alias-toast-bg: #141413;
-  --dsw-alias-toast-label: #faf9f5;
+  --dsw-alias-hovercard-bg: #0b0b0b;
+  --dsw-alias-hovercard-label-primary: #ffffff;
+  --dsw-alias-hovercard-label-secondary: rgb(255 255 255 / 57%);
+  --dsw-alias-hovercard-label-tertiary: rgb(255 255 255 / 40%);
+  --dsw-alias-tooltip-bg: #0b0b0b;
+  --dsw-alias-tooltip-label: #ffffff;
+  --dsw-alias-tooltip-key-bg: rgb(255 255 255 / 14%);
+  --dsw-alias-toast-bg: #0b0b0b;
+  --dsw-alias-toast-label: #ffffff;
   --dsw-alias-toast-action: #d97757;
-  --dsw-menu-surface-fill: rgb(250 249 245 / 94%);
-  --dsw-alias-menu-group-header-fill: rgb(250 249 245 / 96%);
+  --dsw-menu-surface-fill: rgb(255 255 255 / 94%);
+  --dsw-alias-menu-group-header-fill: rgb(255 255 255 / 96%);
   --dsw-specific-menu: var(--dsw-menu-surface-fill);
 
   /* Sidebar and its macOS vibrancy tint. */
-  --dsw-specific-sidebar-fill: #f5f4ed;
-  --dsw-specific-sidebar-nav-item-active: rgb(20 20 19 / 8%);
+  --dsw-specific-sidebar-fill: #fafafa;
+  --dsw-specific-sidebar-nav-item-active: rgb(0 0 0 / 8%);
   --dsw-specific-sidebar-nav-item-active-accent: transparent;
-  --dsw-specific-sidebar-tint: color-mix(in srgb, #f5f4ed 92%, transparent);
+  --dsw-specific-sidebar-tint: color-mix(in srgb, #fafafa 92%, transparent);
   --dsw-specific-sidebar-wash-top: transparent;
   --dsw-specific-sidebar-wash-top-clear: transparent;
   --dsw-specific-sidebar-wash-bottom: transparent;
   --dsw-specific-sidebar-wash-bottom-clear: transparent;
-  --dsw-specific-sidebar-right-flash: rgb(20 20 19 / 12%);
-  --dsw-specific-selector: #f0eee6;
-  --dsw-specific-tip: #f5f4ed;
+  --dsw-specific-sidebar-right-flash: rgb(0 0 0 / 12%);
+  --dsw-specific-selector: #ececec;
+  --dsw-specific-tip: #f9f9f9;
   --dsw-specific-input-major: #ffffff;
-  --dsw-specific-login-input: #faf9f5;
-  --dsw-specific-guide-hero: #e8e6dc;
-  --dsw-alias-scrollbar-bg-l1: rgb(20 20 19 / 18%);
-  --dsw-alias-scrollbar-bg-l2: rgb(20 20 19 / 18%);
-  --dsw-alias-scrollbar-hover-l1: rgb(20 20 19 / 28%);
-  --dsw-alias-scrollbar-hover-l2: rgb(20 20 19 / 28%);
+  --dsw-specific-login-input: #ffffff;
+  --dsw-specific-guide-hero: #ececec;
+  --dsw-alias-scrollbar-bg-l1: rgb(0 0 0 / 18%);
+  --dsw-alias-scrollbar-bg-l2: rgb(0 0 0 / 18%);
+  --dsw-alias-scrollbar-hover-l1: rgb(0 0 0 / 28%);
+  --dsw-alias-scrollbar-hover-l2: rgb(0 0 0 / 28%);
   --dsw-alias-switch-thumb: #ffffff;
 
   /* Code editor: Claude's chat code-block surface with the syntax palette
      measured from the installed app's claude-chat-light theme. */
-  --claude-editor-bg: #f5f4ed;
-  --claude-editor-fg: #141413;
-  --claude-editor-gutter: #6e7687;
-  --claude-editor-gutter-active: #3d3d3a;
-  --claude-editor-line: #1a1a1a0a;
-  --claude-editor-selection: #14141324;
-  --claude-editor-selection-inactive: #14141312;
-  --claude-editor-selection-highlight: #14141317;
+  --claude-editor-bg: #f9f9f9;
+  --claude-editor-fg: #191919;
+  --claude-editor-gutter: #848484;
+  --claude-editor-gutter-active: #646464;
+  --claude-editor-line: #0b0b0b0a;
+  --claude-editor-selection: #0b0b0b24;
+  --claude-editor-selection-inactive: #0b0b0b12;
+  --claude-editor-selection-highlight: #0b0b0b17;
   --claude-editor-widget-bg: #ffffff;
-  --claude-editor-widget-fg: #141413;
-  --claude-editor-widget-border: #1414131f;
-  --claude-editor-widget-row: #f0eee6;
-  --claude-editor-guide: #14141314;
-  --claude-editor-guide-active: #1414132e;
+  --claude-editor-widget-fg: #191919;
+  --claude-editor-widget-border: #0b0b0b1f;
+  --claude-editor-widget-row: #ececec;
+  --claude-editor-guide: #0b0b0b14;
+  --claude-editor-guide-active: #0b0b0b2e;
   --claude-editor-bracket-1: #945d00;
   --claude-editor-bracket-2: #ad3d66;
   --claude-editor-bracket-3: #0e6e53;
@@ -238,99 +242,99 @@ html body {
 }
 
 html body[data-ds-dark-theme] {
-  /* Dark paper: the brand register's dark page, one step above its ground. */
-  --dsw-alias-bg-base: #262624;
-  --dsw-alias-bg-document-preview: #1f1e1d;
-  --dsw-alias-label-document-preview: #c2c0b6;
-  --dsw-alias-bg-layer-1: #30302e;
-  --dsw-alias-bg-layer-2: #30302e;
-  --dsw-alias-bg-layer-3: #30302e;
-  --dsw-alias-bg-module-platform: #30302e;
-  --dsw-alias-bg-multi-select: #30302e;
-  --dsw-alias-bg-overlay: #30302e;
-  --dsw-alias-bg-skeleton: rgb(250 249 245 / 4%);
+  /* Dark product: page #191919 on ground #0b0b0b, sidebar #1f1f1f. */
+  --dsw-alias-bg-base: #191919;
+  --dsw-alias-bg-document-preview: #0b0b0b;
+  --dsw-alias-label-document-preview: rgb(255 255 255 / 57%);
+  --dsw-alias-bg-layer-1: #1f1f1f;
+  --dsw-alias-bg-layer-2: #1f1f1f;
+  --dsw-alias-bg-layer-3: #1f1f1f;
+  --dsw-alias-bg-module-platform: #1f1f1f;
+  --dsw-alias-bg-multi-select: #1f1f1f;
+  --dsw-alias-bg-overlay: #303030;
+  --dsw-alias-bg-skeleton: rgb(255 255 255 / 4%);
 
-  --dsw-alias-label-primary: #faf9f5;
-  --dsw-alias-label-secondary: #c2c0b6;
-  --dsw-alias-label-tertiary: #9c9a92;
-  --dsw-alias-label-caption: #9c9a92;
-  --dsw-alias-label-dimmed: #73726c;
-  --dsw-alias-label-primary-dimmed: #faf9f5;
-  --dsw-alias-label-primary-inverted: #141413;
-  --dsw-alias-label-primary-foreground: #141413;
+  --dsw-alias-label-primary: rgb(255 255 255 / 93%);
+  --dsw-alias-label-secondary: rgb(255 255 255 / 57%);
+  --dsw-alias-label-tertiary: rgb(255 255 255 / 40%);
+  --dsw-alias-label-caption: rgb(255 255 255 / 40%);
+  --dsw-alias-label-dimmed: rgb(255 255 255 / 35%);
+  --dsw-alias-label-primary-dimmed: rgb(255 255 255 / 93%);
+  --dsw-alias-label-primary-inverted: #191919;
+  --dsw-alias-label-primary-foreground: #191919;
   --dsw-alias-label-on-color: #ffffff;
   --dsw-alias-label-primary-bluish: #6aabf1;
-  --dsw-alias-label-deep-diving: #d9a58f;
-  --dsw-alias-label-deep-diving-shimmer: rgb(217 165 143 / 40%);
-  --dsw-alias-label-shimmer: rgb(250 249 245 / 30%);
-  --dsw-alias-menu-icon: #c2c0b6;
+  --dsw-alias-label-deep-diving: #d97757;
+  --dsw-alias-label-deep-diving-shimmer: rgb(217 119 87 / 40%);
+  --dsw-alias-label-shimmer: rgb(255 255 255 / 30%);
+  --dsw-alias-menu-icon: rgb(255 255 255 / 57%);
   --dsw-alias-link: #6aabf1;
 
-  --dsw-alias-border-l1: rgb(250 249 245 / 6%);
-  --dsw-alias-border-l2: rgb(250 249 245 / 10%);
-  --dsw-alias-border-l2-darkmode-thin: rgb(250 249 245 / 4%);
-  --dsw-alias-border-l3: rgb(250 249 245 / 10%);
-  --dsw-alias-border-l4: rgb(250 249 245 / 20%);
-  --dsw-alias-border-selected: #73726c;
+  --dsw-alias-border-l1: rgb(255 255 255 / 4%);
+  --dsw-alias-border-l2: rgb(255 255 255 / 12%);
+  --dsw-alias-border-l2-darkmode-thin: rgb(255 255 255 / 4%);
+  --dsw-alias-border-l3: rgb(255 255 255 / 10%);
+  --dsw-alias-border-l4: rgb(255 255 255 / 20%);
+  --dsw-alias-border-selected: rgb(255 255 255 / 20%);
 
-  --dsw-alias-interactive-bg-hover: rgb(250 249 245 / 6%);
-  --dsw-alias-interactive-bg-hover-solid: #30302e;
-  --dsw-alias-interactive-bg-hover-accent: rgb(250 249 245 / 10%);
-  --dsw-alias-interactive-bg-hover-danger: rgb(220 60 61 / 12%);
-  --dsw-alias-interactive-bg-active: rgb(250 249 245 / 12%);
+  --dsw-alias-interactive-bg-hover: rgb(255 255 255 / 7.5%);
+  --dsw-alias-interactive-bg-hover-solid: #4b4b4b;
+  --dsw-alias-interactive-bg-hover-accent: rgb(255 255 255 / 10%);
+  --dsw-alias-interactive-bg-hover-danger: rgb(220 60 61 / 20%);
+  --dsw-alias-interactive-bg-active: rgb(255 255 255 / 15%);
 
-  --dsw-alias-brand-primary: #faf9f5;
-  --dsw-alias-brand-text: #faf9f5;
-  --dsw-alias-brand-primary-invert: #141413;
-  --dsw-alias-brand-primary-new-colorprimary-new-color: #6aabf1;
-  --dsw-alias-button-primary-fill: #faf9f5;
-  --dsw-alias-button-primary-hover: #e8e6dc;
-  --dsw-alias-button-primary-dimmed: #3d3d3a;
-  --dsw-alias-button-contrast-fill: #e8e6dc;
-  --dsw-alias-button-elevated-fill: #30302e;
-  --dsw-alias-button-floating-fill: #30302e;
-  --dsw-alias-button-floating-hover: #3d3d3a;
-  --dsw-alias-button-ghost-active-fill: #3d3d3a;
-  --dsw-alias-button-ghost-active-border: #5e5d59;
-  --dsw-alias-button-ghost-active-hover: #454442;
-  --dsw-alias-button-info-fill: #6aabf1;
-  --dsw-alias-button-info-hover: #8abdf5;
+  --dsw-alias-brand-primary: #efefef;
+  --dsw-alias-brand-text: #efefef;
+  --dsw-alias-brand-primary-invert: #191919;
+  --dsw-alias-brand-primary-new-colorprimary-new-color: #257de0;
+  --dsw-alias-button-primary-fill: #efefef;
+  --dsw-alias-button-primary-hover: #d7d7d7;
+  --dsw-alias-button-primary-dimmed: #4b4b4b;
+  --dsw-alias-button-contrast-fill: #d7d7d7;
+  --dsw-alias-button-elevated-fill: #1f1f1f;
+  --dsw-alias-button-floating-fill: #1f1f1f;
+  --dsw-alias-button-floating-hover: #2c2c2c;
+  --dsw-alias-button-ghost-active-fill: #383838;
+  --dsw-alias-button-ghost-active-border: rgb(255 255 255 / 20%);
+  --dsw-alias-button-ghost-active-hover: #444444;
+  --dsw-alias-button-info-fill: #257de0;
+  --dsw-alias-button-info-hover: #2171ca;
 
-  --dsw-alias-card-fill: #262624;
-  --dsw-alias-card-fill-hover: #30302e;
+  --dsw-alias-card-fill: #1f1f1f;
+  --dsw-alias-card-fill-hover: #2c2c2c;
   --dsw-alias-card-tile-fill: rgb(255 255 255 / 3%);
-  --dsw-alias-markdown-inline-code: #30302e;
-  --dsw-alias-markdown-code-block: #262624;
-  --dsw-alias-markdown-code-block-banner: #2c2c2a;
-  --dsw-alias-markdown-code-segment-selected: #30302e;
-  --dsw-alias-markdown-code-segment-unselected: #262624;
-  --dsw-alias-markdown-tag: #30302e;
-  --dsw-alias-markdown-citation: #262624;
-  --dsw-alias-markdown-placeholder: #3d3d3a;
+  --dsw-alias-markdown-inline-code: #1f1f1f;
+  --dsw-alias-markdown-code-block: #191919;
+  --dsw-alias-markdown-code-block-banner: #202020;
+  --dsw-alias-markdown-code-segment-selected: #2c2c2c;
+  --dsw-alias-markdown-code-segment-unselected: #191919;
+  --dsw-alias-markdown-tag: #1f1f1f;
+  --dsw-alias-markdown-citation: #191919;
+  --dsw-alias-markdown-placeholder: #2c2c2c;
   --dsw-alias-turn-trigger-bg: var(--dsw-alias-markdown-code-block);
   --dsw-alias-turn-trigger-bg-hover: var(--dsw-alias-interactive-bg-hover);
-  --dsw-specific-bubble: rgb(250 249 245 / 6%);
-  --dsw-specific-bubble-highlight: rgb(250 249 245 / 12%);
+  --dsw-specific-bubble: rgb(255 255 255 / 5%);
+  --dsw-specific-bubble-highlight: rgb(255 255 255 / 15%);
   --dsw-specific-file-upload-track: rgb(255 255 255 / 8%);
 
   --dsw-alias-state-business-primary: #6aabf1;
   --dsw-alias-state-business-tertiary: rgb(106 171 241 / 12%);
   --dsw-alias-state-error-primary: #dc3c3d;
-  --dsw-alias-state-error-secondary: #f17778;
+  --dsw-alias-state-error-secondary: #fa8080;
   --dsw-alias-state-success-primary: #53c556;
-  --dsw-alias-state-success-secondary: #2f9e3d;
+  --dsw-alias-state-success-secondary: #10a122;
   --dsw-alias-state-success-tertiary: rgb(83 197 86 / 12%);
   --dsw-alias-state-warn-primary: #e49c06;
-  --dsw-alias-state-warn-secondary: #f0b54a;
+  --dsw-alias-state-warn-secondary: #f9dca4;
   --dsw-alias-state-warn-tertiary: rgb(228 156 6 / 12%);
   --dsw-alias-state-warn-label: #e49c06;
-  --dsw-alias-state-idle-primary: #454442;
-  --dsw-alias-state-done-primary: #b0aea5;
-  --dsw-alias-hovercard-state-done: #b0aea5;
-  --dsw-alias-hovercard-state-error: #e08a83;
+  --dsw-alias-state-idle-primary: #444444;
+  --dsw-alias-state-done-primary: #9c9c9c;
+  --dsw-alias-hovercard-state-done: #a6a6a6;
+  --dsw-alias-hovercard-state-error: #fa8080;
   --dsw-alias-chart-messages: #6aabf1;
-  --dsw-alias-chart-system: #73726c;
-  --dsw-alias-chart-tools: #a3b083;
+  --dsw-alias-chart-system: #878787;
+  --dsw-alias-chart-tools: #2bc6a5;
   --dsw-alias-trajectory-accent: #6aabf1;
   --dsw-alias-code-diff-added: rgb(83 197 86 / 10%);
   --dsw-alias-code-diff-deleted: rgb(220 60 61 / 10%);
@@ -341,62 +345,62 @@ html body[data-ds-dark-theme] {
   --dsw-alias-file-diff-deleted-gutter: rgb(220 60 61 / 14%);
   --dsw-alias-file-diff-deleted-marker: #dc3c3d;
 
-  --dsw-alias-hovercard-bg: #30302e;
-  --dsw-alias-hovercard-label-primary: #faf9f5;
-  --dsw-alias-hovercard-label-secondary: #c2c0b6;
-  --dsw-alias-hovercard-label-tertiary: #9c9a92;
-  --dsw-alias-tooltip-bg: #30302e;
-  --dsw-alias-tooltip-label: #faf9f5;
-  --dsw-alias-tooltip-key-bg: rgb(250 249 245 / 8%);
-  --dsw-alias-toast-bg: #30302e;
-  --dsw-alias-toast-label: #faf9f5;
+  --dsw-alias-hovercard-bg: #303030;
+  --dsw-alias-hovercard-label-primary: rgb(255 255 255 / 93%);
+  --dsw-alias-hovercard-label-secondary: rgb(255 255 255 / 57%);
+  --dsw-alias-hovercard-label-tertiary: rgb(255 255 255 / 40%);
+  --dsw-alias-tooltip-bg: #303030;
+  --dsw-alias-tooltip-label: rgb(255 255 255 / 93%);
+  --dsw-alias-tooltip-key-bg: rgb(255 255 255 / 8%);
+  --dsw-alias-toast-bg: #303030;
+  --dsw-alias-toast-label: rgb(255 255 255 / 93%);
   --dsw-alias-toast-action: #d97757;
-  --dsw-menu-surface-fill: rgb(48 48 46 / 94%);
-  --dsw-alias-menu-group-header-fill: rgb(44 44 42 / 96%);
+  --dsw-menu-surface-fill: rgb(48 48 48 / 94%);
+  --dsw-alias-menu-group-header-fill: rgb(44 44 44 / 96%);
   --dsw-specific-menu: var(--dsw-menu-surface-fill);
 
-  --dsw-specific-sidebar-fill: #1f1e1d;
-  --dsw-specific-sidebar-nav-item-active: rgb(250 249 245 / 10%);
+  --dsw-specific-sidebar-fill: #1f1f1f;
+  --dsw-specific-sidebar-nav-item-active: rgb(255 255 255 / 15%);
   --dsw-specific-sidebar-nav-item-active-accent: transparent;
-  --dsw-specific-sidebar-tint: color-mix(in srgb, #1f1e1d 92%, transparent);
+  --dsw-specific-sidebar-tint: color-mix(in srgb, #1f1f1f 92%, transparent);
   --dsw-specific-sidebar-wash-top: transparent;
   --dsw-specific-sidebar-wash-top-clear: transparent;
   --dsw-specific-sidebar-wash-bottom: transparent;
   --dsw-specific-sidebar-wash-bottom-clear: transparent;
-  --dsw-specific-sidebar-right-flash: rgb(250 249 245 / 12%);
-  --dsw-specific-selector: #262624;
-  --dsw-specific-tip: #262624;
-  --dsw-specific-input-major: #30302e;
-  --dsw-specific-login-input: #262624;
-  --dsw-specific-guide-hero: #3d3d3a;
-  --dsw-alias-scrollbar-bg-l1: rgb(250 249 245 / 20%);
-  --dsw-alias-scrollbar-bg-l2: rgb(250 249 245 / 20%);
-  --dsw-alias-scrollbar-hover-l1: rgb(250 249 245 / 32%);
-  --dsw-alias-scrollbar-hover-l2: rgb(250 249 245 / 32%);
-  --dsw-alias-switch-thumb: #faf9f5;
+  --dsw-specific-sidebar-right-flash: rgb(255 255 255 / 12%);
+  --dsw-specific-selector: #2c2c2c;
+  --dsw-specific-tip: #191919;
+  --dsw-specific-input-major: #1f1f1f;
+  --dsw-specific-login-input: #191919;
+  --dsw-specific-guide-hero: #383838;
+  --dsw-alias-scrollbar-bg-l1: rgb(255 255 255 / 20%);
+  --dsw-alias-scrollbar-bg-l2: rgb(255 255 255 / 20%);
+  --dsw-alias-scrollbar-hover-l1: rgb(255 255 255 / 32%);
+  --dsw-alias-scrollbar-hover-l2: rgb(255 255 255 / 32%);
+  --dsw-alias-switch-thumb: #ffffff;
 
-  --dsw-focus-ring-color: #6aabf1;
+  --dsw-focus-ring-color: #257de0;
 
-  /* Code editor: warm dark code surface and claude-chat-dark syntax. */
-  --claude-editor-bg: #1f1e1d;
-  --claude-editor-fg: #faf9f5;
-  --claude-editor-gutter: #818898;
-  --claude-editor-gutter-active: #c2c0b6;
+  /* Code editor: dark code surface on the neutral ground, claude-chat-dark syntax. */
+  --claude-editor-bg: #0b0b0b;
+  --claude-editor-fg: #efefef;
+  --claude-editor-gutter: #6d6d6d;
+  --claude-editor-gutter-active: #969696;
   --claude-editor-line: #ffffff0d;
-  --claude-editor-selection: #faf9f52e;
-  --claude-editor-selection-inactive: #faf9f517;
-  --claude-editor-selection-highlight: #faf9f51f;
-  --claude-editor-widget-bg: #30302e;
-  --claude-editor-widget-fg: #faf9f5;
-  --claude-editor-widget-border: #faf9f51a;
-  --claude-editor-widget-row: #3d3d3a;
-  --claude-editor-guide: #faf9f514;
-  --claude-editor-guide-active: #faf9f533;
+  --claude-editor-selection: #ffffff2e;
+  --claude-editor-selection-inactive: #ffffff17;
+  --claude-editor-selection-highlight: #ffffff1f;
+  --claude-editor-widget-bg: #303030;
+  --claude-editor-widget-fg: #efefef;
+  --claude-editor-widget-border: #ffffff1a;
+  --claude-editor-widget-row: #383838;
+  --claude-editor-guide: #ffffff14;
+  --claude-editor-guide-active: #ffffff33;
   --claude-editor-bracket-1: #ffd014;
   --claude-editor-bracket-2: #f3c0d3;
   --claude-editor-bracket-3: #3bbd8c;
   --claude-editor-find: #ffd5002e;
-  --claude-editor-find-fg: #faf9f5;
+  --claude-editor-find-fg: #efefef;
   --claude-editor-find-other: #ffd5001f;
   --claude-editor-syntax-punctuation: #d3d7de;
   --claude-editor-syntax-comment: #818898;
@@ -427,17 +431,17 @@ html body[data-ds-dark-theme],
 html body[data-ds-dark-theme] * {
   --dsw-elevation-soft: var(--dsw-elevation-stroke), 0 4px 24px rgb(0 0 0 / 8%);
   --dsw-elevation-panel: var(--dsw-elevation-stroke), 0 4px 24px rgb(0 0 0 / 8%);
-  --dsw-elevation-prominent: inset 0 0 0 1px rgb(250 249 245 / 4%), 0 2px 6px rgb(0 0 0 / 20%),
+  --dsw-elevation-prominent: inset 0 0 0 1px rgb(255 255 255 / 4%), 0 2px 6px rgb(0 0 0 / 20%),
     0 8px 24px rgb(0 0 0 / 32%);
 }
 
 /* macOS vibrancy sidebar. The shell restates the sidebar tint and washes under
    `html[data-platform='darwin'] body`, which outranks the base token block and
-   would leave the stock blue cast over the native material. Restate the warm
-   sidebar at that scope: an opaque paper tint, no washes. The dark variant
+   would leave the stock blue cast over the native material. Restate the exact
+   sidebar tint at that scope: opaque, no washes. The dark variant
    carries an extra :not() so it also outranks the shell's own dark rule. */
 html[data-platform="darwin"] body:not([data-ds-dark-theme]) {
-  --dsw-specific-sidebar-tint: #f5f4ed;
+  --dsw-specific-sidebar-tint: #fafafa;
   --dsw-specific-sidebar-wash-top: transparent;
   --dsw-specific-sidebar-wash-top-clear: transparent;
   --dsw-specific-sidebar-wash-bottom: transparent;
@@ -445,7 +449,7 @@ html[data-platform="darwin"] body:not([data-ds-dark-theme]) {
 }
 
 html[data-platform="darwin"] body[data-ds-dark-theme]:not([data-claude-theme-off]) {
-  --dsw-specific-sidebar-tint: #1f1e1d;
+  --dsw-specific-sidebar-tint: #1f1f1f;
   --dsw-specific-sidebar-wash-top: transparent;
   --dsw-specific-sidebar-wash-top-clear: transparent;
   --dsw-specific-sidebar-wash-bottom: transparent;
@@ -946,11 +950,11 @@ html body [data-document-markdown] h3 { font-size: 18px; }
 
 /* Selection is an ink fill, not the platform blue. */
 html body ::selection {
-  background: rgb(20 20 19 / 16%);
+  background: rgb(0 0 0 / 16%);
 }
 
 html body[data-ds-dark-theme] ::selection {
-  background: rgb(250 249 245 / 22%);
+  background: rgb(255 255 255 / 22%);
 }
 
 /* ---------------------------------------------------------------------------
@@ -1456,11 +1460,11 @@ html body [class*="arrowRight"] {
    that does not already define its own (those keep theirs). */
 html body * {
   scrollbar-width: thin;
-  scrollbar-color: rgb(20 20 19 / 24%) transparent;
+  scrollbar-color: rgb(0 0 0 / 24%) transparent;
 }
 
 html body[data-ds-dark-theme] * {
-  scrollbar-color: rgb(250 249 245 / 24%) transparent;
+  scrollbar-color: rgb(255 255 255 / 24%) transparent;
 }
 
 html body ::-webkit-scrollbar {
@@ -1471,22 +1475,22 @@ html body ::-webkit-scrollbar {
 html body ::-webkit-scrollbar-thumb {
   border: 2px solid transparent;
   border-radius: 6px;
-  background: rgb(20 20 19 / 18%);
+  background: rgb(0 0 0 / 18%);
   background-clip: padding-box;
 }
 
 html body ::-webkit-scrollbar-thumb:hover {
-  background: rgb(20 20 19 / 28%);
+  background: rgb(0 0 0 / 28%);
   background-clip: padding-box;
 }
 
 html body[data-ds-dark-theme] ::-webkit-scrollbar-thumb {
-  background: rgb(250 249 245 / 20%);
+  background: rgb(255 255 255 / 20%);
   background-clip: padding-box;
 }
 
 html body[data-ds-dark-theme] ::-webkit-scrollbar-thumb:hover {
-  background: rgb(250 249 245 / 32%);
+  background: rgb(255 255 255 / 32%);
   background-clip: padding-box;
 }
 

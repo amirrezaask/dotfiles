@@ -9,9 +9,12 @@ chose:
 1. **Scope** — tokens plus core chrome, not a rebuild of every surface.
    AMIRREZA later asked for the full exact pass over every remaining surface
    (2026-12-09); the design scan below records what that took.
-2. **Palette** — the warm palette measured from the installed Claude desktop
-   (`/Applications/Claude.app`, 6.28899.6), not the neutral gray in the skill's
-   older measurement.
+2. **Palette** — re-measured 2026-12-10 from the installed Claude desktop
+   (`/Applications/Claude.app`, 6.28899.6, shipped `fizzy-lake` stylesheet
+   resolved in Chrome): the exact neutral product palette. This supersedes
+   the 2026-12-09 warm brand-register palette, which matched anthropic.com
+   rather than the current desktop app; AMIRREZA chose exact desktop over
+   warm on 2026-12-10.
 3. **Fonts** — Anthropic Sans/Serif used locally when installed; no font bytes in
    this public repository.
 4. **Sidebar** — the stock DSH sidebar. A custom `amirreza-ui-sidebar-left` was
@@ -28,7 +31,7 @@ chose:
 
 - `plugins/amirreza-ui-claude-theme` — a client-only plugin that injects one
   stylesheet (and registers the Workspace labels below). It maps the Harness
-  `--dsw-*` alias tokens onto Claude's warm
+  `--dsw-*` alias tokens onto Claude's exact desktop
   palette, type stacks, radii, shadows and focus ring, then restyles the four
   surfaces tokens cannot reach: assistant prose (serif), the empty-state hero
   (serif line + clay mark), the user bubble (ink 5%, 12px radius, 8x12), the
@@ -175,20 +178,23 @@ keeps the DSH layout or stock behaviour, and why:
 
 ## Values
 
-The palette follows the `anthropic-design` skill's **brand register** — warm paper — rather than
-the neutral product ground: the conversation column is anthropic.com's ivory page, the sidebar
-sits one step deeper like its nav, and cards are white. Ink is `#141413`. The type scale,
-radii and message anatomy are Claude desktop's.
+The palette follows the `anthropic-design` skill's **product register** as shipped in Claude
+desktop 6.28899.6 (`fizzy-lake`): the conversation column is Surface 1, the window ground
+shows behind panels, the sidebar sits on its own step, and cards/composer are Surface 2.
+Text is one ink at 90/60/47 percent on light and 93/57/40 on dark. The type scale, radii
+and message anatomy are Claude desktop's.
 
 | Role                    | Light                             | Dark                              |
 | ----------------------- | --------------------------------- | --------------------------------- |
-| Page (chat column)      | `#faf9f5`                         | `#262624`                         |
-| Ground / sidebar        | `#f5f4ed`                         | `#1f1e1d`                         |
-| Raised / cards          | `#ffffff`                         | `#30302e`                         |
-| Popover / composer      | `#ffffff`                         | `#30302e`                         |
-| Ink / secondary / muted | `#141413` / `#3d3d3a` / `#73726c` | `#faf9f5` / `#c2c0b6` / `#9c9a92` |
-| Hairline                | ink 8%/12%                        | ink 6%/10%                        |
-| Clay                    | `#d97757`                         | `#d97757`                         |
+| Page (chat column)      | `#ffffff`                         | `#191919`                         |
+| Ground                  | `#f9f9f9`                         | `#0b0b0b`                         |
+| Sidebar                 | `#fafafa`                         | `#1f1f1f`                         |
+| Raised / cards          | `#ffffff`                         | `#1f1f1f`                         |
+| Popover / composer      | `#ffffff`                         | `#303030`                         |
+| Ink / secondary / muted | ink 90% / 60% / 47%               | ink 93% / 57% / 40%               |
+| Hairline                | ink 8%/12%                        | ink 4%/12%                        |
+| Clay mark / brand fill  | `#d97757` / `#ba5b3c`             | `#d97757` / `#ba5b3c`             |
+| Accent fill / text      | `#257de0` / `#1757ac`             | `#257de0` / `#6aabf1`             |
 | Composer radius         | 14px                              | 14px                              |
 | Prose                   | Serif 16/22                       | Serif 16/22                       |
 
@@ -207,7 +213,7 @@ radii and message anatomy are Claude desktop's.
   would lose to the later stock sheets.
 - On macOS the shell puts the sidebar's tint and washes under
   `html[data-platform='darwin'] body`, which outranks a plain `body` token. The theme
-  restates the paper tint (opaque `#f5f4ed` / `#1f1e1d`) and clears the washes at that
+  restates the sidebar tint (opaque `#fafafa` / `#1f1f1f`) and clears the washes at that
   scope, so the native vibrancy never shows the stock blue cast over the sidebar.
 - Assistant prose is scoped by `[data-chat-flow-kind="assistant-step"]`; the
   markdown body size/leading is scoped by the `_body` class fragment, which CSS
@@ -236,16 +242,16 @@ radii and message anatomy are Claude desktop's.
 
 - `npm run preview -- web --no-open`, driven over Chrome CDP at 1440x913 and
   390x844.
-- Computed styles in both modes: `--dsw-alias-bg-base` `#faf9f5`/`#262624`,
-  sidebar `#f5f4ed`/`#1f1e1d`, composer radius 14px, assistant probe
+- Computed styles in both modes: `--dsw-alias-bg-base` `#ffffff`/`#191919`,
+  sidebar `#fafafa`/`#1f1f1f`, composer radius 14px, assistant probe
   `Anthropic Serif`, user bubble 12px/8x12, send button ink.
-- Monaco in the same pass: `#f5f4ed`/`#1f1e1d` editor background, measured
+- Monaco in the same pass: `#f9f9f9`/`#0b0b0b` editor background, measured
   `claude-chat-light`/`claude-chat-dark` syntax tokens, definition navigation
   across files, and the problems panel.
 - Full-pass probes (light): hero headline 38px/44px at weight 300 (26px at
   390px wide), account trigger 32px/6px/14px, assistant block gap 16px,
   sidebar scrollbar 8px, slash menu
-  one listbox with 22 options, checked switch background `rgb(20 20 19)`,
+  one listbox with 22 options, checked switch background `rgb(25, 25, 25)`,
   the panel More launcher and the wordmark/New Session bar at
   `display: none` with the header (+) present, while the account trigger
   remains.
