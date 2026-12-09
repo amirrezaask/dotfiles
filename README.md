@@ -83,12 +83,20 @@ In Rex, go to **Settings → Themes → Import Theme** and import both files. Ch
 
 ## Google Chrome
 
-[Anthropic Light](themes/chrome/anthropic-light) and [Anthropic Dark](themes/chrome/anthropic-dark) bring the same ivory and charcoal surfaces to Chrome’s tabs, toolbar, address bar, and New Tab page, with clay toolbar icons.
+### Follow the system appearance
+
+Open **Customize Chrome** on a New Tab and choose **Device** under **Appearance**. Open **Custom color** and set the hue near **15°**, just past red toward orange. Chrome uses this clay hue to generate its light and dark palettes. If a custom theme is active, use **Settings → Appearance → Reset to default** before choosing the color. [Chrome appearance settings](https://support.google.com/chrome/answer/11032183)
+
+For a sidebar layout like Claude desktop, right-click the tab strip and choose **Show Tabs Vertically**. [Chrome vertical tabs](https://blog.google/products-and-platforms/products/chrome/new-chrome-productivity-features/)
+
+### Use the Claude desktop palette
+
+[Anthropic Light](themes/chrome/anthropic-light) and [Anthropic Dark](themes/chrome/anthropic-dark) bring Claude’s warm sidebar, ivory and charcoal surfaces, and muted controls to Chrome’s tabs, toolbar, address bar, and New Tab page. Chrome’s theme manifest accepts one fixed palette, so each file is installed separately. [Chrome theme manifest](https://developer.chrome.com/docs/extensions/develop/ui/themes)
 
 1. Open `chrome://extensions` and enable **Developer mode**.
 2. Click **Load unpacked** and select `themes/chrome/anthropic-light` or `themes/chrome/anthropic-dark` in your designDNA checkout.
 
-Chrome uses one custom theme per profile. To switch variants, repeat **Load unpacked** with the other folder. To restore Chrome’s default theme, use **Settings → Appearance → Reset to default**. [Chrome’s local loading instructions](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked)
+To switch variants, repeat **Load unpacked** with the other folder. To restore Chrome’s default theme, use **Settings → Appearance → Reset to default**. [Chrome’s local loading instructions](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked)
 
 ## Add a design language
 

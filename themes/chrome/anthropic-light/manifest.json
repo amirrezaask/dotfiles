@@ -1,22 +1,22 @@
 {
   "manifest_version": 3,
   "name": "Anthropic Light",
-  "version": "1.0.0",
-  "description": "A designDNA theme for Chrome with ivory surfaces, warm ink, and clay accents.",
+  "version": "1.1.0",
+  "description": "A Claude desktop-inspired designDNA theme for Chrome with warm ivory surfaces and quiet slate controls.",
   "theme": {
     "colors": {
-      "frame": [227, 218, 204],
+      "frame": [245, 244, 237],
       "frame_inactive": [240, 238, 230],
-      "background_tab": [227, 218, 204],
+      "background_tab": [245, 244, 237],
       "background_tab_inactive": [240, 238, 230],
       "tab_background_text": [61, 61, 58],
       "tab_background_text_inactive": [94, 93, 89],
       "tab_text": [20, 20, 19],
       "toolbar": [250, 249, 245],
       "toolbar_text": [20, 20, 19],
-      "toolbar_button_icon": [164, 73, 46],
+      "toolbar_button_icon": [94, 93, 89],
       "bookmark_text": [61, 61, 58],
-      "omnibox_background": [240, 238, 230],
+      "omnibox_background": [255, 255, 255],
       "omnibox_text": [20, 20, 19],
       "ntp_background": [250, 249, 245],
       "ntp_text": [20, 20, 19]
