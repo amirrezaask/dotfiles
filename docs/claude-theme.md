@@ -25,9 +25,49 @@ chose:
   (serif line + clay mark), the user bubble (ink 5%, 12px radius, 8x12), the
   composer's plus/send controls, the stock sidebar's 6px row radius, and hides
   the sidebar's **Plugins** and **More** panel launchers.
+- Dialogs and menus follow Claude's control scale: 15/20 weight-520 dialog
+  titles, 28px fields with an 8px radius and the accent focus ring, 28px action
+  buttons, a 6px menu gutter with 28px items at a 6px radius, and ink active tabs
+  instead of the information blue.
 - `profiles/web/profile.json` — loads the theme last, and drops the invalid
   `//` comment that made the saved profile unparseable for `preview`/`restore`.
 - `README.md` — documents the theme, the local-font rule and removal.
+
+## Design scan (2026-12-09)
+
+A second pass covered the surfaces a token-only theme leaves stock-shaped.
+
+### Fixed in this pass
+
+| Surface                              | Before                                 | Now                                                    |
+| ------------------------------------ | -------------------------------------- | ------------------------------------------------------ |
+| Rename / archive / workspace dialogs | 44px field, 36px buttons, 10px radii   | 28px field, accent focus ring, 28px buttons, 8px radii |
+| Dialog titles                        | 16/24 weight 500                       | 15/20 weight 520                                       |
+| Menus                                | 4px gutter, 34–40px items, 10px radius | 6px gutter, 28px items, 6px radius                     |
+| Dialog selects                       | 36px, 10px radius                      | 28px, 8px radius                                       |
+| Tooltips                             | stock radius/type                      | 6px radius, 12/17                                      |
+| Chat / Trajectory tabs               | blue label and underline               | ink label and underline                                |
+
+### Remaining gaps
+
+These keep the DSH layout and only take the palette:
+
+- **Tool cards and the Trajectory view** — the tool rows, work-details tree, turn
+  timeline and diff cards use their own shapes; they take the warm palette but not
+  Claude's card anatomy.
+- **Approval, user-question and plan-review panels** — full-width stock panels.
+- **Attachment rail, file cards and drop overlay** — stock tile geometry.
+- **Settings rows beyond controls** — section rows, switches and the appearance
+  cards are stock-sized (controls inside dialogs now follow Claude).
+- **Toasts, notifications, plugin market pages and the document preview**.
+- **Right sidebar: terminal and the Monaco editor** — each carries its own theme
+  surface; only the surrounding chrome is warm.
+- **Wordmark, app icon and product glyphs** — DeepSeek branding, intentionally kept.
+- **Pills in chrome** — several stock chips use `border-radius: 999px`
+  (context meter, skill rows, question composer); Claude would use 6–8px chips.
+- **Hardcoded stock colors** — a few component stylesheets carry literal blues
+  (`#6991d6`, `#d1e1ff`) and black overlays that bypass `--dsw-*` tokens; they
+  surface only in those components.
 
 ## Values
 

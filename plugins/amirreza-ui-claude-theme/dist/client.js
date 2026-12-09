@@ -523,6 +523,15 @@ html body [role="dialog"] [aria-haspopup="listbox"] {
   border-radius: 8px;
 }
 
+/* Conversation tabs: the active view is ink, not the information blue. */
+html body [class*="tabActive"] {
+  color: var(--dsw-alias-label-primary);
+}
+
+html body [class*="tabActive"]::after {
+  background: var(--dsw-alias-label-primary);
+}
+
 /* Tooltips: 12/17 on the ink surface, 6px radius, no arrow. */
 html body [role="tooltip"] {
   border-radius: 6px;
