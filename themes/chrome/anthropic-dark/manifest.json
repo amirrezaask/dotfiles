@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "Anthropic Dark",
+  "version": "1.0.0",
+  "description": "A designDNA theme for Chrome with warm charcoal surfaces, ivory text, and clay accents.",
+  "theme": {
+    "colors": {
+      "frame": [31, 30, 29],
+      "frame_inactive": [20, 20, 19],
+      "background_tab": [31, 30, 29],
+      "background_tab_inactive": [20, 20, 19],
+      "tab_background_text": [209, 207, 197],
+      "tab_background_text_inactive": [176, 174, 165],
+      "tab_text": [250, 249, 245],
+      "toolbar": [38, 38, 36],
+      "toolbar_text": [250, 249, 245],
+      "toolbar_button_icon": [217, 119, 87],
+      "bookmark_text": [209, 207, 197],
+      "omnibox_background": [48, 48, 46],
+      "omnibox_text": [250, 249, 245],
+      "ntp_background": [38, 38, 36],
+      "ntp_text": [250, 249, 245]
+    }
+  }
+}

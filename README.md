@@ -81,6 +81,15 @@ The full bundle also includes `AnthropicTheme`, `AnthropicButton`, `AnthropicTex
 
 In Rex, go to **Settings → Themes → Import Theme** and import both files. Choose **Anthropic Light** under **Light Mode** and **Anthropic Dark** under **Dark Mode**. The files use the Ghostty theme format supported by Rex. [Rex theme settings](https://www.superlogical.com/rex/docs/reference/mac-settings#themes)
 
+## Google Chrome
+
+[Anthropic Light](themes/chrome/anthropic-light) and [Anthropic Dark](themes/chrome/anthropic-dark) bring the same ivory and charcoal surfaces to Chrome’s tabs, toolbar, address bar, and New Tab page, with clay toolbar icons.
+
+1. Open `chrome://extensions` and enable **Developer mode**.
+2. Click **Load unpacked** and select `themes/chrome/anthropic-light` or `themes/chrome/anthropic-dark` in your designDNA checkout.
+
+Chrome uses one custom theme per profile. To switch variants, repeat **Load unpacked** with the other folder. To restore Chrome’s default theme, use **Settings → Appearance → Reset to default**. [Chrome’s local loading instructions](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked)
+
 ## Add a design language
 
 1. Put the skill in `skills/<language>-design/` with a self-contained `SKILL.md`, source references, and any relevant examples.
