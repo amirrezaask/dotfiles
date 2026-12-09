@@ -426,7 +426,8 @@ html body [data-thread-row] {
   border-radius: 6px;
 }
 
-html body [class*="dsh-threads-group-name"] {
+html body [class*="dsh-threads-group-name"],
+html body [class*="dsh-threads-section"] h2 {
   font-size: 12px;
   font-weight: 500;
   letter-spacing: 0;
