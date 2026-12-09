@@ -12,8 +12,9 @@ chose:
    older measurement.
 3. **Fonts** — Anthropic Sans/Serif used locally when installed; no font bytes in
    this public repository.
-4. **Sidebar** — the flat sidebar from `feat-sidebar-v2` once it lands; the
-   theme recolors the current sidebar in the meantime.
+4. **Sidebar** — the stock DSH sidebar. A custom `amirreza-ui-sidebar-left` was
+   built and then removed on 2026-12-09 in favour of the stock one; the theme only
+   recolors it and tightens its row radius.
 
 ## What shipped
 
@@ -22,8 +23,8 @@ chose:
   palette, type stacks, radii, shadows and focus ring, then restyles the four
   surfaces tokens cannot reach: assistant prose (serif), the empty-state hero
   (serif line + clay mark), the user bubble (ink 5%, 12px radius, 8x12), the
-  composer's plus/send controls, and the sidebar's 6px rows and sentence-case
-  12px group labels.
+  composer's plus/send controls, the stock sidebar's 6px row radius, and hides
+  the sidebar's **Plugins** and **More** panel launchers.
 - `profiles/web/profile.json` — loads the theme last, and drops the invalid
   `//` comment that made the saved profile unparseable for `preview`/`restore`.
 - `README.md` — documents the theme, the local-font rule and removal.
@@ -76,9 +77,9 @@ chose:
 
 ## Out of scope
 
-- The remaining sidebar pass: 32px one-line rows and hover-action polish. The v2
-  list is merged and already takes the Claude palette, 6px row radius and 12px
-  sentence-case group labels.
+- Stock sidebar structure beyond the palette, row radius and the two hidden
+  launchers: its section header, search affordances and hover actions keep the
+  DSH layout.
 - Turn spacing, tool-card anatomy, and a full surface rebuild.
 - The DSH wordmark; it stays DeepSeek branding.
 

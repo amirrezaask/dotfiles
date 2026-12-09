@@ -420,19 +420,21 @@ html body [data-composer-card] button[aria-label="Send message"]:disabled {
   opacity: 0.35;
 }
 
-/* Sidebar rows and group labels: Claude's 6px rows and sentence-case 12px
-   group labels, not the T3 10.5px uppercase header. */
-html body [data-thread-row] {
+/* Stock sidebar rows are Claude-shaped already (32px, 14/20 title, 12px meta);
+   only their radius differs, so tighten the shared md radius to Claude's 6px
+   row inside the sidebar only. */
+html body [data-slot="sidebar"] [class*="sessionRow"],
+html body [data-slot="sidebar"] [class*="projectRow"] {
   border-radius: 6px;
 }
 
-html body [class*="dsh-threads-group-name"],
-html body [class*="dsh-threads-section"] h2 {
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--dsw-alias-label-tertiary);
+/* Sidebar chrome: the global panel launchers are product navigation, not
+   conversation work, and Claude's sidebar has no equivalent row. Hide the
+   Plugins and More entries while keeping Automation tasks, the New Session row
+   and the stock panel list behaviour for every other entry. */
+html body [data-slot="sidebar"] [class*="panelEntry"]:has(> button[aria-label="Plugins"]),
+html body [data-slot="sidebar"] [class*="moreAnchor"] {
+  display: none;
 }
 
 /* Menus and dialogs: 10px menus, 6px items, 14px dialogs. */

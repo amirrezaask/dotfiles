@@ -1,6 +1,6 @@
 # Amirreza’s DeepSeek Harness setup
 
-This repo is a collection of DeepSeek Harness profiles and reusable plugins. The `agent-board` profile replaces the entire DSH window with a full-window Kanban board for agents. The `web` profile keeps the normal conversation UI with Core UI, Core Animations, Codex Usage, Session Spotlight, the Claude desktop theme, the rebuilt Threads sidebar, a Monaco sidebar editor, and whole-interface desktop zoom. Both use the Web template, which shares its UI bundle with Desktop. The repo does not sync changes made in the running app back to Git.
+This repo is a collection of DeepSeek Harness profiles and reusable plugins. The `agent-board` profile replaces the entire DSH window with a full-window Kanban board for agents. The `web` profile keeps the normal conversation UI with Core UI, Core Animations, Codex Usage, Session Spotlight, the Claude desktop theme, a Monaco sidebar editor, and whole-interface desktop zoom. Both use the Web template, which shares its UI bundle with Desktop. The repo does not sync changes made in the running app back to Git.
 
 ## Install into Desktop (optional)
 
@@ -73,7 +73,7 @@ Both clients are bundled for offline use. After editing one, run `npm ci --prefi
 
 ## Claude desktop theme
 
-`amirreza-ui-claude-theme` maps the Harness `--dsw-*` tokens onto the Claude desktop design language, measured from Claude 6.28899.6: a warm ivory ground (`#fcfcfb` page, `#faf9f5` sidebar), `#141413` ink, clay marks, 16/22 serif assistant prose, and the 14px composer. It is one browser stylesheet; no stock component is forked, and removing `amirreza-ui-claude-theme` from the saved profile restores the stock look. The plugin also restyles the assistant prose, the empty-state hero, the user bubble, and menu/dialog radii.
+`amirreza-ui-claude-theme` maps the Harness `--dsw-*` tokens onto the Claude desktop design language, measured from Claude 6.28899.6: a warm ivory ground (`#fcfcfb` page, `#faf9f5` sidebar), `#141413` ink, clay marks, 16/22 serif assistant prose, and the 14px composer. It is one browser stylesheet; no stock component is forked, and removing `amirreza-ui-claude-theme` from the saved profile restores the stock look. The plugin also restyles the assistant prose, the empty-state hero, the user bubble, menu/dialog radii, and the stock sidebar's row radius; it hides the sidebar's **Plugins** and **More** launchers while leaving **Automation tasks**, **New Session** and the rest of the panel list in place.
 
 Anthropic Sans and Anthropic Serif are proprietary and no font bytes live in this repository. The stylesheet names them first, so they render when the families are installed locally; otherwise it falls back to the system sans and Georgia. To preview the theme without touching Desktop:
 
@@ -90,20 +90,6 @@ After editing the stylesheet, rebuild the bundle before previewing or restoring:
 It replaces Desktop's built-in shortcut behavior, where those keys only stepped the text, code and terminal font sizes by 1 px; the Electron shell itself has no page-zoom support. Those steps remain available as the font-size steppers in Settings. DSH's shortcut reference still lists the bundled font-size actions, so those two rows keep their old labels even though the keys now zoom. Web profiles keep the browser's own zoom.
 
 The level persists through the profile's settings document (`amirreza-ui-zoom.zoom` in the installed profile's `cordis.patch.yml`), so it survives restarts until the next restore replaces that file.
-
-## Threads sidebar
-
-The profile’s Threads sidebar is a flat, keyboard-first list over DSH’s workspace engine. Rows carry a 2px state rail (awaiting an answer → running → unread → recency), group by workspace or collapse into one recently-updated list, and support pin, archive, per-workspace new threads and metadata search. Arrow/Home/End move a roving selection, `Enter` opens, `/` filters, `n` starts a thread in the current workspace and `⌘K` opens the quick switcher. The view, collapsed groups and archive visibility persist in the profile’s settings document. The plugin replaces the stock `sidebar.workspaces` occupant; DSH still owns resizing, the narrow-screen drawer and the Settings dialog. Remove `amirreza-ui-sidebar-left` from the saved profile to restore the stock sidebar. `docs/sidebar-v2.md` records the intent, the engine boundary and the deferred work.
-
-Right-click the sidebar background (or press Shift+F10 when it is focused) to switch between **Group by workspace** and **Recently updated**. Right-click a thread for DSH’s built-in actions such as Archive, Rename, Pin, Fork and Copy Session ID; available actions depend on access and thread state.
-
-After editing the plugin, install its dependencies, rebuild, and run its tests before restoring:
-
-```sh
-npm ci --prefix plugins/amirreza-ui-sidebar-left
-npm run build --prefix plugins/amirreza-ui-sidebar-left
-npm test --prefix plugins/amirreza-ui-sidebar-left
-```
 
 ## Sidebar editor
 
