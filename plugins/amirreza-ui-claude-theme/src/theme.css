@@ -719,6 +719,11 @@ html body [role="dialog"] [class*="themeCube"] {
   padding: 16px;
 }
 
+/* Attachment remove badge: a rounded control, not a circle. */
+html body [class*="remove"] {
+  border-radius: 6px;
+}
+
 /* Notifications and account cards: the standard card radius. */
 html body [data-front] {
   border-radius: 12px;
