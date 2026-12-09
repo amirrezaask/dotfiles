@@ -75,6 +75,12 @@ Use `anthropic-theme.json` in place of `anthropic.json` to install the styleshee
 
 The full bundle also includes `AnthropicTheme`, `AnthropicButton`, `AnthropicTextarea`, and `AnthropicCard` under `@/components/ui/anthropic` when you use the default UI alias. Those React components and their stylesheet can be copied into a React TypeScript project. [Component source](registry/anthropic)
 
+## Rex Terminal
+
+[Anthropic Light](themes/rex/Anthropic%20Light) and [Anthropic Dark](themes/rex/Anthropic%20Dark) carry the warm brand palette into Rex, with ivory and charcoal backgrounds, a clay cursor, and 16 ANSI colors per theme.
+
+In Rex, go to **Settings → Themes → Import Theme** and import both files. Choose **Anthropic Light** under **Light Mode** and **Anthropic Dark** under **Dark Mode**. The files use the Ghostty theme format supported by Rex. [Rex theme settings](https://www.superlogical.com/rex/docs/reference/mac-settings#themes)
+
 ## Add a design language
 
 1. Put the skill in `skills/<language>-design/` with a self-contained `SKILL.md`, source references, and any relevant examples.
