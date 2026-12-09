@@ -463,19 +463,71 @@ html body [data-slot="sidebar"] [class*="moreAnchor"] {
   display: none;
 }
 
-/* Menus and dialogs: 10px menus, 6px items, 14px dialogs. */
-html body [role="menu"] {
+/* Menus: Claude's 6px gutter, 28px items with 6px radius. The :not() lifts
+   these over the stock wrapper rules (`.someMenu [role="menuitem"]`) that set a
+   40px item inside specific menus. */
+html body [role="menu"]:not([data-claude-theme-off]) {
   border-radius: 10px;
+  padding: 6px;
 }
 
-html body [role="menuitem"],
-html body [role="menuitemcheckbox"],
-html body [role="menuitemradio"] {
+html body [role="menu"] [role="menuitem"]:not([data-claude-theme-off]),
+html body [role="menu"] [role="menuitemcheckbox"]:not([data-claude-theme-off]),
+html body [role="menu"] [role="menuitemradio"]:not([data-claude-theme-off]) {
   border-radius: 6px;
+  min-height: 28px;
+  padding: 4px 8px;
+  line-height: 20px;
 }
 
+/* Dialogs: 14px panel, 15/20 titles, 8px fields and buttons, Claude's field
+   ring. Stock dialogs ship a 44px field and 36px buttons. */
 html body [role="dialog"] {
   border-radius: 14px;
+}
+
+html body [role="dialog"] [class*="_title_"] {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 520;
+}
+
+html body [role="dialog"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]) {
+  box-sizing: border-box;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 8px;
+  background: var(--dsw-alias-bg-layer-1);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+html body [role="dialog"] input:not([type="checkbox"]):not([type="radio"]):focus {
+  outline: none;
+  border-color: var(--dsw-focus-ring-color);
+  box-shadow: 0 0 0 1px var(--dsw-focus-ring-color);
+}
+
+html body [role="dialog"] button[class*="_md_"]:not([data-claude-theme-off]) {
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-weight: 435;
+}
+
+/* Select-style triggers inside dialogs follow the same 28px, 8px control. */
+html body [role="dialog"] [aria-haspopup="listbox"] {
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 8px;
+}
+
+/* Tooltips: 12/17 on the ink surface, 6px radius, no arrow. */
+html body [role="tooltip"] {
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 17px;
 }
 
 /* Selection is an ink fill, not the platform blue. */
