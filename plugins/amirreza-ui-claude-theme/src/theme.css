@@ -30,7 +30,7 @@ html:root {
   --dsw-radius-sm: 8px;
   --dsw-radius-md: 10px;
   --dsw-radius-lg: 12px;
-  --dsw-radius-xl: 16px;
+  --dsw-radius-xl: 12px;
   --dsw-radius-panel: 14px;
 
   /* Motion: Claude's snap curve, faster than the Harness default. */
@@ -654,6 +654,99 @@ html body [role="tooltip"] {
   font-size: 12px;
   line-height: 17px;
 }
+
+/* ---------------------------------------------------------------------------
+ * Component skin
+ *
+ * Panels and chrome that keep their DSH layout but take Claude's card
+ * material, chip shape and reading type. Selectors use the class fragments the
+ * compiled CSS modules keep from their source names; the :not() lifts a rule
+ * over stock wrapper selectors when one exists.
+ * ------------------------------------------------------------------------- */
+
+/* Tool rows: the inspect affordance is a 6px chip, not a pill. */
+html body [class*="inspectButton"]:not([data-claude-theme-off]) {
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 6px;
+  font-size: 11px;
+}
+
+/* The question tool row's action chip. */
+html body [class*="panelButton"]:not([data-claude-theme-off]) {
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 6px;
+}
+
+/* Plugin market metadata chips. */
+html body [class*="versionHint"] {
+  border-radius: 6px;
+}
+
+/* Trajectory: active detail tab is ink, and the toolbar track is a small pill. */
+html body [class*="detailTabActive"] {
+  color: var(--dsw-alias-label-primary);
+}
+
+html body [class*="detailTabActive"]::after {
+  background: var(--dsw-alias-label-primary);
+}
+
+html body [class*="controlTrack"] {
+  border-radius: 6px;
+}
+
+/* Settings: 32px nav rows, 15/20 titles, 28px selects, 12px appearance cards. */
+html body [role="dialog"] [class*="navCell"] {
+  height: 32px;
+  border-radius: 6px;
+}
+
+html body [role="dialog"] [class*="navTitle"] {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 520;
+}
+
+html body [role="dialog"] [class*="selector"] {
+  height: 28px;
+  border-radius: 8px;
+}
+
+html body [role="dialog"] [class*="themeCube"] {
+  border-radius: 12px;
+  padding: 16px;
+}
+
+/* Notifications and account cards: the standard card radius. */
+html body [data-front] {
+  border-radius: 12px;
+}
+
+/* Document preview: a document reads in serif; code stays mono. */
+html body [data-document-markdown] {
+  font-family: var(--claude-font-serif);
+  font-size: 16px;
+  line-height: 26px;
+  color: var(--dsw-alias-label-primary);
+}
+
+html body [data-document-markdown] :is(pre, code, kbd, samp) {
+  font-family: var(--ds-font-family-code);
+  font-size: 13px;
+  line-height: 19px;
+}
+
+html body [data-document-markdown] :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--claude-font-serif);
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+
+html body [data-document-markdown] h1 { font-size: 28px; }
+html body [data-document-markdown] h2 { font-size: 22px; }
+html body [data-document-markdown] h3 { font-size: 18px; }
 
 /* Selection is an ink fill, not the platform blue. */
 html body ::selection {

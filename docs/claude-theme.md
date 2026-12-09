@@ -34,6 +34,11 @@ chose:
   titles, 28px fields with an 8px radius and the accent focus ring, 28px action
   buttons, a 6px menu gutter with 28px items at a 6px radius, and ink active tabs
   instead of the information blue.
+- The component pass covers the rest of the chrome: tool-row and question
+  chips, trajectory tabs and toolbar, approval/plan/attachment card radii,
+  settings navigation, titles, selects and appearance cubes, notification cards,
+  plugin-market chips, and a serif document preview. Details and the remaining
+  stock-shaped surfaces are in [Design scan](#design-scan-2026-12-09).
 - The right-sidebar Monaco editor now takes the same language. The theme defines
   `--claude-editor-*` surface, UI and syntax tokens (measured from the installed
   app's `claude-chat-light`/`claude-chat-dark` code themes) and restyles the
@@ -61,27 +66,41 @@ A second pass covered the surfaces a token-only theme leaves stock-shaped.
 | Flat Sessions thread rows            | 16px leading cell indents every title  | titles at the label; status at the trailing edge       |
 | Right-sidebar Monaco editor          | stock `#171717` surface, stock syntax  | Claude code surface, measured syntax, 6px/26px chrome  |
 
+### Fixed in the component pass
+
+| Surface                                             | Before                             | Now                                           |
+| --------------------------------------------------- | ---------------------------------- | --------------------------------------------- |
+| Tool rows                                           | 999px inspect pill                 | 18px chip at a 6px radius                     |
+| Question tool row                                   | 999px action pill                  | 20px chip at a 6px radius                     |
+| Trajectory detail tabs                              | blue underline                     | ink label and underline                       |
+| Trajectory toolbar track                            | 5px track                          | 6px track                                     |
+| Approval, plan-review, discussion, attachment cards | 16px                               | 12px (the `xl` token)                         |
+| Settings navigation                                 | 40px rows, 10px radius             | 32px rows, 6px radius                         |
+| Settings titles / selects / appearance cubes        | 24px line, 36px select, 16px cubes | 15/20 weight 520, 28px select, 12px cubes     |
+| Notifications and account cards                     | 16px                               | 12px                                          |
+| Plugin market metadata chips                        | 999px pill                         | 6px chip                                      |
+| Document preview                                    | sans 14/22 body                    | serif 16/26, code 13/19, Claude heading scale |
+| Toasts                                              | —                                  | already 12px through `--dsw-radius-lg`        |
+
 ### Remaining gaps
 
-These keep the DSH layout and only take the palette:
+These still keep the DSH layout; only their palette, cards, chips and type are
+Claude's:
 
-- **Tool cards and the Trajectory view** — the tool rows, work-details tree, turn
-  timeline and diff cards use their own shapes; they take the warm palette but not
-  Claude's card anatomy.
-- **Approval, user-question and plan-review panels** — full-width stock panels.
-- **Attachment rail, file cards and drop overlay** — stock tile geometry.
-- **Settings rows beyond controls** — section rows, switches and the appearance
-  cards are stock-sized (controls inside dialogs now follow Claude).
-- **Toasts, notifications, plugin market pages and the document preview**.
-- **Right sidebar: terminal** — it keeps its own theme surface; only the
-  surrounding chrome is warm. (The Monaco editor is covered; see
-  `docs/sidebar-editor.md`.)
+- **Tool cards, work-details tree and the Trajectory timeline** — internal rows,
+  tree indentation and timeline spans keep their DSH geometry.
+- **Approval, user-question and plan-review panels** — card material is Claude's;
+  the internal layout (strips, action rows, discussion boxes) is stock.
+- **Attachment rail arrows and remove button** — circular 24px icon buttons; there
+  is no stable hook to square them without a structural selector.
+- **Question composer icon button** — same limitation.
+- **Right sidebar terminal** — xterm reads its background, foreground and cursor
+  from the theme's tokens, so the paper palette applies; its ANSI colour defaults
+  stay xterm's (wide-gamut terminal colours are deliberate).
 - **Wordmark, app icon and product glyphs** — DeepSeek branding, intentionally kept.
-- **Pills in chrome** — several stock chips use `border-radius: 999px`
-  (context meter, skill rows, question composer); Claude would use 6–8px chips.
-- **Hardcoded stock colors** — a few component stylesheets carry literal blues
-  (`#6991d6`, `#d1e1ff`) and black overlays that bypass `--dsw-*` tokens; they
-  surface only in those components.
+- **Literal blues** — after searching the whole bundle, `#6991d6` and `#d1e1ff` occur
+  only in the experimental inspector's developer-tools stylesheet, not in product
+  chrome; no override is needed.
 
 ## Values
 
