@@ -420,6 +420,20 @@ html body [data-composer-card] button[aria-label="Send message"]:disabled {
   opacity: 0.35;
 }
 
+/* Sidebar rows and group labels: Claude's 6px rows and sentence-case 12px
+   group labels, not the T3 10.5px uppercase header. */
+html body [data-thread-row] {
+  border-radius: 6px;
+}
+
+html body [class*="dsh-threads-group-name"] {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--dsw-alias-label-tertiary);
+}
+
 /* Menus and dialogs: 10px menus, 6px items, 14px dialogs. */
 html body [role="menu"] {
   border-radius: 10px;
