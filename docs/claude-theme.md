@@ -59,6 +59,10 @@ radii and message anatomy are Claude desktop's.
   `ui-theme`'s sheets. The theme therefore writes its palette on `html body` and
   duplicates the elevation tokens on `html body *`; equal-specificity plugin CSS
   would lose to the later stock sheets.
+- On macOS the shell puts the sidebar's tint and washes under
+  `html[data-platform='darwin'] body`, which outranks a plain `body` token. The theme
+  restates the paper tint (opaque `#f5f4ed` / `#1f1e1d`) and clears the washes at that
+  scope, so the native vibrancy never shows the stock blue cast over the sidebar.
 - Assistant prose is scoped by `[data-chat-flow-kind="assistant-step"]`; the
   markdown body size/leading is scoped by the `_body` class fragment, which CSS
   modules keep from the source class name across builds in both the app's

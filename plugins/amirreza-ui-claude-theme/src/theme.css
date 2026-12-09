@@ -351,6 +351,27 @@ html body[data-ds-dark-theme] * {
     0 8px 24px rgb(0 0 0 / 32%);
 }
 
+/* macOS vibrancy sidebar. The shell restates the sidebar tint and washes under
+   `html[data-platform='darwin'] body`, which outranks the base token block and
+   would leave the stock blue cast over the native material. Restate the warm
+   sidebar at that scope: an opaque paper tint, no washes. The dark variant
+   carries an extra :not() so it also outranks the shell's own dark rule. */
+html[data-platform="darwin"] body:not([data-ds-dark-theme]) {
+  --dsw-specific-sidebar-tint: #f5f4ed;
+  --dsw-specific-sidebar-wash-top: transparent;
+  --dsw-specific-sidebar-wash-top-clear: transparent;
+  --dsw-specific-sidebar-wash-bottom: transparent;
+  --dsw-specific-sidebar-wash-bottom-clear: transparent;
+}
+
+html[data-platform="darwin"] body[data-ds-dark-theme]:not([data-claude-theme-off]) {
+  --dsw-specific-sidebar-tint: #1f1e1d;
+  --dsw-specific-sidebar-wash-top: transparent;
+  --dsw-specific-sidebar-wash-top-clear: transparent;
+  --dsw-specific-sidebar-wash-bottom: transparent;
+  --dsw-specific-sidebar-wash-bottom-clear: transparent;
+}
+
 /* The assistant speaks in serif; process rows and code keep their own voice.
    `html body` keeps these rules above the stock module classes even though this
    stylesheet loads before ui-theme's token sheets. */
