@@ -14,7 +14,7 @@
     "./client": "./dist/client.js"
   },
   "scripts": {
-    "build": "esbuild src/client.ts --bundle --format=iife --minify --outfile=dist/client.js --loader:.css=text && esbuild src/index.ts --format=esm --outfile=dist/index.js"
+    "build": "esbuild src/client.tsx --bundle --format=iife --minify --outfile=dist/client.js --loader:.css=text && esbuild src/index.ts --format=esm --outfile=dist/index.js"
   },
   "devDependencies": {
     "esbuild": "0.28.2"

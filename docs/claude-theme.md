@@ -21,7 +21,8 @@ chose:
 ## What shipped
 
 - `plugins/amirreza-ui-claude-theme` — a client-only plugin that injects one
-  stylesheet. It maps the Harness `--dsw-*` alias tokens onto Claude's warm
+  stylesheet (and registers the Workspace label below). It maps the Harness
+  `--dsw-*` alias tokens onto Claude's warm
   palette, type stacks, radii, shadows and focus ring, then restyles the four
   surfaces tokens cannot reach: assistant prose (serif), the empty-state hero
   (serif line + clay mark), the user bubble (ink 5%, 12px radius, 8x12), the
@@ -39,6 +40,13 @@ chose:
   settings navigation, titles, selects and appearance cubes, notification cards,
   plugin-market chips, and a serif document preview. Details and the remaining
   stock-shaped surfaces are in [Design scan](#design-scan-2026-12-09).
+- The current Workspace's name (the project title from the Workspace registry,
+  falling back to the thread's working-directory segment) is registered into the
+  Session header's title-adjacent actions and the composer's left tool row. The
+  label is company for the title, not a control: 12/16 tertiary ink, a 12px folder
+  mark, and an ellipsis before the title or model control loses room. A blank New
+  Session keeps the stock Hero Workspace picker above the input instead, so the
+  name is never repeated.
 - The right-sidebar Monaco editor now takes the same language. The theme defines
   `--claude-editor-*` surface, UI and syntax tokens (measured from the installed
   app's `claude-chat-light`/`claude-chat-dark` code themes) and restyles the
@@ -143,6 +151,11 @@ radii and message anatomy are Claude desktop's.
 - The composer's send button becomes ink (the product's primary), and the plus
   becomes a ghost control, through the stable `aria-label` hooks inside
   `[data-composer-card]`.
+- The Workspace label is the one non-stylesheet contribution of the theme plugin:
+  it registers into `conversation.session.header.actions` and
+  `conversation.input.left`, reads the renderer's standard `useWorkspaces` and
+  `useSessions` hooks, and hides while the Session is blank. Its markup carries
+  `data-claude-workspace`, so the selector is stable if the component moves.
 
 ## Verification
 

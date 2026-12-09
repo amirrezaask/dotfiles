@@ -1,4 +1,4 @@
-(()=>{var e=`/*
+(()=>{var n=`/*
  * Claude desktop design language for the DeepSeek Harness Web UI.
  *
  * Values are measured from the installed Claude desktop app (6.28899.6,
@@ -516,6 +516,38 @@ html body [data-composer-card] button[aria-label="Send message"]:not(:disabled):
 html body [data-composer-card] button[aria-label="Send message"]:disabled {
   background: var(--dsw-alias-brand-primary);
   opacity: 0.35;
+}
+
+/* The current Workspace (project) name rides beside the thread title and in
+   the composer tool row. It is meta, not a control: tertiary ink, 12/16, and
+   an ellipsis before the thread title or the model control loses room. */
+html body .claude-workspace {
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: 180px;
+  color: var(--dsw-alias-label-tertiary);
+  font-family: var(--dsw-font-family);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  user-select: none;
+}
+
+html body .claude-workspace svg {
+  flex: none;
+}
+
+html body .claude-workspace-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html body .claude-workspace-header {
+  max-width: 140px;
 }
 
 /* Stock sidebar rows are Claude-shaped already (32px, 14/20 title, 12px meta);
@@ -1171,4 +1203,4 @@ html body .ase-editor .context-view .monaco-menu .action-item {
 html body .ase-editor .monaco-scrollable-element > .scrollbar > .slider {
   border-radius: 6px;
 }
-`;window.__ModuleLoader__.load({id:"@local/amirreza-ui-claude-theme",factory(){return{apply(s){s.effect(()=>{let a=document.createElement("style");return a.dataset.claudeTheme="",a.textContent=e,document.head.append(a),()=>a.remove()},"claude theme: stylesheet")}}}});})();
+`;var x=e=>e,k=e=>e,S=e=>e.blank;function C(e){if(e!==void 0)return e.split(/[/\\]/u).filter(Boolean).at(-1)}window.__ModuleLoader__.load({id:"@local/amirreza-ui-claude-theme",factory(e){let s=e("react");function c(){return s.createElement("svg",{width:"12",height:"12",viewBox:"0 0 16 16",fill:"none",stroke:"currentColor",strokeWidth:"1.2",strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":"true"},s.createElement("path",{d:"M2.4 4.9c0-.6.5-1.1 1.1-1.1h2.7l1.3 1.3h4.9c.6 0 1.1.5 1.1 1.1v5.2c0 .6-.5 1.1-1.1 1.1H3.5c-.6 0-1.1-.5-1.1-1.1V4.9Z"}))}function d(a){return function({sessionId:i,useSession:f,useSessions:h,useWorkspaces:w}){let m=f(S),u=h(k),g=w(x);if(m)return null;let o=g.items.find(y=>y.sessionIds.includes(i)),l=u.byId[i]?.cwd,r=o?.title??C(l);return r===void 0||r===""?null:s.createElement("span",{className:`claude-workspace claude-workspace-${a}`,"data-claude-workspace":a,title:o?.path??l},s.createElement(c,null),s.createElement("span",{className:"claude-workspace-text"},r))}}let b=d("header"),p=d("composer");return{inject:["slots"],apply(a){a.effect(()=>{let t=document.createElement("style");return t.dataset.claudeTheme="",t.textContent=n,document.head.append(t),()=>t.remove()},"claude theme: stylesheet"),a.slots.inject("conversation.session.header.actions",()=>a.slots.register({name:"conversation.session.header.actions",id:"claude.workspace",order:-10},b)),a.slots.inject("conversation.input.left",()=>a.slots.register({name:"conversation.input.left",id:"claude.workspace",order:0},p))}}}});})();

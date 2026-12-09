@@ -518,6 +518,38 @@ html body [data-composer-card] button[aria-label="Send message"]:disabled {
   opacity: 0.35;
 }
 
+/* The current Workspace (project) name rides beside the thread title and in
+   the composer tool row. It is meta, not a control: tertiary ink, 12/16, and
+   an ellipsis before the thread title or the model control loses room. */
+html body .claude-workspace {
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: 180px;
+  color: var(--dsw-alias-label-tertiary);
+  font-family: var(--dsw-font-family);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  user-select: none;
+}
+
+html body .claude-workspace svg {
+  flex: none;
+}
+
+html body .claude-workspace-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html body .claude-workspace-header {
+  max-width: 140px;
+}
+
 /* Stock sidebar rows are Claude-shaped already (32px, 14/20 title, 12px meta);
    only their radius differs, so tighten the shared md radius to Claude's 6px
    row inside the sidebar only. */
