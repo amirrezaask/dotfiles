@@ -1,6 +1,6 @@
 # Amirreza’s DeepSeek Harness setup
 
-This repo is a collection of DeepSeek Harness profiles and reusable plugins. The `agent-board` profile replaces the entire DSH window with a full-window Kanban board for agents. The `web` profile keeps the normal conversation UI with Core UI, Core Animations, Codex Usage, Session Spotlight, the Claude desktop theme, the custom left sidebar, a Monaco sidebar editor, and whole-interface desktop zoom. Both use the Web template, which shares its UI bundle with Desktop. The repo does not sync changes made in the running app back to Git.
+This repo is a collection of DeepSeek Harness profiles and reusable plugins. The `agent-board` profile replaces the entire DSH window with a full-window Kanban board for agents. The `web` profile keeps the normal conversation UI with Core UI, Core Animations, Codex Usage, Session Spotlight, the Claude desktop theme, the rebuilt Threads sidebar, a Monaco sidebar editor, and whole-interface desktop zoom. Both use the Web template, which shares its UI bundle with Desktop. The repo does not sync changes made in the running app back to Git.
 
 ## Install into Desktop (optional)
 
@@ -11,7 +11,7 @@ npm ci
 npm run restore:desktop
 ```
 
-The shortcut restores the saved `amirreza-web` profile to the built-in `desktop` target; it is equivalent to `npm run restore -- amirreza-web --target desktop --override`. `npm run restore:web` restores the same profile to the built-in `web` target. To install the full-window agent board instead, quit DeepSeek Harness and run `npm run restore:agent-board` (or `npm run restore -- agent-board --target desktop --override`).
+The shortcut restores the saved `web` profile to the built-in `desktop` target; it is equivalent to `npm run restore -- web --target desktop --override`. `npm run restore:web` restores the same profile to the built-in `web` target. To install the full-window agent board instead, quit DeepSeek Harness and run `npm run restore:agent-board` (or `npm run restore -- agent-board --target desktop --override`).
 
 Fully quit DeepSeek Harness Desktop before restoring `desktop`, and run the command in an external terminal. No Plugins UI or first launch is needed. Start Desktop again after the command succeeds. The plugin bundles are linked to this checkout; keep it in place, or rerun the restore from its new location.
 
@@ -22,7 +22,7 @@ The personal profile intentionally preserves the current **full-access, no-appro
 ## Preview without touching Desktop
 
 ```sh
-npm run preview -- amirreza-web
+npm run preview -- web
 npm run preview -- agent-board
 ```
 
@@ -33,13 +33,13 @@ The preview doesn’t read the live profile or copy its credentials. It is not a
 ## Keep a separate profile
 
 ```sh
-npm run restore -- amirreza-web --target try-ui
+npm run restore -- web --target try-ui
 dsh --profile try-ui
 ```
 
-Omit `--target` to install using the saved name (`amirreza-web`). A custom target uses the Web template as its base and does not replace the macOS app’s profile.
+Omit `--target` to install using the saved name (`web`). A custom target uses the Web template as its base and does not replace the macOS app’s profile.
 
-To save a new profile in Git, copy `profiles/amirreza-web` to a new lowercase name under `profiles/`. Its `profile.json` specifies a DSH template and the plugin directory names from `plugins/` in load order. Keep only that profile’s settings in `cordis.patch.yml` (use `[]` for no overrides). A built-in target must match the saved template; `desktop` accepts Web-based setups.
+To save a new profile in Git, copy `profiles/web` to a new lowercase name under `profiles/`. Its `profile.json` specifies a DSH template and the plugin directory names from `plugins/` in load order. Keep only that profile’s settings in `cordis.patch.yml` (use `[]` for no overrides). A built-in target must match the saved template; `desktop` accepts Web-based setups.
 
 The Session Spotlight snapshot is based on commit `75eb9d0bafd61808667d7cd017860990c6b27c41` and uses Core UI locally. Restoring links the ready-to-use bundles; it does not build them or run their tests.
 
@@ -93,20 +93,17 @@ The level persists through the profile's settings document (`amirreza-ui-zoom.zo
 
 ## Threads sidebar
 
-The profile’s Threads sidebar is inspired by [T3 Code](https://t3.codes/). It groups threads by workspace or folder, with inline search, an active thread marker, and expandable groups. It uses Core UI’s shadcn sidebar controls and Core Animations’ disclosure preset, which honors Reduce Motion. The plugin replaces the visible stock navigation and workspace controls. DSH still handles resizing, the narrow-screen drawer, and the Settings dialog opened next to the thread count. Remove `amirreza-ui-sidebar-left` from the saved profile to restore the stock sidebar.
+The profile’s Threads sidebar is a flat, keyboard-first list over DSH’s workspace engine. Rows carry a 2px state rail (awaiting an answer → running → unread → recency), group by workspace or collapse into one recently-updated list, and support pin, archive, per-workspace new threads and metadata search. Arrow/Home/End move a roving selection, `Enter` opens, `/` filters, `n` starts a thread in the current workspace and `⌘K` opens the quick switcher. The view, collapsed groups and archive visibility persist in the profile’s settings document. The plugin replaces the stock `sidebar.workspaces` occupant; DSH still owns resizing, the narrow-screen drawer and the Settings dialog. Remove `amirreza-ui-sidebar-left` from the saved profile to restore the stock sidebar. `docs/sidebar-v2.md` records the intent, the engine boundary and the deferred work.
 
-The sidebar uses Core UI’s reusable `SearchInput` and `SidebarThreadCard`. Cards show the workspace, last update or live activity, and a recorded worktree branch when available.
+Right-click the sidebar background (or press Shift+F10 when it is focused) to switch between **Group by workspace** and **Recently updated**. Right-click a thread for DSH’s built-in actions such as Archive, Rename, Pin, Fork and Copy Session ID; available actions depend on access and thread state.
 
-Right-click the Threads sidebar background (or press Shift+F10 when it is focused) to switch between **Group by workspace** and **Recently updated**, a single newest-first list. The selected view is saved in the profile's settings document and restored on restart. Search works in both views. Hover or focus a workspace header to reveal its **+** and start a thread there. The **+** in the **Recently updated** header uses DSH’s default workspace selection. Right-click a thread for DSH’s built-in actions such as Archive, Rename, Pin, Fork, and Copy Session ID; available actions depend on access and thread state.
-
-After editing the plugin, install its dependencies and rebuild before restoring:
+After editing the plugin, install its dependencies, rebuild, and run its tests before restoring:
 
 ```sh
-npm ci --prefix plugins/amirreza-ui-agent-kanban
-npm run build --prefix plugins/amirreza-ui-agent-kanban
+npm ci --prefix plugins/amirreza-ui-sidebar-left
+npm run build --prefix plugins/amirreza-ui-sidebar-left
+npm test --prefix plugins/amirreza-ui-sidebar-left
 ```
-
-The plugin's tests run with `npm test --prefix plugins/amirreza-ui-agent-kanban`.
 
 ## Sidebar editor
 

@@ -866,7 +866,8 @@ defineMethod("transform", [
 
 // src/index.ts
 var Config = Schema.object({
-  view: Schema.union([Schema.const("workspace"), Schema.const("recent")]).default("workspace").volatile()
+  view: Schema.union([Schema.const("workspace"), Schema.const("recent")]).default("workspace").volatile(),
+  showArchived: Schema.boolean().default(false).volatile()
 });
 function apply() {
   return void 0;
