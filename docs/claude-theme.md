@@ -42,6 +42,10 @@ chose:
 | Composer radius | 14px | 14px |
 | Prose | Serif 16/22 | Serif 16/22 |
 
+![Claude theme, light](claude-theme-preview-light.png)
+
+![Claude theme, dark](claude-theme-preview-dark.png)
+
 ## Implementation notes
 
 - The Harness shell repeats its token blocks on `body *` and its elevation
@@ -50,8 +54,9 @@ chose:
   duplicates the elevation tokens on `html body *`; equal-specificity plugin CSS
   would lose to the later stock sheets.
 - Assistant prose is scoped by `[data-chat-flow-kind="assistant-step"]`; the
-  markdown body size/leading is scoped by the module's `_body_` class fragment,
-  which CSS modules keep from the source class name across builds.
+  markdown body size/leading is scoped by the `_body` class fragment, which CSS
+  modules keep from the source class name across builds in both the app's
+  `<hash>_body` and the bundled primitives' `_body_<hash>` conventions.
 - The composer's send button becomes ink (the product's primary), and the plus
   becomes a ghost control, through the stable `aria-label` hooks inside
   `[data-composer-card]`.
