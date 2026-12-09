@@ -7,6 +7,8 @@ desktop app in design, tokens and colors, using the `anthropic-design` skill. He
 chose:
 
 1. **Scope** — tokens plus core chrome, not a rebuild of every surface.
+   AMIRREZA later asked for the full exact pass over every remaining surface
+   (2026-12-09); the design scan below records what that took.
 2. **Palette** — the warm palette measured from the installed Claude desktop
    (`/Applications/Claude.app`, 6.28899.6), not the neutral gray in the skill's
    older measurement.
@@ -47,6 +49,21 @@ chose:
   settings navigation, titles, selects and appearance cubes, notification cards,
   plugin-market chips, and a serif document preview. Details and the remaining
   stock-shaped surfaces are in [Design scan](#design-scan-2026-12-09).
+- The full pass (2026-12-09) takes the remaining stock-shaped surfaces onto
+  the same specs: markdown elements and the code-block banner, turn
+  timestamps and hover actions, tool and trajectory internals, approval,
+  question and plan panel actions, composer listboxes and selects, the hero
+  display step, the sidebar head and account footer row,
+  right-sidebar pane titles, diff hunk headers, ink switches, plugin-market
+  buttons, attachment rail arrows, thin ink scrollbars, the accent focus
+  ring (never on the composer field), opacity-only entrance motion, 1.5px
+  icon strokes in dense chrome, and narrow-width steps.
+- Terminal font: `profiles/web/cordis.patch.yml` sets ui-theme
+  `terminalFontFamily: "SF Mono"`, which is the list xterm measures its
+  cells from; the CSS code stack also puts SF Mono first and `.xterm`
+  carries the same stack for DOM surfaces. Verified in Settings → General →
+  More font settings, where Terminal font reads `"SF Mono"` while Text and
+  Code font stay on their built-in stacks.
 - The current Workspace's name (the project title from the Workspace registry,
   falling back to the thread's working-directory segment) is registered into the
   Session header's title-adjacent actions and the composer's left tool row. The
@@ -105,26 +122,54 @@ A second pass covered the surfaces a token-only theme leaves stock-shaped.
 | Document preview                                    | sans 14/22 body                    | serif 16/26, code 13/19, Claude heading scale |
 | Toasts                                              | —                                  | already 12px through `--dsw-radius-lg`        |
 
+### Fixed in the full pass
+
+| Surface                            | Before                                     | Now                                                                                                                                                              |
+| ---------------------------------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Assistant markdown                 | stock headings, lists, tables, inline code | 28/22/18/16 heading scale at 520, hairline tables at 13/19 Sans, ringed inline-code chip, blockquote rule, muted markers                                         |
+| Code blocks                        | stock banner and block                     | 36px banner strip at 12px muted with ghost copy, 12px card at 12x16, banner corners joined                                                                       |
+| Turn timestamps and actions        | 13px times, stock action boxes             | 12/17 tertiary captions, 28px ghost actions at 8px                                                                                                               |
+| Tool cards and work-details tree   | 10px radii, 22px tree indent               | 12px io/inspect cards at 12x16 padding, call rows 6px, subcall indent 16px                                                                                       |
+| Trajectory spans and selection     | information-blue user span and edges       | ink user span, ink selection edges and hover line, 3px span radius                                                                                               |
+| Approval, question and plan panels | 36px buttons, pill icon button, blue badge | 28px actions at 8px/435, 14px warning popover, 20px neutral tags and badges, 8px icon buttons                                                                    |
+| Composer popups                    | stock listbox and select                   | popover listbox material, 28px items at 6px, model select 28px/8px/435, 6px chips, ink attach progress                                                           |
+| Hero                               | 30px headline, blue preview pill           | 38/44 weight-300 display, neutral 6px preview chip, 28px workspace and creation controls                                                                         |
+| Sidebar chrome                     | bar and wordmark removed, stock filter     | bar and wordmark removed, New Session as the header (+) at 28px ghost, quiet 28px filter field, 12px muted group labels, 32px account footer row                 |
+| Right sidebar and terminal         | stock pane titles, ui-monospace first      | pane titles 12px tertiary; terminal face SF Mono through the ui-theme profile list                                                                               |
+| Diffs                              | solid tint blocks                          | 8–12% status tints by token, 12px hunk headers, 13/20 code lines                                                                                                 |
+| Switches and native controls       | blue/green state colour                    | ink track (20%, 10% on dark), primary fill when on; checkbox/radio/range accent is ink                                                                           |
+| Plugin market                      | stock buttons                              | 28px market actions at 8px/435                                                                                                                                   |
+| Attachment rail                    | circular arrows                            | 8px arrows on the soft elevation (the remove badge was already squared)                                                                                          |
+| Scrollbars, focus, motion, icons   | stock scrollbars, uneven rings             | 8px ink-opacity scrollbars, accent glow ring (composer field exempt), opacity entrances at 120/200ms with reduced-motion stop, 1.5px strokes in sidebar/composer |
+| Narrow widths                      | stock breakpoints only                     | headline steps to 32px then 26px, user bubble takes the full measure; stock layout breakpoints kept                                                              |
+
 ### Remaining gaps
 
-These still keep the DSH layout; only their palette, cards, chips and type are
-Claude's:
+The full pass took every surface the theme stylesheet can reach. What still
+keeps the DSH layout or stock behaviour, and why:
 
-- **Tool cards, work-details tree and the Trajectory timeline** — internal rows,
-  tree indentation and timeline spans keep their DSH geometry.
-- **Approval, user-question and plan-review panels** — card material is Claude's;
-  the internal layout (strips, action rows, discussion boxes) is stock.
-- **Attachment rail arrows and remove button** — circular 24px icon buttons; there
-  is no stable hook to square them without a structural selector.
-- **Question composer icon button** — same limitation.
-- **Right sidebar terminal** — xterm reads its background, foreground and cursor
-  from the theme's tokens, so the paper palette applies; its ANSI colour defaults
-  stay xterm's (wide-gamut terminal colours are deliberate).
+- **Tool-row and trajectory-table text layout** — summary/diffstat alignment,
+  table column widths and row text keep their DSH geometry; cards, chips,
+  radii and spans now follow Claude.
+- **Approval, question and plan discussion interiors** — action rows, tags,
+  badges and popovers are Claude's; discussion text areas and option copy
+  layout are stock.
+- **Sidebar search and view controls** — the filter field, group labels
+  and account footer are Claude's, and New Session lives in the Sessions
+  header as the (+) button (above); search opens its stock
+  palette (its listbox material is themed) and hover actions keep stock
+  positions.
+- **Hero suggestion chips** — there is no suggestion-chip surface in DSH to
+  restyle; the creation-recommendations card controls took the 28px shape.
+- **Terminal ANSI palette** — xterm's colours come from foreground/background/
+  cursor computed styles plus application OSC overrides (the stock
+  TerminalTheme), so there is no CSS hook for the 16 ANSI colours; they stay
+  xterm's wide-gamut defaults by design. The face is SF Mono (above).
+- **Inspector literal blues** — `#6991d6` and `#d1e1ff` occur only in the
+  vendored developer-tools stylesheet inside the bundle, not in product
+  chrome sources; no override is needed.
 - **App icon and product glyphs** — DeepSeek branding kept outside the
   sidebar; the sidebar wordmark itself is removed (above).
-- **Literal blues** — after searching the whole bundle, `#6991d6` and `#d1e1ff` occur
-  only in the experimental inspector's developer-tools stylesheet, not in product
-  chrome; no override is needed.
 
 ## Values
 
@@ -149,6 +194,8 @@ radii and message anatomy are Claude desktop's.
 
 ![Claude theme, dark](claude-theme-preview-dark.png)
 
+![Claude theme, narrow](claude-theme-preview-narrow.png)
+
 ## Implementation notes
 
 - The Harness shell repeats its token blocks on `body *` and its elevation
@@ -167,6 +214,12 @@ radii and message anatomy are Claude desktop's.
 - The composer's send button becomes ink (the product's primary), and the plus
   becomes a ghost control, through the stable `aria-label` hooks inside
   `[data-composer-card]`.
+- The terminal face is not a CSS choice: xterm measures cells from ui-theme's
+  `terminalFontFamily` list (the stock terminal client prepends it to its
+  built-in stack), so the profile sets `"SF Mono"` there; the CSS variables
+  and the `.xterm` rule only cover DOM surfaces. The stock `TerminalTheme`
+  likewise takes only foreground, background and cursor from computed styles,
+  leaving ANSI colours to xterm and application OSC overrides.
 - The Workspace label is the theme plugin's one non-stylesheet contribution
   family. It registers into `conversation.session.header.actions`,
   `conversation.input.left` and, for the flat Sessions row,
@@ -179,30 +232,43 @@ radii and message anatomy are Claude desktop's.
 
 ## Verification
 
-- `npm run preview -- web --no-open`, driven over Chrome CDP at 1440x913.
+- `npm run preview -- web --no-open`, driven over Chrome CDP at 1440x913 and
+  390x844.
 - Computed styles in both modes: `--dsw-alias-bg-base` `#faf9f5`/`#262624`,
   sidebar `#f5f4ed`/`#1f1e1d`, composer radius 14px, assistant probe
   `Anthropic Serif`, user bubble 12px/8x12, send button ink.
 - Monaco in the same pass: `#f5f4ed`/`#1f1e1d` editor background, measured
   `claude-chat-light`/`claude-chat-dark` syntax tokens, definition navigation
   across files, and the problems panel.
-- Screenshots reviewed in light and dark, with and without a synthetic message
-  probe.
+- Full-pass probes (light): hero headline 38px/44px at weight 300 (26px at
+  390px wide), account trigger 32px/6px/14px, assistant block gap 16px,
+  sidebar scrollbar 8px, slash menu
+  one listbox with 22 options, checked switch background `rgb(20 20 19)`,
+  the panel More launcher and the wordmark/New Session bar at
+  `display: none` with the header (+) present, while the account trigger
+  remains.
+- Terminal: Settings → General → More font settings shows Terminal font as
+  `"SF Mono"` (Text and Code font empty, i.e. built-in), and the opened
+  terminal's `.xterm` computed font-family starts with `"SF Mono"`.
+- Screenshots reviewed in light, dark and narrow, plus the slash menu, the
+  account menu, Settings and the terminal panel; the light, dark and narrow
+  previews above were refreshed in this pass.
 - The flat Sessions rows were reviewed at 1440x913 in both modes: 44px with the
   Workspace chip under the title and the update time at the top-right; hover
   keeps the chip and swaps the time for the action strip; grouped rows hide the
   chip and stay 32px.
-- `npx oxfmt --check` and `npx oxlint --deny-warnings tools/*.ts` pass.
-- `npm test` still has the pre-existing failures from the profile rename
-  (`tools/preview.test.ts`, `tools/restore.test.ts`) and the removed Codex prompt
-  plugin (`tools/codex-system-prompt.test.ts`); this change does not touch them.
+- `oxfmt --check` and `oxlint --deny-warnings tools/*.ts` pass.
+- `npm test` is 8/9: only the pre-existing removed Codex prompt plugin
+  failure (`tools/codex-system-prompt.test.ts`) remains; this change does not
+  touch it.
 
 ## Out of scope
 
-- Stock sidebar structure beyond the palette, row radius and the two hidden
-  launchers: its section header, search affordances and hover actions keep the
-  DSH layout.
-- Turn spacing, tool-card anatomy, and a full surface rebuild.
+- Stock sidebar structure beyond the themed rows: the search palette, view
+  options and hover action positions keep the DSH layout.
+- A full surface rebuild: tool-row text layout, trajectory table geometry,
+  discussion interiors and the terminal ANSI palette keep stock structure
+  (see Remaining gaps).
 - The DSH wordmark; it stays DeepSeek branding.
 
 ## Local fonts
@@ -210,5 +276,6 @@ radii and message anatomy are Claude desktop's.
 Anthropic Sans and Serif are proprietary and not committed. The stylesheet names
 them first, so installing the families from `/Applications/Claude.app/Contents/Resources/fonts`
 into the user font library gives exact type; otherwise the stacks fall back to
-the system sans and Georgia. The four TTFs installed for this review live in
+the deliberate substitutes (system sans; Source Serif 4, Newsreader, then
+Georgia), and the code and terminal stacks lead with SF Mono. The four TTFs installed for this review live in
 `~/Library/Fonts` and are not part of the repository.

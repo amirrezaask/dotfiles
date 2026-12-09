@@ -19,8 +19,16 @@ html:root {
   /* Type: Anthropic's families when present, native fallbacks otherwise. */
   --dsh-font-family-text-default: "Anthropic Sans", -apple-system, BlinkMacSystemFont,
     "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-  --dsh-font-family-code-default: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco,
+  --dsh-font-family-code-default: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco,
     Consolas, "Liberation Mono", monospace;
+  /* Terminal: SF Mono is the default terminal face (also set as the ui-theme
+     profile's terminalFontFamily, which is what xterm actually reads). */
+  --dsh-font-family-terminal: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Consolas,
+    monospace;
+  --dsh-font-family-terminal-default: "SF Mono", ui-monospace, SFMono-Regular, Menlo,
+    Consolas, monospace;
+  /* Turn gap between assistant blocks: about three quarters of a prose line. */
+  --dsh-assistant-block-gap: 16px;
   --claude-font-serif: "Anthropic Serif", "Source Serif 4", Newsreader, Georgia,
     "Times New Roman", serif;
   --dsw-font-family-brand: "Anthropic Sans", var(--dsh-font-family-text-default);
@@ -150,11 +158,11 @@ html body {
   --dsw-alias-trajectory-accent: #2c84db;
   --dsw-alias-code-diff-added: rgb(16 161 34 / 8%);
   --dsw-alias-code-diff-deleted: rgb(191 77 67 / 8%);
-  --dsw-alias-file-diff-added-bg: #e9f5ea;
-  --dsw-alias-file-diff-added-gutter: #f1f9f2;
+  --dsw-alias-file-diff-added-bg: rgb(16 161 34 / 8%);
+  --dsw-alias-file-diff-added-gutter: rgb(16 161 34 / 12%);
   --dsw-alias-file-diff-added-marker: #10a122;
-  --dsw-alias-file-diff-deleted-bg: #fbeae7;
-  --dsw-alias-file-diff-deleted-gutter: #fdf2f0;
+  --dsw-alias-file-diff-deleted-bg: rgb(191 77 67 / 8%);
+  --dsw-alias-file-diff-deleted-gutter: rgb(191 77 67 / 12%);
   --dsw-alias-file-diff-deleted-marker: #bf4d43;
 
   /* Floating material. */
@@ -181,16 +189,16 @@ html body {
   --dsw-specific-sidebar-wash-top-clear: transparent;
   --dsw-specific-sidebar-wash-bottom: transparent;
   --dsw-specific-sidebar-wash-bottom-clear: transparent;
-  --dsw-specific-sidebar-right-flash: #2c84db;
+  --dsw-specific-sidebar-right-flash: rgb(20 20 19 / 12%);
   --dsw-specific-selector: #f0eee6;
   --dsw-specific-tip: #f5f4ed;
   --dsw-specific-input-major: #ffffff;
   --dsw-specific-login-input: #faf9f5;
   --dsw-specific-guide-hero: #e8e6dc;
-  --dsw-alias-scrollbar-bg-l1: #e1e0d9;
-  --dsw-alias-scrollbar-bg-l2: #e1e0d9;
-  --dsw-alias-scrollbar-hover-l1: #d1cfc5;
-  --dsw-alias-scrollbar-hover-l2: #d1cfc5;
+  --dsw-alias-scrollbar-bg-l1: rgb(20 20 19 / 18%);
+  --dsw-alias-scrollbar-bg-l2: rgb(20 20 19 / 18%);
+  --dsw-alias-scrollbar-hover-l1: rgb(20 20 19 / 28%);
+  --dsw-alias-scrollbar-hover-l2: rgb(20 20 19 / 28%);
   --dsw-alias-switch-thumb: #ffffff;
 
   /* Code editor: Claude's chat code-block surface with the syntax palette
@@ -326,11 +334,11 @@ html body[data-ds-dark-theme] {
   --dsw-alias-trajectory-accent: #6aabf1;
   --dsw-alias-code-diff-added: rgb(83 197 86 / 10%);
   --dsw-alias-code-diff-deleted: rgb(220 60 61 / 10%);
-  --dsw-alias-file-diff-added-bg: #17291a;
-  --dsw-alias-file-diff-added-gutter: #1b2f1e;
+  --dsw-alias-file-diff-added-bg: rgb(83 197 86 / 10%);
+  --dsw-alias-file-diff-added-gutter: rgb(83 197 86 / 14%);
   --dsw-alias-file-diff-added-marker: #53c556;
-  --dsw-alias-file-diff-deleted-bg: #2e1a19;
-  --dsw-alias-file-diff-deleted-gutter: #35201f;
+  --dsw-alias-file-diff-deleted-bg: rgb(220 60 61 / 10%);
+  --dsw-alias-file-diff-deleted-gutter: rgb(220 60 61 / 14%);
   --dsw-alias-file-diff-deleted-marker: #dc3c3d;
 
   --dsw-alias-hovercard-bg: #30302e;
@@ -355,16 +363,16 @@ html body[data-ds-dark-theme] {
   --dsw-specific-sidebar-wash-top-clear: transparent;
   --dsw-specific-sidebar-wash-bottom: transparent;
   --dsw-specific-sidebar-wash-bottom-clear: transparent;
-  --dsw-specific-sidebar-right-flash: #6aabf1;
+  --dsw-specific-sidebar-right-flash: rgb(250 249 245 / 12%);
   --dsw-specific-selector: #262624;
   --dsw-specific-tip: #262624;
   --dsw-specific-input-major: #30302e;
   --dsw-specific-login-input: #262624;
   --dsw-specific-guide-hero: #3d3d3a;
-  --dsw-alias-scrollbar-bg-l1: #3d3d3a;
-  --dsw-alias-scrollbar-bg-l2: #3d3d3a;
-  --dsw-alias-scrollbar-hover-l1: #5e5d59;
-  --dsw-alias-scrollbar-hover-l2: #5e5d59;
+  --dsw-alias-scrollbar-bg-l1: rgb(250 249 245 / 20%);
+  --dsw-alias-scrollbar-bg-l2: rgb(250 249 245 / 20%);
+  --dsw-alias-scrollbar-hover-l1: rgb(250 249 245 / 32%);
+  --dsw-alias-scrollbar-hover-l2: rgb(250 249 245 / 32%);
   --dsw-alias-switch-thumb: #faf9f5;
 
   --dsw-focus-ring-color: #6aabf1;
@@ -938,6 +946,626 @@ html body[data-ds-dark-theme] ::selection {
   background: rgb(250 249 245 / 22%);
 }
 
+/* ---------------------------------------------------------------------------
+ * Full Claude pass (2026-12-09)
+ *
+ * The design scan's remaining gaps, taken in one pass against the
+ * anthropic-design product specs: markdown and code-block anatomy, turn
+ * anatomy, tool/trajectory internals, approval/question panel internals,
+ * composer popups, hero and sidebar chrome, right-sidebar and terminal,
+ * diffs, switches, scrollbars, focus rings, entrance motion, icon weight
+ * and narrow widths. Everything here is scoped the same way as the sections
+ * above (html body, class fragments / stable data attributes), so a stock
+ * restyle that drops a fragment loses one rule, not the theme.
+ * ------------------------------------------------------------------------- */
+
+/* Turn anatomy: the timestamp is caption meta, and the hover actions that
+   carry a timestamp are 28px ghost icon buttons at an 8px radius. */
+html body [data-chat-flow-kind] [class*="timeStart"],
+html body [data-chat-flow-kind] [class*="timeEnd"] {
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+html body
+  [data-chat-flow-kind]
+  [class*="actions"]:has([class*="timeStart"], [class*="timeEnd"], [class*="endInfo"])
+  > button {
+  height: 28px;
+  min-width: 28px;
+  padding: 6px;
+  border-radius: 8px;
+}
+
+/* Markdown elements, assistant prose and document preview alike. Headings
+   scale off the prose size at weight 520; body text keeps the voice above. */
+html body [data-chat-flow-kind="assistant-step"] p {
+  margin: 0;
+}
+
+html body :is([data-chat-flow-kind="assistant-step"], [data-document-markdown]) :is(h1, h2, h3, h4, h5, h6) {
+  font-weight: 520;
+  letter-spacing: 0;
+  line-height: 1.25;
+  margin: 20px 0 6px;
+}
+
+html body :is([data-chat-flow-kind="assistant-step"], [data-document-markdown]) :is(h1) {
+  font-size: 28px;
+  margin-top: 24px;
+}
+
+html body :is([data-chat-flow-kind="assistant-step"], [data-document-markdown]) :is(h2) {
+  font-size: 22px;
+}
+
+html body :is([data-chat-flow-kind="assistant-step"], [data-document-markdown]) :is(h3) {
+  font-size: 18px;
+}
+
+html body :is([data-chat-flow-kind="assistant-step"], [data-document-markdown]) :is(h4) {
+  font-size: 16px;
+}
+
+html body :is([data-chat-flow-kind="assistant-step"], [data-document-markdown]) :is(h5) {
+  font-size: 15px;
+}
+
+html body :is([data-chat-flow-kind="assistant-step"], [data-document-markdown]) :is(h6) {
+  font-size: 14px;
+}
+
+html body :is([data-chat-flow-kind="assistant-step"], [data-document-markdown]) :is(h1, h2, h3, h4, h5, h6):first-child {
+  margin-top: 0;
+}
+
+html body :is([data-chat-flow-kind="assistant-step"], [data-document-markdown]) a {
+  color: var(--dsw-alias-link);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+html body :is([data-chat-flow-kind="assistant-step"], [data-document-markdown]) :is(strong, b) {
+  font-weight: 600;
+}
+
+html body :is([data-chat-flow-kind="assistant-step"], [data-document-markdown]) blockquote {
+  margin: 12px 0;
+  padding-left: 12px;
+  border-left: 2px solid var(--dsw-alias-border-l3);
+  color: var(--dsw-alias-label-secondary);
+}
+
+html body :is([data-chat-flow-kind="assistant-step"], [data-document-markdown]) hr {
+  height: 0;
+  margin: 20px 0;
+  border: 0;
+  border-top: 1px solid var(--dsw-alias-border-l2);
+}
+
+html body :is([data-chat-flow-kind="assistant-step"], [data-document-markdown]) :is(ul, ol) {
+  margin: 8px 0;
+  padding-left: 24px;
+}
+
+html body :is([data-chat-flow-kind="assistant-step"], [data-document-markdown]) li {
+  margin: 2px 0;
+}
+
+html body :is([data-chat-flow-kind="assistant-step"], [data-document-markdown]) li::marker {
+  color: var(--dsw-alias-label-tertiary);
+}
+
+/* Tables are data, so they speak Sans at footnote size even inside serif
+   prose: hairline rows, a stronger header rule, no zebra fill. */
+html body :is([data-chat-flow-kind="assistant-step"], [data-document-markdown]) table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--dsw-font-family);
+  font-size: 13px;
+  line-height: 19px;
+}
+
+html body :is([data-chat-flow-kind="assistant-step"], [data-document-markdown]) th {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--dsw-alias-border-l2);
+  color: var(--dsw-alias-label-secondary);
+  font-weight: 520;
+  text-align: left;
+}
+
+html body :is([data-chat-flow-kind="assistant-step"], [data-document-markdown]) td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--dsw-alias-border-l1);
+  color: var(--dsw-alias-label-primary);
+}
+
+/* Inline code is a quiet chip; blocks are the 12px card at 12x16. The stock
+   banner (language + copy) above a block stays a 36px strip in 12px muted,
+   and the block corners square off where the banner sits. */
+html body :is([data-chat-flow-kind="assistant-step"], [data-document-markdown]) :not(pre) > code {
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: var(--dsw-alias-markdown-inline-code);
+  box-shadow: inset 0 0 0 1px var(--dsw-alias-border-l1);
+  font-family: var(--ds-font-family-code);
+  font-size: 13px;
+  line-height: 19px;
+}
+
+html body :is([data-chat-flow-kind="assistant-step"], [data-document-markdown]) pre {
+  margin: 12px 0;
+  padding: 12px 16px;
+  overflow: auto;
+  border-radius: 12px;
+  background: var(--dsw-alias-markdown-code-block);
+  box-shadow: inset 0 0 0 1px var(--dsw-alias-border-l1);
+  font-family: var(--ds-font-family-code);
+  font-size: 13px;
+  line-height: 19px;
+}
+
+html body [data-code-block-banner] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 36px;
+  padding: 0 8px 0 16px;
+  border-radius: 12px 12px 0 0;
+  background: var(--dsw-alias-markdown-code-block-banner);
+  color: var(--dsw-alias-label-tertiary);
+  font-family: var(--dsw-font-family);
+  font-size: 12px;
+  line-height: 17px;
+}
+
+html body [data-code-block-banner] button {
+  height: 24px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  font-weight: 435;
+}
+
+html body [data-code-block-banner] button:hover {
+  background: var(--dsw-alias-interactive-bg-hover);
+  color: var(--dsw-alias-label-primary);
+}
+
+html body [data-code-block-banner] + pre {
+  margin-top: 0;
+  border-radius: 0 0 12px 12px;
+}
+
+/* Keyboard hints: a transparent cap, hairline ring, 4px radius, no fill. */
+html body kbd {
+  padding: 1px 6px;
+  border: 1px solid var(--dsw-alias-border-l4);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--dsw-alias-label-tertiary);
+  font-family: var(--ds-font-family-code);
+  font-size: 12px;
+  line-height: 17px;
+}
+
+/* Tool and trajectory internals: cards at the 12px step with 16px padding,
+   tree rows at 6px, timeline spans softened to 3px with the user span in
+   ink instead of the information blue. */
+html body [class*="ioCard"] {
+  border-radius: 12px;
+  background: var(--dsw-alias-markdown-code-block);
+}
+
+html body [class*="ioLabel"] {
+  font-size: 12px;
+  line-height: 17px;
+}
+
+html body [data-inspect] {
+  border-radius: 12px;
+  background: var(--dsw-alias-markdown-code-block);
+}
+
+html body [data-inspect] > [class*="list"] > [class*="item"] {
+  padding: 12px 16px;
+}
+
+html body [data-inspect] [class*="caption"] {
+  padding: 12px 16px 4px;
+  font-size: 12px;
+  line-height: 17px;
+}
+
+html body [class*="subCalls"] {
+  margin-left: 16px;
+}
+
+html body [class*="callRow"] {
+  border-radius: 6px;
+}
+
+html body [data-timeline-span] {
+  border-radius: 3px;
+}
+
+html body [data-timeline-span="user"] {
+  background: var(--dsw-alias-label-secondary);
+}
+
+html body [class*="selectionEdges"]::before,
+html body [class*="selectionEdges"]::after,
+html body [class*="hoverLine"] {
+  background: var(--dsw-alias-label-secondary);
+}
+
+/* Approval, question and plan panels: the floating warning popover takes
+   the dialog material, tags become 20px neutral badges, panel actions take
+   the 28px control, option rows sit at 6px, and the question composer's
+   circular icon button squares off with every other iconButton. */
+html body [class*="warningPopover"] {
+  border-radius: 14px;
+  box-shadow: var(--dsw-elevation-prominent);
+}
+
+html body [class*="warningTag"] {
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+html body [class*="actionRow"] {
+  gap: 8px;
+  padding: 12px 16px;
+}
+
+html body [class*="actionRow"] button,
+html body [class*="footerActions"] button,
+html body [class*="previewActions"] button {
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 435;
+}
+
+html body [class*="optionRow"] {
+  border-radius: 6px;
+}
+
+html body [class*="optionRow"] [class*="badge"] {
+  border-radius: 6px;
+  background: var(--dsw-alias-interactive-bg-hover);
+  color: var(--dsw-alias-label-secondary);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+html body [class*="iconButton"] {
+  border-radius: 8px;
+}
+
+/* Composer popups and controls: listboxes take the menu material (10px,
+   6px gutter, 28px items), the model select and menu triggers take the
+   28px control, chips sit at 6px, and attachment progress is ink. */
+html body [role="listbox"]:not([data-claude-theme-off]) {
+  padding: 6px;
+  border-radius: 10px;
+  background: var(--dsw-specific-menu);
+  box-shadow: var(--dsw-elevation-prominent);
+}
+
+html body [role="option"] {
+  min-height: 28px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+html body [data-composer-card] button[aria-label="Add files or run commands"] {
+  border-radius: 8px;
+}
+
+html body [data-composer-card] [aria-haspopup="menu"] {
+  height: 28px;
+  border-radius: 8px;
+}
+
+html body [data-composer-card] [class*="select"] {
+  height: 28px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 435;
+}
+
+html body [data-composer-card] [class*="chip"] {
+  border-radius: 6px;
+}
+
+html body [data-composer-card] [class*="progressBar"] {
+  border-radius: 6px;
+  background: var(--dsw-alias-brand-primary);
+}
+
+html body [data-composer-card] [class*="thumbnail"] {
+  border-radius: 12px;
+}
+
+/* Hero: the greeting takes the display step (38/44, weight 300), the
+   preview badge becomes a neutral chip, and the workspace picker and
+   creation-card controls take the 28px control. */
+html body [data-phase="hero"] [class*="headline"] {
+  font-size: 38px;
+  font-weight: 300;
+  line-height: 44px;
+}
+
+html body [data-phase="hero"] [class*="previewBadge"] {
+  border-color: var(--dsw-alias-border-l1);
+  border-radius: 6px;
+  background: var(--dsw-alias-interactive-bg-hover);
+  color: var(--dsw-alias-label-secondary);
+  font-family: var(--dsw-font-family);
+}
+
+html body [data-phase="hero"] [class*="workspace"]:not(.claude-workspace) {
+  border-radius: 8px;
+  font-weight: 435;
+}
+
+html body [class*="locationButton"] {
+  height: 28px;
+  border-radius: 8px;
+  font-weight: 435;
+}
+
+html body [class*="infoButton"] {
+  border-radius: 8px;
+}
+
+/* Sidebar chrome: the wordmark and the full-width New Session bar are
+   removed in the sidebar-head section above (New Session lives in the
+   Sessions header as the (+) button); here the filter field takes the
+   quiet field material and group labels are 12px muted sentence case. */
+
+/* The account trigger is the sidebar footer: a 32px row at 6px, secondary
+   ink at rest and primary on hover, like Claude's account row. Its label
+   is stock text (More when signed out, the account name when signed in). */
+html body [data-slot="sidebar"] button[aria-label="Account menu"] {
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 6px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+}
+
+html body [data-slot="sidebar"] button[aria-label="Account menu"]:hover {
+  background: var(--dsw-alias-interactive-bg-hover);
+  color: var(--dsw-alias-label-primary);
+}
+
+html body [data-slot="sidebar"] input[type="search"] {
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--dsw-alias-label-primary) 5%, transparent);
+  color: var(--dsw-alias-label-primary);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+html body [data-slot="sidebar"] input[type="search"]:focus {
+  border-color: var(--dsw-alias-border-l2);
+  background: var(--dsw-alias-bg-layer-1);
+  outline: none;
+}
+
+html body [data-slot="sidebar"] [class*="groupLabel"],
+html body [data-slot="sidebar"] [class*="sectionLabel"] {
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 17px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Right sidebar and terminal: pane titles are caption meta, and the
+   terminal face is SF Mono. xterm measures its cells from the ui-theme
+   terminalFontFamily option (set in the profile), this rule covers the
+   DOM rows and any CSS-reading surface. */
+html body [class*="tabTitle"] {
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 17px;
+}
+
+html body .xterm {
+  font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* Diffs: hunk headers are caption meta and diff lines read in the code
+   voice at 13/20. Line fills are the token tints above. */
+html body [data-review-view] [class*="hunkHeader"] {
+  padding: 4px 8px;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+  line-height: 17px;
+}
+
+html body [data-review-view] [class*="sideLine"] {
+  font-family: var(--ds-font-family-code);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+/* Switches are ink, not blue or green: track at ink 20% (10% on dark) and
+   the primary fill when on. Native checkboxes, radios and sliders take the
+   primary as their accent. */
+html body [role="switch"] {
+  background: color-mix(in srgb, var(--dsw-alias-label-primary) 20%, transparent);
+}
+
+html body[data-ds-dark-theme] [role="switch"] {
+  background: color-mix(in srgb, var(--dsw-alias-label-primary) 10%, transparent);
+}
+
+html body [role="switch"][aria-checked="true"] {
+  background: var(--dsw-alias-brand-primary);
+}
+
+html body :is([type="checkbox"], [type="radio"], [type="range"]) {
+  accent-color: var(--dsw-alias-brand-primary);
+}
+
+/* Plugin market actions take the 28px control. */
+html body [class*="marketButton"] {
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 435;
+}
+
+/* Attachment rail arrows square off and lift on the soft elevation. */
+html body [class*="arrowLeft"],
+html body [class*="arrowRight"] {
+  border-radius: 8px;
+  box-shadow: var(--dsw-elevation-soft);
+}
+
+/* Scrollbars: thin, quiet ink at 18%, stronger on hover, over any surface
+   that does not already define its own (those keep theirs). */
+html body * {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(20 20 19 / 24%) transparent;
+}
+
+html body[data-ds-dark-theme] * {
+  scrollbar-color: rgb(250 249 245 / 24%) transparent;
+}
+
+html body ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+html body ::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 6px;
+  background: rgb(20 20 19 / 18%);
+  background-clip: padding-box;
+}
+
+html body ::-webkit-scrollbar-thumb:hover {
+  background: rgb(20 20 19 / 28%);
+  background-clip: padding-box;
+}
+
+html body[data-ds-dark-theme] ::-webkit-scrollbar-thumb {
+  background: rgb(250 249 245 / 20%);
+  background-clip: padding-box;
+}
+
+html body[data-ds-dark-theme] ::-webkit-scrollbar-thumb:hover {
+  background: rgb(250 249 245 / 32%);
+  background-clip: padding-box;
+}
+
+html body ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Focus: the accent ring with its soft glow, on every control. The composer
+   text field is the one exception: it is nearly always focused, so it never
+   wears the ring (its buttons still do). */
+html body :focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 1px var(--dsw-focus-ring-color),
+    0 0 6px 1px color-mix(in srgb, var(--dsw-focus-ring-color) 12%, transparent);
+}
+
+html body[data-ds-dark-theme] :focus-visible {
+  box-shadow:
+    0 0 0 1px var(--dsw-focus-ring-color),
+    0 0 6px 1px color-mix(in srgb, var(--dsw-focus-ring-color) 60%, transparent);
+}
+
+html body [data-composer-card] :is(textarea, [contenteditable], [class*="input"]):focus-visible {
+  box-shadow: none;
+}
+
+/* Entrance motion: opacity only (popover placement owns transforms), menus
+   and tooltips at the 120ms snap, dialogs at 200ms. Reduced motion stops
+   all of it, joined by the editor pulse above. */
+@keyframes claude-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+html body [role="menu"]:not([data-claude-theme-off]),
+html body [role="listbox"],
+html body [role="tooltip"] {
+  animation: claude-fade-in 120ms var(--ds-ease-in-out);
+}
+
+html body [role="dialog"] {
+  animation: claude-fade-in 200ms var(--ds-ease-in-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body [role="menu"],
+  html body [role="listbox"],
+  html body [role="tooltip"],
+  html body [role="dialog"] {
+    animation: none;
+  }
+}
+
+/* Line icons at Claude's 1.5px stroke in the dense chrome. */
+html body [data-slot="sidebar"] svg,
+html body [data-composer-card] svg {
+  stroke-width: 1.5px;
+}
+
+/* Narrow widths: the display greeting steps down and the user bubble may
+   use the full measure. The stock layout breakpoints stay in charge of
+   the sidebar and column widths. */
+@media (max-width: 900px) {
+  html body [data-phase="hero"] [class*="headline"] {
+    font-size: 32px;
+    line-height: 38px;
+  }
+}
+
+@media (max-width: 720px) {
+  html body [data-phase="hero"] [class*="headline"] {
+    font-size: 26px;
+    line-height: 32px;
+  }
+
+  html body [data-chat-flow-kind="user"] [class*="userStack"] {
+    max-width: 100%;
+  }
+}
+
 
 /* ---------------------------------------------------------------------------
    Right-sidebar editor
@@ -1347,4 +1975,4 @@ html body .ase-editor .context-view .monaco-menu .action-item {
 html body .ase-editor .monaco-scrollable-element > .scrollbar > .slider {
   border-radius: 6px;
 }
-`;var L=a=>a,C=a=>a,z=a=>a.blank;function A(a){if(a!==void 0)return a.split(/[/\\]/u).filter(Boolean).at(-1)}function T(a,r,u){let p=u.items.find(y=>y.sessionIds.includes(a)),m=r.byId[a]?.cwd,h=p?.title??A(m);if(!(h===void 0||h===""))return{name:h,path:p?.path??m}}window.__ModuleLoader__.load({id:"@local/amirreza-ui-claude-theme",factory(a){let r=a("react");function u(){return r.createElement("svg",{width:"12",height:"12",viewBox:"0 0 16 16",fill:"none",stroke:"currentColor",strokeWidth:"1.2",strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":"true"},r.createElement("path",{d:"M2.4 4.9c0-.6.5-1.1 1.1-1.1h2.7l1.3 1.3h4.9c.6 0 1.1.5 1.1 1.1v5.2c0 .6-.5 1.1-1.1 1.1H3.5c-.6 0-1.1-.5-1.1-1.1V4.9Z"}))}function p(s){return function({sessionId:w,useSession:n,useSessions:c,useWorkspaces:o}){let d=n(z),v=c(C),g=o(L),e=T(w,v,g);return d||e===void 0?null:r.createElement("span",{className:`claude-workspace claude-workspace-${s}`,"data-claude-workspace":s,title:e.path},r.createElement(u,null),r.createElement("span",{className:"claude-workspace-text"},e.name))}}function m({sessionId:s,useSessions:t,useWorkspaces:w}){let n=t(C),c=w(L),o=T(s,n,c);return o===void 0?null:r.createElement("span",{className:"claude-workspace claude-workspace-row","data-claude-workspace":"row",title:o.path},r.createElement(u,null),r.createElement("span",{className:"claude-workspace-text"},o.name))}let h=p("header"),y=p("composer");return{inject:["slots"],apply(s){s.effect(()=>{let t=document.createElement("style");return t.dataset.claudeTheme="",t.textContent=S,document.head.append(t),()=>t.remove()},"claude theme: stylesheet"),s.effect(()=>{let t="claude-new-session",w='<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>';function n(e){return e.querySelector('[class*="newSessionRow"] button')}function c(e,f){let i=f.getAttribute("aria-label")??"New session";e.getAttribute("aria-label")!==i&&e.setAttribute("aria-label",i),e.title!==i&&(e.title=i);let l=f.getAttribute("aria-keyshortcuts");l===null?e.removeAttribute("aria-keyshortcuts"):e.getAttribute("aria-keyshortcuts")!==l&&e.setAttribute("aria-keyshortcuts",l)}function o(){let e=document.querySelectorAll('[data-slot="sidebar"] [data-sidebar-workspace-header]');for(let f of e){let i=f.closest('[data-slot="sidebar"]'),l=f.querySelector('[class*="headerActions"]');if(i===null||l===null)continue;let x=n(i),k=l.querySelector(`:scope > .${t}`);if(x===null){k?.remove();continue}if(k!==null){c(k,x);continue}let b=document.createElement("button");b.type="button",b.className=t,b.innerHTML=w,c(b,x),b.addEventListener("click",()=>{n(i)?.click()}),l.prepend(b)}}let d,v=()=>{d===void 0&&(d=window.setTimeout(()=>{d=void 0,o()},200))},g=new MutationObserver(v);return g.observe(document.documentElement,{childList:!0,subtree:!0}),o(),()=>{g.disconnect(),d!==void 0&&window.clearTimeout(d),document.querySelectorAll(`.${t}`).forEach(e=>e.remove())}},"claude theme: sidebar new-session button"),s.slots.inject("conversation.session.header.actions",()=>s.slots.register({name:"conversation.session.header.actions",id:"claude.workspace",order:-10},h)),s.slots.inject("conversation.input.left",()=>s.slots.register({name:"conversation.input.left",id:"claude.workspace",order:0},y)),s.slots.inject("sidebar.session.row.trailing",()=>s.slots.register({name:"sidebar.session.row.trailing",id:"claude.workspace-chip",order:0},m))}}}});})();
+`;var z=e=>e,L=e=>e,R=e=>e.blank;function A(e){if(e!==void 0)return e.split(/[/\\]/u).filter(Boolean).at(-1)}function T(e,o,f){let h=f.items.find(y=>y.sessionIds.includes(e)),u=o.byId[e]?.cwd,b=h?.title??A(u);if(!(b===void 0||b===""))return{name:b,path:h?.path??u}}window.__ModuleLoader__.load({id:"@local/amirreza-ui-claude-theme",factory(e){let o=e("react");function f(){return o.createElement("svg",{width:"12",height:"12",viewBox:"0 0 16 16",fill:"none",stroke:"currentColor",strokeWidth:"1.2",strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":"true"},o.createElement("path",{d:"M2.4 4.9c0-.6.5-1.1 1.1-1.1h2.7l1.3 1.3h4.9c.6 0 1.1.5 1.1 1.1v5.2c0 .6-.5 1.1-1.1 1.1H3.5c-.6 0-1.1-.5-1.1-1.1V4.9Z"}))}function h(s){return function({sessionId:m,useSession:n,useSessions:c,useWorkspaces:r}){let d=n(R),x=c(L),g=r(z),a=T(m,x,g);return d||a===void 0?null:o.createElement("span",{className:`claude-workspace claude-workspace-${s}`,"data-claude-workspace":s,title:a.path},o.createElement(f,null),o.createElement("span",{className:"claude-workspace-text"},a.name))}}function u({sessionId:s,useSessions:t,useWorkspaces:m}){let n=t(L),c=m(z),r=T(s,n,c);return r===void 0?null:o.createElement("span",{className:"claude-workspace claude-workspace-row","data-claude-workspace":"row",title:r.path},o.createElement(f,null),o.createElement("span",{className:"claude-workspace-text"},r.name))}let b=h("header"),y=h("composer");return{inject:["slots"],apply(s){s.effect(()=>{let t=document.createElement("style");return t.dataset.claudeTheme="",t.textContent=S,document.head.append(t),()=>t.remove()},"claude theme: stylesheet"),s.effect(()=>{let t="claude-new-session",m='<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>';function n(a){return a.querySelector('[class*="newSessionRow"] button')}function c(a,w){let i=w.getAttribute("aria-label")??"New session";a.getAttribute("aria-label")!==i&&a.setAttribute("aria-label",i),a.title!==i&&(a.title=i);let l=w.getAttribute("aria-keyshortcuts");l===null?a.removeAttribute("aria-keyshortcuts"):a.getAttribute("aria-keyshortcuts")!==l&&a.setAttribute("aria-keyshortcuts",l)}function r(){let a=document.querySelectorAll('[data-slot="sidebar"] [data-sidebar-workspace-header]');for(let w of a){let i=w.closest('[data-slot="sidebar"]'),l=w.querySelector('[class*="headerActions"]');if(i===null||l===null)continue;let v=n(i),k=l.querySelector(`:scope > .${t}`);if(v===null){k?.remove();continue}if(k!==null){c(k,v);continue}let p=document.createElement("button");p.type="button",p.className=t,p.innerHTML=m,c(p,v),p.addEventListener("click",()=>{n(i)?.click()}),l.prepend(p)}}let d,x=()=>{d===void 0&&(d=window.setTimeout(()=>{d=void 0,r()},200))},g=new MutationObserver(x);return g.observe(document.documentElement,{childList:!0,subtree:!0}),r(),()=>{g.disconnect(),d!==void 0&&window.clearTimeout(d),document.querySelectorAll(`.${t}`).forEach(a=>a.remove())}},"claude theme: sidebar new-session button"),s.slots.inject("conversation.session.header.actions",()=>s.slots.register({name:"conversation.session.header.actions",id:"claude.workspace",order:-10},b)),s.slots.inject("conversation.input.left",()=>s.slots.register({name:"conversation.input.left",id:"claude.workspace",order:0},y)),s.slots.inject("sidebar.session.row.trailing",()=>s.slots.register({name:"sidebar.session.row.trailing",id:"claude.workspace-chip",order:0},u))}}}});})();
