@@ -21,7 +21,7 @@ chose:
 ## What shipped
 
 - `plugins/amirreza-ui-claude-theme` — a client-only plugin that injects one
-  stylesheet (and registers the Workspace label below). It maps the Harness
+  stylesheet (and registers the Workspace labels below). It maps the Harness
   `--dsw-*` alias tokens onto Claude's warm
   palette, type stacks, radii, shadows and focus ring, then restyles the four
   surfaces tokens cannot reach: assistant prose (serif), the empty-state hero
@@ -47,6 +47,14 @@ chose:
   mark, and an ellipsis before the title or model control loses room. A blank New
   Session keeps the stock Hero Workspace picker above the input instead, so the
   name is never repeated.
+- The flat **Sessions** list carries each thread's Workspace as a second line
+  under the title: a 16px tag with a 10px folder mark and 10/16 tertiary text,
+  left-aligned with the title, while the update time keeps the top-right. The
+  row grows to 44px only when it has a chip; grouped rows keep the Workspace
+  header and the stock 32px row, and a blank row keeps the stock height. The
+  stock trailing seat hides its occupants with the resting meta on hover and
+  focus; the theme keeps it mounted for the chip, drops the time and pin, and
+  lets the action strip take the top-right.
 - The right-sidebar Monaco editor now takes the same language. The theme defines
   `--claude-editor-*` surface, UI and syntax tokens (measured from the installed
   app's `claude-chat-light`/`claude-chat-dark` code themes) and restyles the
@@ -151,11 +159,15 @@ radii and message anatomy are Claude desktop's.
 - The composer's send button becomes ink (the product's primary), and the plus
   becomes a ghost control, through the stable `aria-label` hooks inside
   `[data-composer-card]`.
-- The Workspace label is the one non-stylesheet contribution of the theme plugin:
-  it registers into `conversation.session.header.actions` and
-  `conversation.input.left`, reads the renderer's standard `useWorkspaces` and
-  `useSessions` hooks, and hides while the Session is blank. Its markup carries
-  `data-claude-workspace`, so the selector is stable if the component moves.
+- The Workspace label is the theme plugin's one non-stylesheet contribution
+  family. It registers into `conversation.session.header.actions`,
+  `conversation.input.left` and, for the flat Sessions row,
+  `sidebar.session.row.trailing`. All three read the renderer's standard
+  `useWorkspaces` and `useSessions` hooks; the row seat is root-scoped, so it
+  has no `useSession` and never binds the thread. The header/composer label
+  hides while the Session is blank. Markup carries `data-claude-workspace` and
+  `data-claude-workspace="row"`, so the selectors are stable if the component
+  moves.
 
 ## Verification
 
@@ -168,6 +180,10 @@ radii and message anatomy are Claude desktop's.
   across files, and the problems panel.
 - Screenshots reviewed in light and dark, with and without a synthetic message
   probe.
+- The flat Sessions rows were reviewed at 1440x913 in both modes: 44px with the
+  Workspace chip under the title and the update time at the top-right; hover
+  keeps the chip and swaps the time for the action strip; grouped rows hide the
+  chip and stay 32px.
 - `npx oxfmt --check` and `npx oxlint --deny-warnings tools/*.ts` pass.
 - `npm test` still has the pre-existing failures from the profile rename
   (`tools/preview.test.ts`, `tools/restore.test.ts`) and the removed Codex prompt

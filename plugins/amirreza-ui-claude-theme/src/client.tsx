@@ -53,6 +53,13 @@ type WorkspaceLabelProps = {
   readonly useWorkspaces: Selector<WorkspaceListState>;
 };
 
+/** A flat Sessions row is root-scoped: it has the list hooks but no Session hook. */
+type WorkspaceChipProps = {
+  readonly sessionId: string;
+  readonly useSessions: Selector<SessionListState>;
+  readonly useWorkspaces: Selector<WorkspaceListState>;
+};
+
 const selectWorkspaces = (snapshot: WorkspaceListState) => snapshot;
 const selectSessions = (snapshot: SessionListState) => snapshot;
 const selectBlank = (snapshot: SessionState) => snapshot.blank;
@@ -61,6 +68,19 @@ const selectBlank = (snapshot: SessionState) => snapshot.blank;
 function baseName(path: string | undefined): string | undefined {
   if (path === undefined) return undefined;
   return path.split(/[/\\]/u).filter(Boolean).at(-1);
+}
+
+/** The Workspace registry owns the title; a Session's cwd is the fallback. */
+function workspaceIdentity(
+  sessionId: string,
+  sessions: SessionListState,
+  workspaces: WorkspaceListState,
+): { readonly name: string; readonly path: string | undefined } | undefined {
+  const workspace = workspaces.items.find(item => item.sessionIds.includes(sessionId));
+  const cwd = sessions.byId[sessionId]?.cwd;
+  const name = workspace?.title ?? baseName(cwd);
+  if (name === undefined || name === "") return undefined;
+  return { name, path: workspace?.path ?? cwd };
 }
 
 window.__ModuleLoader__.load({
@@ -97,22 +117,39 @@ window.__ModuleLoader__.load({
         const blank = useSession(selectBlank);
         const sessions = useSessions(selectSessions);
         const workspaces = useWorkspaces(selectWorkspaces);
-        if (blank) return null;
-        const workspace = workspaces.items.find(item => item.sessionIds.includes(sessionId));
-        const cwd = sessions.byId[sessionId]?.cwd;
-        const name = workspace?.title ?? baseName(cwd);
-        if (name === undefined || name === "") return null;
+        const identity = workspaceIdentity(sessionId, sessions, workspaces);
+        if (blank || identity === undefined) return null;
         return (
           <span
             className={`claude-workspace claude-workspace-${place}`}
             data-claude-workspace={place}
-            title={workspace?.path ?? cwd}
+            title={identity.path}
           >
             <FolderGlyph />
-            <span className="claude-workspace-text">{name}</span>
+            <span className="claude-workspace-text">{identity.name}</span>
           </span>
         );
       };
+    }
+
+    /**
+     * The same Workspace title as the second line of a flat Sessions row. The
+     * flat list mixes projects, so each thread names its own; grouped rows sit
+     * under the Workspace header and hide it. The theme keeps this trailing
+     * seat mounted on hover and focus so the name stays while the action strip
+     * takes the top-right.
+     */
+    function WorkspaceRowChip({ sessionId, useSessions, useWorkspaces }: WorkspaceChipProps) {
+      const sessions = useSessions(selectSessions);
+      const workspaces = useWorkspaces(selectWorkspaces);
+      const identity = workspaceIdentity(sessionId, sessions, workspaces);
+      if (identity === undefined) return null;
+      return (
+        <span className="claude-workspace claude-workspace-row" data-claude-workspace="row" title={identity.path}>
+          <FolderGlyph />
+          <span className="claude-workspace-text">{identity.name}</span>
+        </span>
+      );
     }
 
     const HeaderWorkspaceLabel = createWorkspaceLabel("header");
@@ -139,6 +176,12 @@ window.__ModuleLoader__.load({
           ctx.slots.register(
             { name: "conversation.input.left", id: "claude.workspace", order: 0 },
             ComposerWorkspaceLabel,
+          ));
+
+        ctx.slots.inject("sidebar.session.row.trailing", () =>
+          ctx.slots.register(
+            { name: "sidebar.session.row.trailing", id: "claude.workspace-chip", order: 0 },
+            WorkspaceRowChip,
           ));
       },
     };

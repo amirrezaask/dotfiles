@@ -1,4 +1,4 @@
-(()=>{var n=`/*
+(()=>{var f=`/*
  * Claude desktop design language for the DeepSeek Harness Web UI.
  *
  * Values are measured from the installed Claude desktop app (6.28899.6,
@@ -548,6 +548,81 @@ html body .claude-workspace-text {
 
 html body .claude-workspace-header {
   max-width: 140px;
+}
+
+/* A flat Sessions row names its own Workspace: the flat list mixes projects,
+   so the row cannot rely on a Workspace header, and a trailing chip would eat
+   the title's width. The name becomes a second line under the title instead:
+   a 16px tag at Claude's 5% ink wash, 10/16 tertiary, with the folder mark.
+   Grouped rows sit under the Workspace header and hide it. */
+html body .claude-workspace-row {
+  flex: none;
+  max-width: 200px;
+  height: 16px;
+  padding: 0 5px;
+  border-radius: 5px;
+  background: var(--dsw-alias-interactive-bg-hover);
+  font-size: 10px;
+  line-height: 16px;
+  gap: 3px;
+}
+
+html body .claude-workspace-row svg {
+  width: 10px;
+  height: 10px;
+}
+
+html body [data-slot="sidebar"] [class*="groupSection"] .claude-workspace-row {
+  display: none;
+}
+
+/* The flat row with a Workspace is two lines: the stock 20px title at the top,
+   the 16px Workspace chip under it, and the update time (or the action strip)
+   at the top-right. Scoped to the flat list and to rows that actually have a
+   chip, so grouped, blank and Workspace-less rows keep the stock 32px row. */
+html body [data-slot="sidebar"] [class*="flatList"] [class*="sessionRow"]:has(.claude-workspace-row) {
+  position: relative;
+  height: 44px;
+  align-items: flex-start;
+  padding-top: 4px;
+}
+
+html body [data-slot="sidebar"] [class*="flatList"] [class*="sessionRow"]:has(.claude-workspace-row) > [class*="title"],
+html body [data-slot="sidebar"] [class*="flatList"] [class*="sessionRow"]:has(.claude-workspace-row) > [class*="rowActions"],
+html body [data-slot="sidebar"] [class*="flatList"] [class*="sessionRow"]:has(.claude-workspace-row) > [class*="slot"] {
+  align-self: flex-start;
+}
+
+html body [data-slot="sidebar"] [class*="flatList"] [class*="sessionRow"]:has(.claude-workspace-row) > [class*="rowResting"] {
+  align-self: flex-start;
+  height: 20px;
+}
+
+/* The trailing seat normally hides with the resting meta on hover, focus or
+   open menu. Keep it mounted so the Workspace stays named, hide the time and
+   pin (the action strip already carries them), and let the actions take the
+   top-right while the chip keeps the bottom line. */
+@media (hover: hover) {
+  html body [data-slot="sidebar"] [class*="flatList"] [class*="sessionRow"]:has(.claude-workspace-row):hover > [class*="rowResting"],
+  html body [data-slot="sidebar"] [class*="flatList"] [class*="sessionRow"]:has(.claude-workspace-row)[class*="menuOpen"] > [class*="rowResting"],
+  html[data-input-modality="keyboard"] [data-slot="sidebar"] [class*="flatList"] [class*="sessionRow"]:has(.claude-workspace-row):focus-within > [class*="rowResting"] {
+    display: inline-flex;
+  }
+
+  html body [data-slot="sidebar"] [class*="flatList"] [class*="sessionRow"]:has(.claude-workspace-row):hover > [class*="rowResting"] > [class*="time"],
+  html body [data-slot="sidebar"] [class*="flatList"] [class*="sessionRow"]:has(.claude-workspace-row):hover > [class*="rowResting"] > [class*="pinIndicator"],
+  html body [data-slot="sidebar"] [class*="flatList"] [class*="sessionRow"]:has(.claude-workspace-row)[class*="menuOpen"] > [class*="rowResting"] > [class*="time"],
+  html body [data-slot="sidebar"] [class*="flatList"] [class*="sessionRow"]:has(.claude-workspace-row)[class*="menuOpen"] > [class*="rowResting"] > [class*="pinIndicator"],
+  html[data-input-modality="keyboard"] [data-slot="sidebar"] [class*="flatList"] [class*="sessionRow"]:has(.claude-workspace-row):focus-within > [class*="rowResting"] > [class*="time"],
+  html[data-input-modality="keyboard"] [data-slot="sidebar"] [class*="flatList"] [class*="sessionRow"]:has(.claude-workspace-row):focus-within > [class*="rowResting"] > [class*="pinIndicator"] {
+    display: none;
+  }
+}
+
+html body [data-slot="sidebar"] [class*="flatList"] [class*="sessionRow"]:has(.claude-workspace-row) .claude-workspace-row {
+  position: absolute;
+  inset-inline-start: calc(var(--dsh-sidebar-row-padding) - var(--dsh-sidebar-paint-inset));
+  bottom: 4px;
 }
 
 /* Stock sidebar rows are Claude-shaped already (32px, 14/20 title, 12px meta);
@@ -1203,4 +1278,4 @@ html body .ase-editor .context-view .monaco-menu .action-item {
 html body .ase-editor .monaco-scrollable-element > .scrollbar > .slider {
   border-radius: 6px;
 }
-`;var x=e=>e,k=e=>e,S=e=>e.blank;function C(e){if(e!==void 0)return e.split(/[/\\]/u).filter(Boolean).at(-1)}window.__ModuleLoader__.load({id:"@local/amirreza-ui-claude-theme",factory(e){let s=e("react");function c(){return s.createElement("svg",{width:"12",height:"12",viewBox:"0 0 16 16",fill:"none",stroke:"currentColor",strokeWidth:"1.2",strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":"true"},s.createElement("path",{d:"M2.4 4.9c0-.6.5-1.1 1.1-1.1h2.7l1.3 1.3h4.9c.6 0 1.1.5 1.1 1.1v5.2c0 .6-.5 1.1-1.1 1.1H3.5c-.6 0-1.1-.5-1.1-1.1V4.9Z"}))}function d(a){return function({sessionId:i,useSession:f,useSessions:h,useWorkspaces:w}){let m=f(S),u=h(k),g=w(x);if(m)return null;let o=g.items.find(y=>y.sessionIds.includes(i)),l=u.byId[i]?.cwd,r=o?.title??C(l);return r===void 0||r===""?null:s.createElement("span",{className:`claude-workspace claude-workspace-${a}`,"data-claude-workspace":a,title:o?.path??l},s.createElement(c,null),s.createElement("span",{className:"claude-workspace-text"},r))}}let b=d("header"),p=d("composer");return{inject:["slots"],apply(a){a.effect(()=>{let t=document.createElement("style");return t.dataset.claudeTheme="",t.textContent=n,document.head.append(t),()=>t.remove()},"claude theme: stylesheet"),a.slots.inject("conversation.session.header.actions",()=>a.slots.register({name:"conversation.session.header.actions",id:"claude.workspace",order:-10},b)),a.slots.inject("conversation.input.left",()=>a.slots.register({name:"conversation.input.left",id:"claude.workspace",order:0},p))}}}});})();
+`;var w=a=>a,m=a=>a,k=a=>a.blank;function S(a){if(a!==void 0)return a.split(/[/\\]/u).filter(Boolean).at(-1)}function u(a,s,i){let r=i.items.find(n=>n.sessionIds.includes(a)),l=s.byId[a]?.cwd,o=r?.title??S(l);if(!(o===void 0||o===""))return{name:o,path:r?.path??l}}window.__ModuleLoader__.load({id:"@local/amirreza-ui-claude-theme",factory(a){let s=a("react");function i(){return s.createElement("svg",{width:"12",height:"12",viewBox:"0 0 16 16",fill:"none",stroke:"currentColor",strokeWidth:"1.2",strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":"true"},s.createElement("path",{d:"M2.4 4.9c0-.6.5-1.1 1.1-1.1h2.7l1.3 1.3h4.9c.6 0 1.1.5 1.1 1.1v5.2c0 .6-.5 1.1-1.1 1.1H3.5c-.6 0-1.1-.5-1.1-1.1V4.9Z"}))}function r(e){return function({sessionId:c,useSession:p,useSessions:b,useWorkspaces:d}){let g=p(k),y=b(m),v=d(w),h=u(c,y,v);return g||h===void 0?null:s.createElement("span",{className:`claude-workspace claude-workspace-${e}`,"data-claude-workspace":e,title:h.path},s.createElement(i,null),s.createElement("span",{className:"claude-workspace-text"},h.name))}}function l({sessionId:e,useSessions:t,useWorkspaces:c}){let p=t(m),b=c(w),d=u(e,p,b);return d===void 0?null:s.createElement("span",{className:"claude-workspace claude-workspace-row","data-claude-workspace":"row",title:d.path},s.createElement(i,null),s.createElement("span",{className:"claude-workspace-text"},d.name))}let o=r("header"),n=r("composer");return{inject:["slots"],apply(e){e.effect(()=>{let t=document.createElement("style");return t.dataset.claudeTheme="",t.textContent=f,document.head.append(t),()=>t.remove()},"claude theme: stylesheet"),e.slots.inject("conversation.session.header.actions",()=>e.slots.register({name:"conversation.session.header.actions",id:"claude.workspace",order:-10},o)),e.slots.inject("conversation.input.left",()=>e.slots.register({name:"conversation.input.left",id:"claude.workspace",order:0},n)),e.slots.inject("sidebar.session.row.trailing",()=>e.slots.register({name:"sidebar.session.row.trailing",id:"claude.workspace-chip",order:0},l))}}}});})();

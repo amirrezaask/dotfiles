@@ -550,6 +550,81 @@ html body .claude-workspace-header {
   max-width: 140px;
 }
 
+/* A flat Sessions row names its own Workspace: the flat list mixes projects,
+   so the row cannot rely on a Workspace header, and a trailing chip would eat
+   the title's width. The name becomes a second line under the title instead:
+   a 16px tag at Claude's 5% ink wash, 10/16 tertiary, with the folder mark.
+   Grouped rows sit under the Workspace header and hide it. */
+html body .claude-workspace-row {
+  flex: none;
+  max-width: 200px;
+  height: 16px;
+  padding: 0 5px;
+  border-radius: 5px;
+  background: var(--dsw-alias-interactive-bg-hover);
+  font-size: 10px;
+  line-height: 16px;
+  gap: 3px;
+}
+
+html body .claude-workspace-row svg {
+  width: 10px;
+  height: 10px;
+}
+
+html body [data-slot="sidebar"] [class*="groupSection"] .claude-workspace-row {
+  display: none;
+}
+
+/* The flat row with a Workspace is two lines: the stock 20px title at the top,
+   the 16px Workspace chip under it, and the update time (or the action strip)
+   at the top-right. Scoped to the flat list and to rows that actually have a
+   chip, so grouped, blank and Workspace-less rows keep the stock 32px row. */
+html body [data-slot="sidebar"] [class*="flatList"] [class*="sessionRow"]:has(.claude-workspace-row) {
+  position: relative;
+  height: 44px;
+  align-items: flex-start;
+  padding-top: 4px;
+}
+
+html body [data-slot="sidebar"] [class*="flatList"] [class*="sessionRow"]:has(.claude-workspace-row) > [class*="title"],
+html body [data-slot="sidebar"] [class*="flatList"] [class*="sessionRow"]:has(.claude-workspace-row) > [class*="rowActions"],
+html body [data-slot="sidebar"] [class*="flatList"] [class*="sessionRow"]:has(.claude-workspace-row) > [class*="slot"] {
+  align-self: flex-start;
+}
+
+html body [data-slot="sidebar"] [class*="flatList"] [class*="sessionRow"]:has(.claude-workspace-row) > [class*="rowResting"] {
+  align-self: flex-start;
+  height: 20px;
+}
+
+/* The trailing seat normally hides with the resting meta on hover, focus or
+   open menu. Keep it mounted so the Workspace stays named, hide the time and
+   pin (the action strip already carries them), and let the actions take the
+   top-right while the chip keeps the bottom line. */
+@media (hover: hover) {
+  html body [data-slot="sidebar"] [class*="flatList"] [class*="sessionRow"]:has(.claude-workspace-row):hover > [class*="rowResting"],
+  html body [data-slot="sidebar"] [class*="flatList"] [class*="sessionRow"]:has(.claude-workspace-row)[class*="menuOpen"] > [class*="rowResting"],
+  html[data-input-modality="keyboard"] [data-slot="sidebar"] [class*="flatList"] [class*="sessionRow"]:has(.claude-workspace-row):focus-within > [class*="rowResting"] {
+    display: inline-flex;
+  }
+
+  html body [data-slot="sidebar"] [class*="flatList"] [class*="sessionRow"]:has(.claude-workspace-row):hover > [class*="rowResting"] > [class*="time"],
+  html body [data-slot="sidebar"] [class*="flatList"] [class*="sessionRow"]:has(.claude-workspace-row):hover > [class*="rowResting"] > [class*="pinIndicator"],
+  html body [data-slot="sidebar"] [class*="flatList"] [class*="sessionRow"]:has(.claude-workspace-row)[class*="menuOpen"] > [class*="rowResting"] > [class*="time"],
+  html body [data-slot="sidebar"] [class*="flatList"] [class*="sessionRow"]:has(.claude-workspace-row)[class*="menuOpen"] > [class*="rowResting"] > [class*="pinIndicator"],
+  html[data-input-modality="keyboard"] [data-slot="sidebar"] [class*="flatList"] [class*="sessionRow"]:has(.claude-workspace-row):focus-within > [class*="rowResting"] > [class*="time"],
+  html[data-input-modality="keyboard"] [data-slot="sidebar"] [class*="flatList"] [class*="sessionRow"]:has(.claude-workspace-row):focus-within > [class*="rowResting"] > [class*="pinIndicator"] {
+    display: none;
+  }
+}
+
+html body [data-slot="sidebar"] [class*="flatList"] [class*="sessionRow"]:has(.claude-workspace-row) .claude-workspace-row {
+  position: absolute;
+  inset-inline-start: calc(var(--dsh-sidebar-row-padding) - var(--dsh-sidebar-paint-inset));
+  bottom: 4px;
+}
+
 /* Stock sidebar rows are Claude-shaped already (32px, 14/20 title, 12px meta);
    only their radius differs, so tighten the shared md radius to Claude's 6px
    row inside the sidebar only. */
