@@ -30,17 +30,17 @@ chose:
 
 ## Measured values (Claude 6.28899.6)
 
-| Role | Light | Dark |
-| --- | --- | --- |
-| Page | `#fcfcfb` | `#1f1e1d` |
-| Ground / sidebar | `#faf9f5` | `#141413` |
-| Raised / cards | `#ffffff` | `#262624` |
-| Popover | `#ffffff` | `#30302e` |
+| Role                    | Light                             | Dark                              |
+| ----------------------- | --------------------------------- | --------------------------------- |
+| Page                    | `#fcfcfb`                         | `#1f1e1d`                         |
+| Ground / sidebar        | `#faf9f5`                         | `#141413`                         |
+| Raised / cards          | `#ffffff`                         | `#262624`                         |
+| Popover                 | `#ffffff`                         | `#30302e`                         |
 | Ink / secondary / muted | `#141413` / `#3d3d3a` / `#73726c` | `#faf9f5` / `#c2c0b6` / `#9c9a92` |
-| Hairline | ink 8%/12% | ink 6%/10% |
-| Clay | `#d97757` | `#d97757` |
-| Composer radius | 14px | 14px |
-| Prose | Serif 16/22 | Serif 16/22 |
+| Hairline                | ink 8%/12%                        | ink 6%/10%                        |
+| Clay                    | `#d97757`                         | `#d97757`                         |
+| Composer radius         | 14px                              | 14px                              |
+| Prose                   | Serif 16/22                       | Serif 16/22                       |
 
 ![Claude theme, light](claude-theme-preview-light.png)
 
