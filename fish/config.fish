@@ -8,8 +8,6 @@ set -g fish_greeting
 abbr vim nvim
 abbr vi nvim
 abbr v nvim
-abbr opencode opencode2
-abbr o opencode2
 abbr c claude
 abbr gap gapcode
 

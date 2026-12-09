@@ -303,5 +303,6 @@
       "peekViewTitle.background": "#2a2927",
       "peekView.border": "#d97757"
     }
-  }
+  },
+  "cursor.composer.queueManualSendBehavior2": "steer"
 }
