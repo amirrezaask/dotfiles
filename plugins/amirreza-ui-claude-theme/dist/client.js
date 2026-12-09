@@ -673,10 +673,22 @@ html body[data-ds-dark-theme] ::selection {
    Monaco's theme, so syntax, gutter, widgets and chrome stay one palette.
    --------------------------------------------------------------------------- */
 
+html body .ase-page {
+  background: var(--claude-editor-bg);
+}
+
+html body .ase-editor {
+  /* The page sits behind the rounded code card, like Claude's code blocks. */
+  background: var(--dsw-alias-bg-base);
+}
+
 html body .ase-page,
 html body .ase-editor {
-  background: var(--claude-editor-bg);
   color: var(--dsw-alias-label-primary);
+}
+
+html body .ase-editor .ase-header {
+  border-bottom-color: transparent;
 }
 
 html body .ase-header {
@@ -825,7 +837,19 @@ html body .ase-dirty {
 }
 
 html body .ase-editor-body {
+  margin: 8px 10px;
+  border: 1px solid var(--claude-editor-widget-border);
+  border-radius: 12px;
   background: var(--claude-editor-bg);
+  overflow: hidden;
+}
+
+html body .ase-editor-body > .monaco-editor {
+  border-radius: 11px;
+}
+
+html body .ase-editor .ase-status {
+  border-top-color: transparent;
 }
 
 html body .ase-status {

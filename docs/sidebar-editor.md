@@ -16,6 +16,10 @@ palette, and changing the editor's look means changing the theme plugin.
 - Surface: light `#f5f4ed` (Claude's code-block paper) and dark `#1f1e1d`
   (Claude's sidebar ground). Monaco's background, gutter, line highlight,
   selection, widgets, find matches and scrollbars all use these tokens.
+- The code surface is a 12px rounded card inset 10px from the editor chrome,
+  with a hairline ring; the page ground (`#faf9f5`/`#262624`) shows around it,
+  the way Claude's code blocks sit on their page. The header and status bar keep
+  no extra rule, so the card is the only edge.
 - Syntax: measured from the installed Claude app's `claude-chat-light` and
   `claude-chat-dark` themes — purple keywords, green strings, teal numbers,
   red properties and tags, blue functions, orange variables and parameters.

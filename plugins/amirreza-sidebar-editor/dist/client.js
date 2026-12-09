@@ -8537,6 +8537,12 @@ div.monaco-custom-toggle:not(.monaco-checkbox):focus-visible {
   font-family: var(--dsh-font-family-text, inherit);
   font-size: var(--dsh-content-font-size-secondary, 13px);
 }
+.ase-editor {
+  background: var(--dsw-alias-bg-base, transparent);
+}
+.ase-editor .ase-header {
+  border-bottom-color: transparent;
+}
 .ase-header {
   display: flex;
   flex-direction: column;
@@ -8726,10 +8732,16 @@ div.monaco-custom-toggle:not(.monaco-checkbox):focus-visible {
   position: relative;
   flex: 1;
   min-height: 0;
+  margin: 8px 10px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-lg, 10px);
+  background: var(--dsw-alias-bg-base);
+  overflow: hidden;
 }
 .ase-editor-body > .monaco-editor {
   position: absolute;
   inset: 0;
+  border-radius: calc(var(--dsw-radius-lg, 10px) - 1px);
 }
 .ase-status {
   position: relative;
@@ -8742,6 +8754,9 @@ div.monaco-custom-toggle:not(.monaco-checkbox):focus-visible {
   color: var(--dsw-alias-label-tertiary);
   font-size: 11px;
   flex: none;
+}
+.ase-editor .ase-status {
+  border-top-color: transparent;
 }
 .ase-status-spacer {
   margin-left: auto;
