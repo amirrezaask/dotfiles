@@ -692,6 +692,16 @@
   font-size: 12.5px;
 }
 
+/* Minimal shell: identity, filter, threads and settings only. The stock New
+   Session row and the global panel launcher (Plugins, Automation tasks, More)
+   are redundant next to the per-workspace +, `n` and the new-session shortcut;
+   the logo itself still starts a blank session. Hidden only while this sidebar
+   is active, so removing the plugin restores the stock chrome. */
+[data-slot="sidebar"] [class*="newSessionRow"],
+[data-slot="sidebar"] nav[aria-label="Global panels"] {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .dsh-threads-rail,
   .dsh-threads-chevron,

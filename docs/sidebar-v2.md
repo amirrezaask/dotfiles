@@ -15,7 +15,10 @@ content search and keyboard navigation, and the styling hack would break on any 
 1. **One occupant, no DOM trickery.** `sidebar.workspaces` is a `kind: 'single'` slot; the engine
    renders `entriesOfSlot(slot)[0]`, so a single registration replaces the stock browser outright.
    The v2 client registers once at `priority: -1` and deletes the `:has()` chrome-hiding CSS.
-   The stock sidebar shell (brand row, New Session, panel list, Settings) stays.
+   The stock shell supplies the brand row, scroll region and Settings footer. Its New Session
+   row and global panel launcher (Plugins, Automation tasks, More) are hidden: a workspace's
+   `+`, `n` and the logo already start threads, so those rows were only noise. Removing the
+   plugin restores them.
 2. **Keep the engine.** Session actions go through the `uiWorkspace` client service
    (`pinSession`, `unpinSession`, `archiveSession`, `unarchiveSession`, `forkSession`,
    `openSession`, `startSession`, `connectWorkspace`, `pickDirectory`, `whenAccess`) and the
@@ -31,7 +34,7 @@ content search and keyboard navigation, and the styling hack would break on any 
 6. **Persist what the user changes** — view mode, collapsed workspaces and archived visibility —
    through the existing `configForms` settings namespace.
 
-![Threads sidebar v2, light and dark](sidebar-v2-preview.png)
+![Threads sidebar v2 before the minimal-shell trim](sidebar-v2-preview.png)
 
 ## Scope
 
