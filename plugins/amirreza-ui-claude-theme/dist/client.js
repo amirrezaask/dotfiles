@@ -633,6 +633,13 @@ html body [data-slot="sidebar"] [class*="flatList"] [class*="sessionRow"]:has(.c
   bottom: 4px;
 }
 
+/* Sidebar type stays at the stock default (14px root; 14/20 titles, 12px
+   meta in the stock rows), pinned here so the content font size can never
+   inflate the dense nav. The family is inherited and untouched. */
+html body [data-slot="sidebar"] {
+  font-size: 14px;
+}
+
 /* Stock sidebar rows are Claude-shaped already (32px, 14/20 title, 12px meta);
    only their radius differs, so tighten the shared md radius to Claude's 6px
    row inside the sidebar only. */

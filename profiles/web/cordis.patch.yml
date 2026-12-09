@@ -94,7 +94,7 @@
   config:
     fontSize: 15
     codeFontSize: 13
-    terminalFontSize: 18
+    terminalFontSize: 13
     terminalFontFamily: "SF Mono"
 - id: ui-conversation
   name: "@deepseek-ai/dsh-client-ui-conversation"

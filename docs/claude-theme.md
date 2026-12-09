@@ -59,7 +59,9 @@ chose:
   ring (never on the composer field), opacity-only entrance motion, 1.5px
   icon strokes in dense chrome, and narrow-width steps.
 - Terminal font: `profiles/web/cordis.patch.yml` sets ui-theme
-  `terminalFontFamily: "SF Mono"`, which is the list xterm measures its
+  `terminalFontFamily: "SF Mono"` at the stock default `terminalFontSize: 13`
+  (18 read large in the sidebar terminal; the family is unchanged), which is
+  the list xterm measures its
   cells from; the CSS code stack also puts SF Mono first and `.xterm`
   carries the same stack for DOM surfaces. Verified in Settings → General →
   More font settings, where Terminal font reads `"SF Mono"` while Text and
