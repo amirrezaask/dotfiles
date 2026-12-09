@@ -1,4 +1,4 @@
-(()=>{var f=`/*
+(()=>{var S=`/*
  * Claude desktop design language for the DeepSeek Harness Web UI.
  *
  * Values are measured from the installed Claude desktop app (6.28899.6,
@@ -677,10 +677,79 @@ html body [data-slot="sidebar"] [class*="flatList"] [class*="sessionRow"]:has(
   margin-inline-start: 9px;
 }
 
+/* Sidebar head: no wordmark, no full-width New Session bar. Claude's sidebar
+   starts at its navigation, so the brand row and the New Session bar are
+   removed; New Session lives as a (+) button in the Sessions header instead
+   (client.tsx mounts it and proxies the stock button, which stays mounted
+   here, hidden, so its action, shortcut and access gating remain stock). On
+   macOS the toggle lives in the top strip, so the whole logo row goes;
+   elsewhere the row keeps only its toggle. In the collapsed rail the whale
+   mark goes too and the toggle rests as its panel icon instead of swapping
+   on hover. */
+html body [data-slot="sidebar"] [class*="brand"],
+html body [data-slot="sidebar"] [class*="newSessionRow"],
+html body [data-slot="sidebar"] [class*="railMark"] {
+  display: none;
+}
+
+html[data-platform="darwin"] body [data-slot="sidebar"] [class*="logoRow"] {
+  display: none;
+}
+
+html body [data-slot="sidebar"] [class*="collapsed"] [class*="toggle"] [class*="panelIcon"] {
+  display: inline;
+}
+
+/* The header (+) is the same ghost icon button as its neighbours (search,
+   view options, add workspace): 28px, ink at the secondary step, hover wash,
+   inset focus ring. The stock cluster cap fits two 28px buttons; widen it
+   for the third, keeping the search-expanded collapse to the stock rule. */
+html body
+  [data-slot="sidebar"]
+  [data-sidebar-workspace-header]
+  [class*="headerActions"]:not([class*="headerActionsHidden"]) {
+  max-width: 92px;
+}
+
+html body .claude-new-session {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: var(--dsw-radius-sm);
+  background: transparent;
+  cursor: pointer;
+  color: var(--dsw-alias-label-secondary);
+}
+
+@media (hover: hover) {
+  html body .claude-new-session:hover {
+    background: var(--dsw-alias-interactive-bg-hover);
+  }
+}
+
+html body .claude-new-session:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color);
+  outline-offset: -2px;
+}
+
+/* Rail header buttons are 36px in the primary ink; the (+) follows. */
+html body [data-slot="sidebar"] [class*="rail"] .claude-new-session {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--dsw-radius-md);
+  color: var(--dsw-alias-label-primary);
+}
+
 /* Sidebar chrome: the global panel launchers are product navigation, not
-   conversation work, and Claude's sidebar has no equivalent row. Hide the
-   Plugins and More entries while keeping Automation tasks, the New Session row
-   and the stock panel list behaviour for every other entry. */
+   conversation work, and Claude's sidebar has no equivalent rows. Hide the
+   Automation tasks, Plugins and More entries; every other entry keeps the
+   stock panel list behaviour. */
+html body [data-slot="sidebar"] [class*="panelEntry"]:has(> button[aria-label="Automation tasks"]),
 html body [data-slot="sidebar"] [class*="panelEntry"]:has(> button[aria-label="Plugins"]),
 html body [data-slot="sidebar"] [class*="moreAnchor"] {
   display: none;
@@ -1278,4 +1347,4 @@ html body .ase-editor .context-view .monaco-menu .action-item {
 html body .ase-editor .monaco-scrollable-element > .scrollbar > .slider {
   border-radius: 6px;
 }
-`;var w=a=>a,m=a=>a,k=a=>a.blank;function S(a){if(a!==void 0)return a.split(/[/\\]/u).filter(Boolean).at(-1)}function u(a,s,i){let r=i.items.find(n=>n.sessionIds.includes(a)),l=s.byId[a]?.cwd,o=r?.title??S(l);if(!(o===void 0||o===""))return{name:o,path:r?.path??l}}window.__ModuleLoader__.load({id:"@local/amirreza-ui-claude-theme",factory(a){let s=a("react");function i(){return s.createElement("svg",{width:"12",height:"12",viewBox:"0 0 16 16",fill:"none",stroke:"currentColor",strokeWidth:"1.2",strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":"true"},s.createElement("path",{d:"M2.4 4.9c0-.6.5-1.1 1.1-1.1h2.7l1.3 1.3h4.9c.6 0 1.1.5 1.1 1.1v5.2c0 .6-.5 1.1-1.1 1.1H3.5c-.6 0-1.1-.5-1.1-1.1V4.9Z"}))}function r(e){return function({sessionId:c,useSession:p,useSessions:b,useWorkspaces:d}){let g=p(k),y=b(m),v=d(w),h=u(c,y,v);return g||h===void 0?null:s.createElement("span",{className:`claude-workspace claude-workspace-${e}`,"data-claude-workspace":e,title:h.path},s.createElement(i,null),s.createElement("span",{className:"claude-workspace-text"},h.name))}}function l({sessionId:e,useSessions:t,useWorkspaces:c}){let p=t(m),b=c(w),d=u(e,p,b);return d===void 0?null:s.createElement("span",{className:"claude-workspace claude-workspace-row","data-claude-workspace":"row",title:d.path},s.createElement(i,null),s.createElement("span",{className:"claude-workspace-text"},d.name))}let o=r("header"),n=r("composer");return{inject:["slots"],apply(e){e.effect(()=>{let t=document.createElement("style");return t.dataset.claudeTheme="",t.textContent=f,document.head.append(t),()=>t.remove()},"claude theme: stylesheet"),e.slots.inject("conversation.session.header.actions",()=>e.slots.register({name:"conversation.session.header.actions",id:"claude.workspace",order:-10},o)),e.slots.inject("conversation.input.left",()=>e.slots.register({name:"conversation.input.left",id:"claude.workspace",order:0},n)),e.slots.inject("sidebar.session.row.trailing",()=>e.slots.register({name:"sidebar.session.row.trailing",id:"claude.workspace-chip",order:0},l))}}}});})();
+`;var L=a=>a,C=a=>a,z=a=>a.blank;function A(a){if(a!==void 0)return a.split(/[/\\]/u).filter(Boolean).at(-1)}function T(a,r,u){let p=u.items.find(y=>y.sessionIds.includes(a)),m=r.byId[a]?.cwd,h=p?.title??A(m);if(!(h===void 0||h===""))return{name:h,path:p?.path??m}}window.__ModuleLoader__.load({id:"@local/amirreza-ui-claude-theme",factory(a){let r=a("react");function u(){return r.createElement("svg",{width:"12",height:"12",viewBox:"0 0 16 16",fill:"none",stroke:"currentColor",strokeWidth:"1.2",strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":"true"},r.createElement("path",{d:"M2.4 4.9c0-.6.5-1.1 1.1-1.1h2.7l1.3 1.3h4.9c.6 0 1.1.5 1.1 1.1v5.2c0 .6-.5 1.1-1.1 1.1H3.5c-.6 0-1.1-.5-1.1-1.1V4.9Z"}))}function p(s){return function({sessionId:w,useSession:n,useSessions:c,useWorkspaces:o}){let d=n(z),v=c(C),g=o(L),e=T(w,v,g);return d||e===void 0?null:r.createElement("span",{className:`claude-workspace claude-workspace-${s}`,"data-claude-workspace":s,title:e.path},r.createElement(u,null),r.createElement("span",{className:"claude-workspace-text"},e.name))}}function m({sessionId:s,useSessions:t,useWorkspaces:w}){let n=t(C),c=w(L),o=T(s,n,c);return o===void 0?null:r.createElement("span",{className:"claude-workspace claude-workspace-row","data-claude-workspace":"row",title:o.path},r.createElement(u,null),r.createElement("span",{className:"claude-workspace-text"},o.name))}let h=p("header"),y=p("composer");return{inject:["slots"],apply(s){s.effect(()=>{let t=document.createElement("style");return t.dataset.claudeTheme="",t.textContent=S,document.head.append(t),()=>t.remove()},"claude theme: stylesheet"),s.effect(()=>{let t="claude-new-session",w='<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>';function n(e){return e.querySelector('[class*="newSessionRow"] button')}function c(e,f){let i=f.getAttribute("aria-label")??"New session";e.getAttribute("aria-label")!==i&&e.setAttribute("aria-label",i),e.title!==i&&(e.title=i);let l=f.getAttribute("aria-keyshortcuts");l===null?e.removeAttribute("aria-keyshortcuts"):e.getAttribute("aria-keyshortcuts")!==l&&e.setAttribute("aria-keyshortcuts",l)}function o(){let e=document.querySelectorAll('[data-slot="sidebar"] [data-sidebar-workspace-header]');for(let f of e){let i=f.closest('[data-slot="sidebar"]'),l=f.querySelector('[class*="headerActions"]');if(i===null||l===null)continue;let x=n(i),k=l.querySelector(`:scope > .${t}`);if(x===null){k?.remove();continue}if(k!==null){c(k,x);continue}let b=document.createElement("button");b.type="button",b.className=t,b.innerHTML=w,c(b,x),b.addEventListener("click",()=>{n(i)?.click()}),l.prepend(b)}}let d,v=()=>{d===void 0&&(d=window.setTimeout(()=>{d=void 0,o()},200))},g=new MutationObserver(v);return g.observe(document.documentElement,{childList:!0,subtree:!0}),o(),()=>{g.disconnect(),d!==void 0&&window.clearTimeout(d),document.querySelectorAll(`.${t}`).forEach(e=>e.remove())}},"claude theme: sidebar new-session button"),s.slots.inject("conversation.session.header.actions",()=>s.slots.register({name:"conversation.session.header.actions",id:"claude.workspace",order:-10},h)),s.slots.inject("conversation.input.left",()=>s.slots.register({name:"conversation.input.left",id:"claude.workspace",order:0},y)),s.slots.inject("sidebar.session.row.trailing",()=>s.slots.register({name:"sidebar.session.row.trailing",id:"claude.workspace-chip",order:0},m))}}}});})();

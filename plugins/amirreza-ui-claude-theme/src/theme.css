@@ -677,10 +677,79 @@ html body [data-slot="sidebar"] [class*="flatList"] [class*="sessionRow"]:has(
   margin-inline-start: 9px;
 }
 
+/* Sidebar head: no wordmark, no full-width New Session bar. Claude's sidebar
+   starts at its navigation, so the brand row and the New Session bar are
+   removed; New Session lives as a (+) button in the Sessions header instead
+   (client.tsx mounts it and proxies the stock button, which stays mounted
+   here, hidden, so its action, shortcut and access gating remain stock). On
+   macOS the toggle lives in the top strip, so the whole logo row goes;
+   elsewhere the row keeps only its toggle. In the collapsed rail the whale
+   mark goes too and the toggle rests as its panel icon instead of swapping
+   on hover. */
+html body [data-slot="sidebar"] [class*="brand"],
+html body [data-slot="sidebar"] [class*="newSessionRow"],
+html body [data-slot="sidebar"] [class*="railMark"] {
+  display: none;
+}
+
+html[data-platform="darwin"] body [data-slot="sidebar"] [class*="logoRow"] {
+  display: none;
+}
+
+html body [data-slot="sidebar"] [class*="collapsed"] [class*="toggle"] [class*="panelIcon"] {
+  display: inline;
+}
+
+/* The header (+) is the same ghost icon button as its neighbours (search,
+   view options, add workspace): 28px, ink at the secondary step, hover wash,
+   inset focus ring. The stock cluster cap fits two 28px buttons; widen it
+   for the third, keeping the search-expanded collapse to the stock rule. */
+html body
+  [data-slot="sidebar"]
+  [data-sidebar-workspace-header]
+  [class*="headerActions"]:not([class*="headerActionsHidden"]) {
+  max-width: 92px;
+}
+
+html body .claude-new-session {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: var(--dsw-radius-sm);
+  background: transparent;
+  cursor: pointer;
+  color: var(--dsw-alias-label-secondary);
+}
+
+@media (hover: hover) {
+  html body .claude-new-session:hover {
+    background: var(--dsw-alias-interactive-bg-hover);
+  }
+}
+
+html body .claude-new-session:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color);
+  outline-offset: -2px;
+}
+
+/* Rail header buttons are 36px in the primary ink; the (+) follows. */
+html body [data-slot="sidebar"] [class*="rail"] .claude-new-session {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--dsw-radius-md);
+  color: var(--dsw-alias-label-primary);
+}
+
 /* Sidebar chrome: the global panel launchers are product navigation, not
-   conversation work, and Claude's sidebar has no equivalent row. Hide the
-   Plugins and More entries while keeping Automation tasks, the New Session row
-   and the stock panel list behaviour for every other entry. */
+   conversation work, and Claude's sidebar has no equivalent rows. Hide the
+   Automation tasks, Plugins and More entries; every other entry keeps the
+   stock panel list behaviour. */
+html body [data-slot="sidebar"] [class*="panelEntry"]:has(> button[aria-label="Automation tasks"]),
 html body [data-slot="sidebar"] [class*="panelEntry"]:has(> button[aria-label="Plugins"]),
 html body [data-slot="sidebar"] [class*="moreAnchor"] {
   display: none;

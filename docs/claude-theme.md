@@ -17,6 +17,10 @@ chose:
    recolors it, tightens its row radius, and makes the flat list read like
    Claude's chat list: titles start at the section label, and a thread's running
    or attention marker sits at the trailing edge in place of its update time.
+   The wordmark row and the full-width New Session bar are removed (the
+   rail's whale mark with them), **Automation tasks** is dropped with the
+   other global panel launchers, and New Session is a plain (+) button in
+   the **Sessions**/**Workspaces** header beside search and view options.
 
 ## What shipped
 
@@ -29,8 +33,11 @@ chose:
   composer's plus/send controls, the stock sidebar's 6px row radius, and the
   flat session list's leading status cell (moved to the trailing edge so titles
   start under the **Sessions** label and an active thread's marker replaces the
-  update time), and hides the sidebar's **Plugins** and **More** panel
-  launchers.
+  update time), removes the sidebar wordmark (and, in the rail, its whale
+  mark) and the full-width New Session bar — the stock button stays mounted,
+  hidden, and a (+) button in the **Sessions** header proxies it, beside
+  search, view options and add-workspace — and hides the sidebar's
+  **Automation tasks**, **Plugins** and **More** panel launchers.
 - Dialogs and menus follow Claude's control scale: 15/20 weight-520 dialog
   titles, 28px fields with an 8px radius and the accent focus ring, 28px action
   buttons, a 6px menu gutter with 28px items at a 6px radius, and ink active tabs
@@ -113,7 +120,8 @@ Claude's:
 - **Right sidebar terminal** — xterm reads its background, foreground and cursor
   from the theme's tokens, so the paper palette applies; its ANSI colour defaults
   stay xterm's (wide-gamut terminal colours are deliberate).
-- **Wordmark, app icon and product glyphs** — DeepSeek branding, intentionally kept.
+- **App icon and product glyphs** — DeepSeek branding kept outside the
+  sidebar; the sidebar wordmark itself is removed (above).
 - **Literal blues** — after searching the whole bundle, `#6991d6` and `#d1e1ff` occur
   only in the experimental inspector's developer-tools stylesheet, not in product
   chrome; no override is needed.

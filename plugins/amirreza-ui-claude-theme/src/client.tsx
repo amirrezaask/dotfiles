@@ -166,6 +166,89 @@ window.__ModuleLoader__.load({
           return () => style.remove();
         }, "claude theme: stylesheet");
 
+        /**
+         * The (+) New Session button in the Sessions header, beside search,
+         * view options and add-workspace. There is no stock slot in that
+         * header and no client API for starting a Session, so the stock
+         * New Session button above the panel list stays mounted (theme.css
+         * hides its row) and this button proxies its click, re-read at click
+         * time: the stock action, keyboard shortcut and access gating stay
+         * stock, and a Session the access snapshot forbids simply has no
+         * stock button to proxy, so this one withdraws with it. The shell
+         * re-renders the header (search, grouping, rail), so a subtree
+         * observer re-seats the button whenever it disappears.
+         */
+        ctx.effect(() => {
+          const className = "claude-new-session";
+          const plus =
+            '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>';
+
+          function stockButton(sidebar: Element): HTMLButtonElement | null {
+            return sidebar.querySelector('[class*="newSessionRow"] button');
+          }
+
+          function sync(button: HTMLButtonElement, stock: HTMLButtonElement): void {
+            const label = stock.getAttribute("aria-label") ?? "New session";
+            if (button.getAttribute("aria-label") !== label) button.setAttribute("aria-label", label);
+            if (button.title !== label) button.title = label;
+            const keys = stock.getAttribute("aria-keyshortcuts");
+            if (keys === null) button.removeAttribute("aria-keyshortcuts");
+            else if (button.getAttribute("aria-keyshortcuts") !== keys)
+              button.setAttribute("aria-keyshortcuts", keys);
+          }
+
+          function ensure(): void {
+            const headers = document.querySelectorAll(
+              '[data-slot="sidebar"] [data-sidebar-workspace-header]',
+            );
+            for (const header of headers) {
+              const sidebar = header.closest('[data-slot="sidebar"]');
+              const actions = header.querySelector('[class*="headerActions"]');
+              if (sidebar === null || actions === null) continue;
+              const stock = stockButton(sidebar);
+              const existing = actions.querySelector<HTMLButtonElement>(`:scope > .${className}`);
+              if (stock === null) {
+                existing?.remove();
+                continue;
+              }
+              if (existing !== null) {
+                sync(existing, stock);
+                continue;
+              }
+              const button = document.createElement("button");
+              button.type = "button";
+              button.className = className;
+              button.innerHTML = plus;
+              sync(button, stock);
+              button.addEventListener("click", () => {
+                stockButton(sidebar)?.click();
+              });
+              actions.prepend(button);
+            }
+          }
+
+          // The conversation mutates the document on nearly every streamed
+          // token, so re-seating is throttled (at most five scans a second)
+          // rather than run per animation frame; a header re-render lands
+          // within one throttle window.
+          let timer: number | undefined;
+          const schedule = (): void => {
+            if (timer !== undefined) return;
+            timer = window.setTimeout(() => {
+              timer = undefined;
+              ensure();
+            }, 200);
+          };
+          const observer = new MutationObserver(schedule);
+          observer.observe(document.documentElement, { childList: true, subtree: true });
+          ensure();
+          return () => {
+            observer.disconnect();
+            if (timer !== undefined) window.clearTimeout(timer);
+            document.querySelectorAll(`.${className}`).forEach(button => button.remove());
+          };
+        }, "claude theme: sidebar new-session button");
+
         ctx.slots.inject("conversation.session.header.actions", () =>
           ctx.slots.register(
             { name: "conversation.session.header.actions", id: "claude.workspace", order: -10 },
