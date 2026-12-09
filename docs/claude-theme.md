@@ -13,8 +13,10 @@ chose:
 3. **Fonts** — Anthropic Sans/Serif used locally when installed; no font bytes in
    this public repository.
 4. **Sidebar** — the stock DSH sidebar. A custom `amirreza-ui-sidebar-left` was
-   built and then removed on 2026-12-09 in favour of the stock one; the theme only
-   recolors it and tightens its row radius.
+   built and then removed on 2026-12-09 in favour of the stock one; the theme
+   recolors it, tightens its row radius, and makes the flat list read like
+   Claude's chat list: titles start at the section label, and a thread's running
+   or attention marker sits at the trailing edge in place of its update time.
 
 ## What shipped
 
@@ -23,8 +25,11 @@ chose:
   palette, type stacks, radii, shadows and focus ring, then restyles the four
   surfaces tokens cannot reach: assistant prose (serif), the empty-state hero
   (serif line + clay mark), the user bubble (ink 5%, 12px radius, 8x12), the
-  composer's plus/send controls, the stock sidebar's 6px row radius, and hides
-  the sidebar's **Plugins** and **More** panel launchers.
+  composer's plus/send controls, the stock sidebar's 6px row radius, and the
+  flat session list's leading status cell (moved to the trailing edge so titles
+  start under the **Sessions** label and an active thread's marker replaces the
+  update time), and hides the sidebar's **Plugins** and **More** panel
+  launchers.
 - Dialogs and menus follow Claude's control scale: 15/20 weight-520 dialog
   titles, 28px fields with an 8px radius and the accent focus ring, 28px action
   buttons, a 6px menu gutter with 28px items at a 6px radius, and ink active tabs
@@ -47,6 +52,7 @@ A second pass covered the surfaces a token-only theme leaves stock-shaped.
 | Dialog selects                       | 36px, 10px radius                      | 28px, 8px radius                                       |
 | Tooltips                             | stock radius/type                      | 6px radius, 12/17                                      |
 | Chat / Trajectory tabs               | blue label and underline               | ink label and underline                                |
+| Flat Sessions thread rows            | 16px leading cell indents every title  | titles at the label; status at the trailing edge       |
 
 ### Remaining gaps
 

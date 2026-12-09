@@ -454,6 +454,50 @@ html body [data-slot="sidebar"] [class*="projectRow"] {
   border-radius: 6px;
 }
 
+/* Flat Sessions list: Claude's chat list starts at the sidebar's content edge
+   and keeps a thread's running state at the trailing edge, where the update
+   time sits. The stock flat row always reserves a 16px leading status cell,
+   even when no status is shown, so every title starts about 22px right of the
+   "Sessions" label. Move that cell to the end of the row and start the title at
+   the row's content edge. While a status marker is present, it takes the
+   trailing seat and the relative time yields to it. Scoped to the flat list so
+   Workspace-grouped rows keep their hierarchy. */
+html body [data-slot="sidebar"] [class*="flatList"] [class*="sessionRow"] > [class*="slot"] {
+  order: 3;
+  width: auto;
+  height: 20px;
+  margin: 0;
+}
+
+html body [data-slot="sidebar"] [class*="flatList"] [class*="sessionRow"] > [class*="title"] {
+  order: 0;
+  margin-inline-start: 0;
+}
+
+html body [data-slot="sidebar"] [class*="flatList"] [class*="sessionRow"] > [class*="rowResting"] {
+  order: 1;
+}
+
+html body [data-slot="sidebar"] [class*="flatList"] [class*="sessionRow"] > [class*="rowActions"] {
+  order: 2;
+}
+
+html body [data-slot="sidebar"] [class*="flatList"] [class*="sessionRow"]:has(
+    > [class*="slot"] > :not([data-slot="sidebar.session.row.leading"])
+  )
+  > [class*="rowResting"] [class*="time"] {
+  display: none;
+}
+
+/* The hover action boxes overhang their 24px targets by 4px on each side, so
+   keep the status marker clear of them while it holds the trailing seat. */
+html body [data-slot="sidebar"] [class*="flatList"] [class*="sessionRow"]:has(
+    > [class*="slot"] > :not([data-slot="sidebar.session.row.leading"])
+  )
+  > [class*="slot"] {
+  margin-inline-start: 9px;
+}
+
 /* Sidebar chrome: the global panel launchers are product navigation, not
    conversation work, and Claude's sidebar has no equivalent row. Hide the
    Plugins and More entries while keeping Automation tasks, the New Session row
