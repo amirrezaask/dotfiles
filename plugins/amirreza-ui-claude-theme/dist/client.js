@@ -41,13 +41,15 @@ html:root {
 
 html body {
   /* Surfaces: page, ground/sidebar, raised panels, popovers. */
-  --dsw-alias-bg-base: #fcfcfb;
-  --dsw-alias-bg-document-preview: #faf9f5;
+  /* Brand register: warm paper. The conversation column is anthropic.com's
+     ivory page; the sidebar sits a step deeper, like its nav. */
+  --dsw-alias-bg-base: #faf9f5;
+  --dsw-alias-bg-document-preview: #f5f4ed;
   --dsw-alias-label-document-preview: #3d3d3a;
   --dsw-alias-bg-layer-1: #ffffff;
-  --dsw-alias-bg-layer-2: #faf9f5;
+  --dsw-alias-bg-layer-2: #ffffff;
   --dsw-alias-bg-layer-3: #ffffff;
-  --dsw-alias-bg-module-platform: #f5f4ed;
+  --dsw-alias-bg-module-platform: #f0eee6;
   --dsw-alias-bg-multi-select: #f0eee6;
   --dsw-alias-bg-overlay: #ffffff;
   --dsw-alias-bg-skeleton: rgb(20 20 19 / 4%);
@@ -162,15 +164,15 @@ html body {
   --dsw-alias-toast-bg: #141413;
   --dsw-alias-toast-label: #faf9f5;
   --dsw-alias-toast-action: #d97757;
-  --dsw-menu-surface-fill: rgb(252 251 247 / 92%);
+  --dsw-menu-surface-fill: rgb(250 249 245 / 94%);
   --dsw-alias-menu-group-header-fill: rgb(250 249 245 / 96%);
   --dsw-specific-menu: var(--dsw-menu-surface-fill);
 
   /* Sidebar and its macOS vibrancy tint. */
-  --dsw-specific-sidebar-fill: #faf9f5;
+  --dsw-specific-sidebar-fill: #f5f4ed;
   --dsw-specific-sidebar-nav-item-active: rgb(20 20 19 / 8%);
   --dsw-specific-sidebar-nav-item-active-accent: transparent;
-  --dsw-specific-sidebar-tint: color-mix(in srgb, #faf9f5 92%, transparent);
+  --dsw-specific-sidebar-tint: color-mix(in srgb, #f5f4ed 92%, transparent);
   --dsw-specific-sidebar-wash-top: transparent;
   --dsw-specific-sidebar-wash-top-clear: transparent;
   --dsw-specific-sidebar-wash-bottom: transparent;
@@ -178,6 +180,7 @@ html body {
   --dsw-specific-sidebar-right-flash: #2c84db;
   --dsw-specific-selector: #f0eee6;
   --dsw-specific-tip: #f5f4ed;
+  --dsw-specific-input-major: #ffffff;
   --dsw-specific-login-input: #faf9f5;
   --dsw-specific-guide-hero: #e8e6dc;
   --dsw-alias-scrollbar-bg-l1: #e1e0d9;
@@ -189,13 +192,14 @@ html body {
 }
 
 html body[data-ds-dark-theme] {
-  --dsw-alias-bg-base: #1f1e1d;
-  --dsw-alias-bg-document-preview: #141413;
+  /* Dark paper: the brand register's dark page, one step above its ground. */
+  --dsw-alias-bg-base: #262624;
+  --dsw-alias-bg-document-preview: #1f1e1d;
   --dsw-alias-label-document-preview: #c2c0b6;
-  --dsw-alias-bg-layer-1: #262624;
-  --dsw-alias-bg-layer-2: #262624;
+  --dsw-alias-bg-layer-1: #30302e;
+  --dsw-alias-bg-layer-2: #30302e;
   --dsw-alias-bg-layer-3: #30302e;
-  --dsw-alias-bg-module-platform: #262624;
+  --dsw-alias-bg-module-platform: #30302e;
   --dsw-alias-bg-multi-select: #30302e;
   --dsw-alias-bg-overlay: #30302e;
   --dsw-alias-bg-skeleton: rgb(250 249 245 / 4%);
@@ -301,14 +305,14 @@ html body[data-ds-dark-theme] {
   --dsw-alias-toast-bg: #30302e;
   --dsw-alias-toast-label: #faf9f5;
   --dsw-alias-toast-action: #d97757;
-  --dsw-menu-surface-fill: rgb(38 37 35 / 94%);
+  --dsw-menu-surface-fill: rgb(48 48 46 / 94%);
   --dsw-alias-menu-group-header-fill: rgb(44 44 42 / 96%);
   --dsw-specific-menu: var(--dsw-menu-surface-fill);
 
-  --dsw-specific-sidebar-fill: #141413;
+  --dsw-specific-sidebar-fill: #1f1e1d;
   --dsw-specific-sidebar-nav-item-active: rgb(250 249 245 / 10%);
   --dsw-specific-sidebar-nav-item-active-accent: transparent;
-  --dsw-specific-sidebar-tint: color-mix(in srgb, #141413 92%, transparent);
+  --dsw-specific-sidebar-tint: color-mix(in srgb, #1f1e1d 92%, transparent);
   --dsw-specific-sidebar-wash-top: transparent;
   --dsw-specific-sidebar-wash-top-clear: transparent;
   --dsw-specific-sidebar-wash-bottom: transparent;
@@ -316,6 +320,7 @@ html body[data-ds-dark-theme] {
   --dsw-specific-sidebar-right-flash: #6aabf1;
   --dsw-specific-selector: #262624;
   --dsw-specific-tip: #262624;
+  --dsw-specific-input-major: #30302e;
   --dsw-specific-login-input: #262624;
   --dsw-specific-guide-hero: #3d3d3a;
   --dsw-alias-scrollbar-bg-l1: #3d3d3a;

@@ -29,14 +29,19 @@ chose:
   `//` comment that made the saved profile unparseable for `preview`/`restore`.
 - `README.md` — documents the theme, the local-font rule and removal.
 
-## Measured values (Claude 6.28899.6)
+## Values
+
+The palette follows the `anthropic-design` skill's **brand register** — warm paper — rather than
+the neutral product ground: the conversation column is anthropic.com's ivory page, the sidebar
+sits one step deeper like its nav, and cards are white. Ink is `#141413`. The type scale,
+radii and message anatomy are Claude desktop's.
 
 | Role                    | Light                             | Dark                              |
 | ----------------------- | --------------------------------- | --------------------------------- |
-| Page                    | `#fcfcfb`                         | `#1f1e1d`                         |
-| Ground / sidebar        | `#faf9f5`                         | `#141413`                         |
-| Raised / cards          | `#ffffff`                         | `#262624`                         |
-| Popover                 | `#ffffff`                         | `#30302e`                         |
+| Page (chat column)      | `#faf9f5`                         | `#262624`                         |
+| Ground / sidebar        | `#f5f4ed`                         | `#1f1e1d`                         |
+| Raised / cards          | `#ffffff`                         | `#30302e`                         |
+| Popover / composer      | `#ffffff`                         | `#30302e`                         |
 | Ink / secondary / muted | `#141413` / `#3d3d3a` / `#73726c` | `#faf9f5` / `#c2c0b6` / `#9c9a92` |
 | Hairline                | ink 8%/12%                        | ink 6%/10%                        |
 | Clay                    | `#d97757`                         | `#d97757`                         |
@@ -65,8 +70,8 @@ chose:
 ## Verification
 
 - `npm run preview -- web --no-open`, driven over Chrome CDP at 1440x913.
-- Computed styles in both modes: `--dsw-alias-bg-base` `#fcfcfb`/`#1f1e1d`,
-  sidebar `#faf9f5`/`#141413`, composer radius 14px, assistant probe
+- Computed styles in both modes: `--dsw-alias-bg-base` `#faf9f5`/`#262624`,
+  sidebar `#f5f4ed`/`#1f1e1d`, composer radius 14px, assistant probe
   `Anthropic Serif`, user bubble 12px/8x12, send button ink.
 - Screenshots reviewed in light and dark, with and without a synthetic message
   probe.
