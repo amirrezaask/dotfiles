@@ -16,13 +16,13 @@ const LANGUAGES: Readonly<Record<string, Language>> = {
   ".mjs": { id: "javascript", server: "typescript" },
   ".cjs": { id: "javascript", server: "typescript" },
   ".jsx": { id: "javascript", server: "typescript" },
-  ".json": { id: "json" },
-  ".jsonc": { id: "json" },
-  ".css": { id: "css" },
-  ".scss": { id: "scss" },
-  ".less": { id: "less" },
-  ".html": { id: "html" },
-  ".htm": { id: "html" },
+  ".json": { id: "json", server: "json" },
+  ".jsonc": { id: "json", server: "json" },
+  ".css": { id: "css", server: "css" },
+  ".scss": { id: "scss", server: "css" },
+  ".less": { id: "less", server: "css" },
+  ".html": { id: "html", server: "html" },
+  ".htm": { id: "html", server: "html" },
   ".md": { id: "markdown" },
   ".mdx": { id: "mdx" },
   ".py": { id: "python" },
@@ -61,6 +61,18 @@ export function languageFor(path: string): Language {
   if (name === "dockerfile" || name.startsWith("dockerfile.")) return { id: "dockerfile" };
   if (name === "makefile" || name === "gnumakefile") return { id: "plaintext" };
   return LANGUAGES[extname(name)] ?? { id: "plaintext" };
+}
+
+/** The display name of one language server family. */
+export function serverLabel(server: string): string {
+  switch (server) {
+    case "typescript": return "TypeScript";
+    case "javascript": return "JavaScript";
+    case "css": return "CSS";
+    case "json": return "JSON";
+    case "html": return "HTML";
+    default: return server;
+  }
 }
 
 /** The file extensions the editor claims in the right Sidebar. */

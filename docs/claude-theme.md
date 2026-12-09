@@ -34,6 +34,12 @@ chose:
   titles, 28px fields with an 8px radius and the accent focus ring, 28px action
   buttons, a 6px menu gutter with 28px items at a 6px radius, and ink active tabs
   instead of the information blue.
+- The right-sidebar Monaco editor now takes the same language. The theme defines
+  `--claude-editor-*` surface, UI and syntax tokens (measured from the installed
+  app's `claude-chat-light`/`claude-chat-dark` code themes) and restyles the
+  plugin's file tree, header, status bar, problems panel and Monaco widgets.
+  `plugins/amirreza-sidebar-editor` reads those tokens to build its Monaco theme;
+  see `docs/sidebar-editor.md`.
 - `profiles/web/profile.json` — loads the theme last, and drops the invalid
   `//` comment that made the saved profile unparseable for `preview`/`restore`.
 - `README.md` — documents the theme, the local-font rule and removal.
@@ -53,6 +59,7 @@ A second pass covered the surfaces a token-only theme leaves stock-shaped.
 | Tooltips                             | stock radius/type                      | 6px radius, 12/17                                      |
 | Chat / Trajectory tabs               | blue label and underline               | ink label and underline                                |
 | Flat Sessions thread rows            | 16px leading cell indents every title  | titles at the label; status at the trailing edge       |
+| Right-sidebar Monaco editor          | stock `#171717` surface, stock syntax  | Claude code surface, measured syntax, 6px/26px chrome  |
 
 ### Remaining gaps
 
@@ -66,8 +73,9 @@ These keep the DSH layout and only take the palette:
 - **Settings rows beyond controls** — section rows, switches and the appearance
   cards are stock-sized (controls inside dialogs now follow Claude).
 - **Toasts, notifications, plugin market pages and the document preview**.
-- **Right sidebar: terminal and the Monaco editor** — each carries its own theme
-  surface; only the surrounding chrome is warm.
+- **Right sidebar: terminal** — it keeps its own theme surface; only the
+  surrounding chrome is warm. (The Monaco editor is covered; see
+  `docs/sidebar-editor.md`.)
 - **Wordmark, app icon and product glyphs** — DeepSeek branding, intentionally kept.
 - **Pills in chrome** — several stock chips use `border-radius: 999px`
   (context meter, skill rows, question composer); Claude would use 6–8px chips.
@@ -123,6 +131,9 @@ radii and message anatomy are Claude desktop's.
 - Computed styles in both modes: `--dsw-alias-bg-base` `#faf9f5`/`#262624`,
   sidebar `#f5f4ed`/`#1f1e1d`, composer radius 14px, assistant probe
   `Anthropic Serif`, user bubble 12px/8x12, send button ink.
+- Monaco in the same pass: `#f5f4ed`/`#1f1e1d` editor background, measured
+  `claude-chat-light`/`claude-chat-dark` syntax tokens, definition navigation
+  across files, and the problems panel.
 - Screenshots reviewed in light and dark, with and without a synthetic message
   probe.
 - `npx oxfmt --check` and `npx oxlint --deny-warnings tools/*.ts` pass.

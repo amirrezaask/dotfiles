@@ -1,6 +1,6 @@
 # Amirreza’s DeepSeek Harness setup
 
-This repo is a collection of DeepSeek Harness profiles and reusable plugins. The `agent-board` profile replaces the entire DSH window with a full-window Kanban board for agents. The `web` profile keeps the normal conversation UI with Core UI, Core Animations, Codex Usage, Session Spotlight, the Claude desktop theme, a Monaco sidebar editor, and whole-interface desktop zoom. Both use the Web template, which shares its UI bundle with Desktop. The repo does not sync changes made in the running app back to Git.
+This repo is a collection of DeepSeek Harness profiles and reusable plugins. The `agent-board` profile replaces the entire DSH window with a full-window Kanban board for agents. The `web` profile keeps the normal conversation UI with Core UI, Core Animations, Codex Usage, Session Spotlight, the Claude desktop theme, a Monaco sidebar editor with TypeScript, CSS, JSON and HTML language servers, and whole-interface desktop zoom. Both use the Web template, which shares its UI bundle with Desktop. The repo does not sync changes made in the running app back to Git.
 
 ## Install into Desktop (optional)
 
@@ -73,7 +73,7 @@ Both clients are bundled for offline use. After editing one, run `npm ci --prefi
 
 ## Claude desktop theme
 
-`amirreza-ui-claude-theme` maps the Harness `--dsw-*` tokens onto the Anthropic design language: a warm paper conversation column (`#faf9f5` page, `#f5f4ed` sidebar), white cards and composer, `#141413` ink, clay marks, 16/22 serif assistant prose, and the 14px composer. It is one browser stylesheet; no stock component is forked, and removing `amirreza-ui-claude-theme` from the saved profile restores the stock look. The plugin also restyles the assistant prose, the empty-state hero, the user bubble, dialogs and menus (28px fields and actions, 15/20 titles, 6px menu items), tooltips and the active tab, and the stock sidebar's row radius; it hides the sidebar's **Plugins** and **More** launchers while leaving **Automation tasks**, **New Session** and the rest of the panel list in place. `docs/claude-theme.md` lists what the theme covers and which stock surfaces still keep their DSH shape.
+`amirreza-ui-claude-theme` maps the Harness `--dsw-*` tokens onto the Anthropic design language: a warm paper conversation column (`#faf9f5` page, `#f5f4ed` sidebar), white cards and composer, `#141413` ink, clay marks, 16/22 serif assistant prose, and the 14px composer. It is one browser stylesheet; no stock component is forked, and removing `amirreza-ui-claude-theme` from the saved profile restores the stock look. The plugin also restyles the assistant prose, the empty-state hero, the user bubble, dialogs and menus (28px fields and actions, 15/20 titles, 6px menu items), tooltips and the active tab, and the stock sidebar's row radius; it hides the sidebar's **Plugins** and **More** launchers while leaving **Automation tasks**, **New Session** and the rest of the panel list in place. It also owns the right-sidebar editor's design: Monaco's code surface, measured Claude syntax palette, file tree, status bar and problems panel. `docs/claude-theme.md` lists what the theme covers and which stock surfaces still keep their DSH shape.
 
 Anthropic Sans and Anthropic Serif are proprietary and no font bytes live in this repository. The stylesheet names them first, so they render when the families are installed locally; otherwise it falls back to the system sans and Georgia. To preview the theme without touching Desktop:
 
@@ -97,7 +97,9 @@ The level persists through the profile's settings document (`amirreza-ui-zoom.zo
 
 The tree roots itself at the **current thread's** `cwd`, not at the globally selected thread. That `cwd` is the worktree when the thread entered one, so switching worktrees, or opening a tab from another thread, moves the tree and any newly opened file to the right checkout. The header reads the checkout's branch and whether it is a linked worktree through a small `git rev-parse` call in the Host plugin.
 
-The editor bundles Monaco and its editor worker into the existing client bundle; no extra route serves fonts or workers. TypeScript and JavaScript get real LSP features — completion, hover, definition, references, rename, formatting, folding, diagnostics, and document symbols — from a bundled `typescript-language-server` process per open worktree. The browser talks to that process through the authenticated `/api/amirreza-sidebar-editor` route; the Host owns the subprocess and streams messages to the browser through long polls. Other languages get Monaco syntax highlighting (and no language server yet). Saving is guarded: a file that changed on disk after it was read is refused instead of overwritten, and closing a dirty tab asks before discarding it.
+The editor bundles Monaco and its editor worker into the existing client bundle; no extra route serves fonts or workers. TypeScript/JavaScript, CSS/SCSS/LESS, JSON/JSONC and HTML get real LSP features — completion, hover, definition and references across files, rename, formatting, folding, diagnostics, document symbols, and a problems view — from bundled `typescript-language-server` and `vscode-langservers-extracted` processes. The browser talks to them through the authenticated `/api/amirreza-sidebar-editor` route; the Host owns one stdio subprocess per language family and streams messages through long polls. A definition or reference that points at another file opens it in a new editor tab and reveals the range. Every language the editor claims still gets Monaco syntax highlighting. Saving is guarded: a file that changed on disk after it was read is refused instead of overwritten, and closing a dirty tab asks before discarding it.
+
+The editor's design is part of `amirreza-ui-claude-theme`: the theme owns the `--claude-editor-*` surface and syntax tokens, the file-tree and status-bar chrome, the problems panel, and Monaco's floating widgets. Removing the theme plugin leaves the editor on a neutral DSH palette. `docs/sidebar-editor.md` records the design and LSP architecture, and the measured Claude code-theme palette.
 
 After editing the plugin, install its dependencies and rebuild before restoring:
 
@@ -106,7 +108,9 @@ npm ci --prefix plugins/amirreza-sidebar-editor
 npm run build --prefix plugins/amirreza-sidebar-editor
 ```
 
-The plugin's own tests run with `npm test --prefix plugins/amirreza-sidebar-editor`. They start the real language server in a temporary directory and cover the JSON-RPC framing, file containment, address grammar, and worktree branch detection.
+The plugin's own tests run with `npm test --prefix plugins/amirreza-sidebar-editor`. They start the real TypeScript and CSS language servers in temporary directories and cover the JSON-RPC framing, language ownership, file containment, address grammar, and worktree branch detection.
+
+The theme plugin needs a rebuild after a palette change. The editor plugin owns Monaco, its workers and the language-server clients, so rebuild it and then fully reload the app; unlike a palette-only change it does not settle on hot reload.
 
 ## Verify
 

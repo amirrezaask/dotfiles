@@ -7,12 +7,39 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { decodeMessages, encodeMessage, type JsonRpcId, type JsonRpcMessage } from "./jsonrpc.ts";
 import { isInside } from "./workspace.ts";
 
-/** Language families with a bundled server. */
-const SERVER_KEYS = new Set(["typescript"]);
+/** One bundled language server family and the Monaco languages it serves. */
+interface ServerSpec {
+  /** Module path resolved from the plugin, spawned with --stdio. */
+  readonly cli: string;
+  /** Monaco language ids this server is allowed to open. */
+  readonly languages: ReadonlySet<string>;
+}
+
+/** Every language server the sidebar can start. */
+const SERVER_SPECS: Readonly<Record<string, ServerSpec>> = {
+  typescript: {
+    cli: "typescript-language-server/lib/cli.mjs",
+    languages: new Set(["typescript", "javascript"]),
+  },
+  css: {
+    cli: "vscode-langservers-extracted/bin/vscode-css-language-server",
+    languages: new Set(["css", "scss", "less"]),
+  },
+  json: {
+    cli: "vscode-langservers-extracted/bin/vscode-json-language-server",
+    languages: new Set(["json"]),
+  },
+  html: {
+    cli: "vscode-langservers-extracted/bin/vscode-html-language-server",
+    languages: new Set(["html"]),
+  },
+};
 
 /** The server key for a Monaco language id. */
 export function serverKeyFor(languageId: string): string | undefined {
-  if (languageId === "typescript" || languageId === "javascript") return "typescript";
+  for (const [key, spec] of Object.entries(SERVER_SPECS)) {
+    if (spec.languages.has(languageId)) return key;
+  }
   return undefined;
 }
 
@@ -64,12 +91,17 @@ const IDLE_MS = 10 * 60_000;
 
 const require = createRequire(import.meta.url);
 
-let cliPath: string | undefined;
+const cliPaths = new Map<string, string>();
 
-/** The bundled TypeScript language server entry point. */
-function languageServerCli(): string {
-  cliPath ??= require.resolve("typescript-language-server/lib/cli.mjs");
-  return cliPath;
+/** The bundled entry point for one language server family. */
+function languageServerCli(key: string): string {
+  const cached = cliPaths.get(key);
+  if (cached !== undefined) return cached;
+  const spec = SERVER_SPECS[key];
+  if (spec === undefined) throw new Error(`No language server for "${key}".`);
+  const path = require.resolve(spec.cli);
+  cliPaths.set(key, path);
+  return path;
 }
 
 /** Whether document URIs compare case-insensitively on this platform. */
@@ -94,6 +126,15 @@ function canonicalUri(uri: string): string {
     return pathToFileURL(realpathSync(fileURLToPath(uri))).href;
   } catch {
     return uri;
+  }
+}
+
+/** The on-disk spelling of a workspace root, so file URLs compare equal. */
+function canonicalRoot(root: string): string {
+  try {
+    return realpathSync(root);
+  } catch {
+    return root;
   }
 }
 
@@ -169,27 +210,41 @@ export class LspManager {
    * @param message - the raw LSP message from Monaco.
    */
   async send(key: string, root: string, message: JsonRpcMessage): Promise<void> {
-    if (!SERVER_KEYS.has(key)) throw new Error(`No language server for "${key}".`);
-    const state = this.server(key, root);
+    const spec = SERVER_SPECS[key];
+    if (spec === undefined) throw new Error(`No language server for "${key}".`);
+    const workspace = canonicalRoot(root);
+    const state = this.server(key, workspace);
     state.lastUsed = Date.now();
     if (message.method === "initialize") {
       state.initializeParams = (message.params ?? {}) as Record<string, unknown>;
+      // A reconnecting client (for example after a bundle reload) can initialize
+      // against an already-running server; answer from the cached result instead
+      // of leaving its initialize request pending forever.
+      if (state.initialized && state.initResult !== undefined) {
+        if (message.id !== undefined) {
+          this.queue(state, { jsonrpc: "2.0", id: message.id, result: state.initResult });
+        }
+        return;
+      }
       state.clientInitialize = { id: message.id as JsonRpcId };
       await this.start(state);
       return;
     }
     if (message.method === "initialized") return;
     if (message.method === "dsh/workspace") {
-      this.changeRoot(state, root);
+      this.changeRoot(state, workspace);
       return;
     }
     await this.start(state);
-    const params = message.params as Record<string, unknown> | undefined;
+    const incoming = message.method?.startsWith("textDocument/") === true
+      ? this.normalizeDocumentUri(message)
+      : message;
+    const params = incoming.params as Record<string, unknown> | undefined;
     const textDocument = params?.textDocument as Record<string, unknown> | undefined;
     const uri = textDocument?.uri;
-    let outgoing = message;
+    let outgoing = incoming;
     if (message.method?.startsWith("textDocument/") === true) {
-      if (!uriInside(root, uri)) {
+      if (!uriInside(workspace, uri)) {
         if (message.id !== undefined) this.queue(state, {
           jsonrpc: "2.0",
           id: message.id,
@@ -197,42 +252,50 @@ export class LspManager {
         });
         return;
       }
-      const key = typeof uri === "string" ? docKey(uri) : undefined;
-      const existing = key === undefined ? undefined : state.docs.get(key);
-      // Monaco's features can ask before its synchronizer opens the model; answer
-      // locally instead of letting the server reject an unopened document.
-      if (message.id !== undefined && existing === undefined) {
-        this.queue(state, { jsonrpc: "2.0", id: message.id, result: null });
-        return;
-      }
-      if (message.method === "textDocument/didOpen" && typeof uri === "string" && key !== undefined) {
+      const documentKey = typeof uri === "string" ? docKey(uri) : undefined;
+      if (documentKey === undefined) return;
+      const existing = state.docs.get(documentKey);
+
+      if (message.method === "textDocument/didOpen") {
+        const languageId = String(textDocument?.languageId ?? "");
+        // Monaco's bridge syncs every model to every client, so this filter is
+        // the real document selector: a server only opens its own languages.
+        if (!spec.languages.has(languageId)) return;
         if (existing === undefined) {
-          state.docs.set(key, {
-            uri,
-            languageId: String(textDocument?.languageId ?? "typescript"),
+          state.docs.set(documentKey, {
+            uri: typeof uri === "string" ? uri : documentKey,
+            languageId,
             version: Number(textDocument?.version ?? 0),
             text: String(textDocument?.text ?? ""),
           });
         } else {
-          existing.languageId = String(textDocument?.languageId ?? existing.languageId);
+          existing.languageId = languageId;
           existing.version = Number(textDocument?.version ?? existing.version);
           existing.text = String(textDocument?.text ?? existing.text);
           outgoing = withDocumentUri(message, existing.uri);
         }
-      } else if (message.method === "textDocument/didChange" && key !== undefined) {
-        if (existing !== undefined) {
-          existing.version = Number(textDocument?.version ?? existing.version);
-          const changes = (params?.contentChanges ?? []) as Parameters<typeof applyContentChanges>[1];
-          existing.text = applyContentChanges(existing.text, changes);
-          outgoing = withDocumentUri(message, existing.uri);
+      } else if (message.method === "textDocument/didChange") {
+        if (existing === undefined) return;
+        existing.version = Number(textDocument?.version ?? existing.version);
+        const changes = (params?.contentChanges ?? []) as Parameters<typeof applyContentChanges>[1];
+        existing.text = applyContentChanges(existing.text, changes);
+        outgoing = withDocumentUri(message, existing.uri);
+      } else if (message.method === "textDocument/didClose") {
+        if (existing === undefined) return;
+        outgoing = withDocumentUri(message, existing.uri);
+        state.docs.delete(documentKey);
+      } else if (existing === undefined) {
+        // Monaco can ask before its synchronizer opens a model. Answer locally
+        // instead of letting the server reject an unopened document. Pull
+        // diagnostics expect a report object, not null.
+        if (message.id !== undefined) {
+          const result = message.method === "textDocument/diagnostic"
+            ? { kind: "full", items: [] }
+            : null;
+          this.queue(state, { jsonrpc: "2.0", id: message.id, result });
         }
-      } else if (message.method === "textDocument/didClose" && key !== undefined) {
-        const closed = state.docs.get(key);
-        if (closed !== undefined) {
-          outgoing = withDocumentUri(message, closed.uri);
-          state.docs.delete(key);
-        }
-      } else if (existing !== undefined) {
+        return;
+      } else {
         outgoing = withDocumentUri(message, existing.uri);
       }
     }
@@ -275,7 +338,7 @@ export class LspManager {
     generation: number,
     signal: AbortSignal,
   ): Promise<PollAnswer> {
-    const state = this.server(key, root);
+    const state = this.server(key, canonicalRoot(root));
     state.lastUsed = Date.now();
     if (state.generation !== generation) {
       return { generation: state.generation, cursor: state.seq, messages: state.queue };
@@ -361,7 +424,7 @@ export class LspManager {
 
   private async startNow(state: ServerState): Promise<void> {
     if (state.child !== undefined) this.stop(state);
-    const child = spawn(process.execPath, [languageServerCli(), "--stdio"], {
+    const child = spawn(process.execPath, [languageServerCli(state.key), "--stdio"], {
       cwd: state.root,
       stdio: ["pipe", "pipe", "pipe"],
       env: { ...process.env, NO_COLOR: "1" },
@@ -373,7 +436,11 @@ export class LspManager {
     child.stderr.on("data", (chunk: Buffer) => {
       state.stderr = (state.stderr + chunk.toString("utf8")).slice(-8192);
     });
-    child.on("exit", () => { this.onExit(state); });
+    child.stdin.on("error", () => undefined);
+    child.on("error", (error) => {
+      state.stderr = (state.stderr + "\n" + error.message).slice(-8192);
+    });
+    child.on("exit", () => { this.onExit(state, child); });
     const params = state.initializeParams ?? {};
     const rootUri = pathToFileURL(state.root).href;
     const requestId = state.nextId++;
@@ -474,8 +541,12 @@ export class LspManager {
       return;
     }
     if (message.method === "textDocument/publishDiagnostics") {
-      const uri = (message.params as { textDocument?: { uri?: unknown } } | undefined)?.textDocument?.uri;
+      const params = message.params as { readonly uri?: unknown } | undefined;
+      const uri = params?.uri;
       if (!uriInside(state.root, uri)) return;
+      const canonical = typeof uri === "string" ? canonicalUri(uri) : uri;
+      this.queue(state, canonical === uri ? message : { ...message, params: { ...params, uri: canonical } });
+      return;
     }
     this.queue(state, message);
   }
@@ -512,9 +583,13 @@ export class LspManager {
     this.write(state, { jsonrpc: "2.0", id: message.id, result });
   }
 
-  private onExit(state: ServerState): void {
+  private onExit(state: ServerState, child: ChildProcessWithoutNullStreams): void {
+    // An intentional stop clears state.child before the process exits; a stale
+    // exit from a replaced server must never clear the current one.
+    if (state.child !== child) return;
     state.child = undefined;
     state.initialized = false;
+    const detail = state.stderr.trim().split("\n").slice(-3).join(" ").trim();
     for (const pending of state.pending.values()) {
       pending.reject(new Error(`Language server exited. ${state.stderr.slice(-2000)}`));
     }
@@ -522,7 +597,11 @@ export class LspManager {
     state.queue = [];
     state.seq = 0;
     state.generation += 1;
-    this.notify(state);
+    this.queue(state, {
+      jsonrpc: "2.0",
+      method: "window/showMessage",
+      params: { type: 1, message: detail === "" ? "The language server stopped unexpectedly." : `The language server stopped: ${detail}` },
+    });
   }
 
   private stop(state: ServerState): void {

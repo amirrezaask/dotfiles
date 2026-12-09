@@ -1,9 +1,23 @@
 /** Browser half: the right-Sidebar file browser and Monaco editor. */
 import type { ComponentType, ReactNode } from "react";
 import type * as Monaco from "monaco-editor";
-import { hostRequest, HostError } from "./client/api.ts";
-import { activateSession, disposeLsp, ensureLsp } from "./client/lsp.ts";
+import { hostRequest } from "./client/api.ts";
+import {
+  activateSession,
+  claimPrefetched,
+  disposeLsp,
+  ensureLsp,
+} from "./client/lsp.ts";
+import { lspStatusOf, subscribeLspStatus } from "./client/lsp-status.ts";
 import { setupMonaco, codeFontFamily, codeFontSize } from "./client/monaco.ts";
+import {
+  openLocation,
+  positionOf,
+  registerEditor,
+  revealInEditor,
+  setNavigation,
+  takePendingReveal,
+} from "./client/navigation.ts";
 import {
   EDITOR_PATTERNS,
   displayName,
@@ -12,6 +26,7 @@ import {
   languageFor,
   parseFileAddress,
   relativeTo,
+  serverLabel,
 } from "./client/paths.ts";
 import { join } from "./client/posix.ts";
 import { forgetStatus, setStatus, statusOf, subscribeStatus } from "./client/state.ts";
@@ -110,6 +125,26 @@ interface ModelRecord {
   readonly model: Monaco.editor.ITextModel;
   savedContent: string;
   mtimeMs: number | undefined;
+}
+
+type ProblemSeverity = "error" | "warning" | "info" | "hint";
+
+interface Problem {
+  readonly id: string;
+  readonly severity: ProblemSeverity;
+  readonly message: string;
+  readonly line: number;
+  readonly column: number;
+}
+
+const PROBLEM_ORDER: Readonly<Record<ProblemSeverity, number>> = { error: 0, warning: 1, info: 2, hint: 3 };
+
+/** Map Monaco's marker severities onto the four labels the panel shows. */
+function problemSeverity(severity: number): ProblemSeverity {
+  if (severity >= 8) return "error";
+  if (severity >= 4) return "warning";
+  if (severity >= 2) return "info";
+  return "hint";
 }
 
 interface ClientContext {
@@ -214,6 +249,10 @@ window.__ModuleLoader__.load({
       worktree: "M3 4h14v12H3z M8 4v12 M11 8l3 2-3 2",
       eye: "M2 9s2.5-4 8-4 8 4 8 4-2.5 4-8 4-8-4-8-4z M9 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
       error: "M9 2 17 16H1z M9 7v4 M9 13v.5",
+      warning: "M9 2.5 16.5 15.5H1.5z M9 7v4 M9 12.5v.5",
+      info: "M9 2.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13z M9 8v4 M9 5.5v.5",
+      check: "M9 2.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13z M6.2 9.2l1.9 1.9 3.9-4",
+      format: "M2.5 4.5h13 M2.5 8h8 M2.5 11.5h13 M2.5 15h6",
     };
 
     function Icon({ name, size = 14 }: { readonly name: keyof typeof icons | string; readonly size?: number }): ReactNode {
@@ -474,12 +513,19 @@ window.__ModuleLoader__.load({
       const [phase, setPhase] = useState<"loading" | "ready" | "error" | "outside">("loading");
       const [message, setMessage] = useState<string | undefined>(undefined);
       const [position, setPosition] = useState({ line: 1, column: 1 });
-      const [server, setServer] = useState<string | undefined>(undefined);
+      const [problems, setProblems] = useState<readonly Problem[]>([]);
+      const [problemsOpen, setProblemsOpen] = useState(false);
       const containerRef = useRef<HTMLDivElement | null>(null);
+      const problemsRef = useRef<HTMLDivElement | null>(null);
       const editorRef = useRef<Monaco.editor.IStandaloneCodeEditor | null>(null);
       const modelRef = useRef<Monaco.editor.ITextModel | null>(null);
       const savedRef = useRef<{ content: string; mtimeMs: number | undefined }>({ content: "", mtimeMs: undefined });
+      const openResourceRef = useRef(tab.actions.openResource);
+      openResourceRef.current = tab.actions.openResource;
       const status = useEditorStatus(address);
+      const language = parsed === undefined ? undefined : languageFor(parsed.path);
+      const server = language?.server;
+      const lsp = useSyncExternalStore(subscribeLspStatus, () => lspStatusOf(server ?? ""));
 
       const save = useCallback(async () => {
         const model = modelRef.current;
@@ -550,9 +596,8 @@ window.__ModuleLoader__.load({
             return;
           }
           activateSession(props.sessionId, root);
-          const language = languageFor(parsed.path);
-          setServer(language.server);
-          if (language.server !== undefined) ensureLsp(language.server);
+          const loaded = languageFor(parsed.path);
+          if (loaded.server !== undefined) ensureLsp(loaded.server);
           try {
             const file = await hostRequest<ReadResult>({ op: "read", sessionId: props.sessionId, path: parsed.path }, controller.signal);
             if (cancelled) return;
@@ -560,7 +605,7 @@ window.__ModuleLoader__.load({
             const uri = monaco.Uri.file(file.path);
             let model = monaco.editor.getModel(uri);
             if (model === null) {
-              model = monaco.editor.createModel(file.content, language.id, uri);
+              model = monaco.editor.createModel(file.content, loaded.id, uri);
               savedRef.current = { content: file.content, mtimeMs: file.mtimeMs };
             } else {
               const record = models.get(address);
@@ -571,6 +616,7 @@ window.__ModuleLoader__.load({
                 savedRef.current = { content: record.savedContent, mtimeMs: record.mtimeMs };
               }
             }
+            claimPrefetched(model);
             models.set(address, {
               model,
               savedContent: savedRef.current.content,
@@ -593,6 +639,62 @@ window.__ModuleLoader__.load({
         return () => { cancelled = true; controller.abort(); };
       }, [address, parsed?.path, props.sessionId, root]);
 
+      const format = useCallback(() => {
+        const editor = editorRef.current;
+        if (editor === null) return;
+        void editor.getAction("editor.action.formatDocument")?.run();
+      }, []);
+
+      const revealProblem = useCallback((problem: Problem) => {
+        const editor = editorRef.current;
+        if (editor !== null) revealInEditor(editor, { lineNumber: problem.line, column: problem.column });
+        setProblemsOpen(false);
+      }, []);
+
+      useEffect(() => {
+        const model = modelRef.current;
+        if (phase !== "ready" || model === null) {
+          setProblems([]);
+          return;
+        }
+        const monaco = monacoRuntime();
+        const read = (): void => {
+          const markers = monaco.editor.getModelMarkers({ resource: model.uri });
+          const next: Problem[] = markers.map((marker) => ({
+            id: [marker.owner, marker.startLineNumber, marker.startColumn, marker.message].join(":"),
+            severity: problemSeverity(marker.severity),
+            message: marker.message,
+            line: marker.startLineNumber,
+            column: marker.startColumn,
+          }));
+          next.sort((left, right) => PROBLEM_ORDER[left.severity] - PROBLEM_ORDER[right.severity]
+            || left.line - right.line || left.column - right.column);
+          setProblems(next);
+        };
+        read();
+        const subscription = monaco.editor.onDidChangeMarkers(() => { read(); });
+        return () => subscription.dispose();
+      }, [address, phase]);
+
+      useEffect(() => { setProblemsOpen(false); }, [address]);
+
+      useEffect(() => {
+        if (!problemsOpen) return;
+        const close = (event: KeyboardEvent): void => {
+          if (event.key === "Escape") setProblemsOpen(false);
+        };
+        const outside = (event: PointerEvent): void => {
+          if (problemsRef.current !== null && event.target instanceof Node && problemsRef.current.contains(event.target)) return;
+          setProblemsOpen(false);
+        };
+        document.addEventListener("keydown", close);
+        document.addEventListener("pointerdown", outside);
+        return () => {
+          document.removeEventListener("keydown", close);
+          document.removeEventListener("pointerdown", outside);
+        };
+      }, [problemsOpen]);
+
       useEffect(() => {
         if (phase !== "ready" || containerRef.current === null || modelRef.current === null) return;
         const monaco = monacoRuntime();
@@ -606,20 +708,49 @@ window.__ModuleLoader__.load({
           scrollBeyondLastLine: false,
           wordWrap: "off",
           lineNumbers: "on",
+          lineNumbersMinChars: 3,
+          glyphMargin: false,
+          folding: true,
+          showFoldingControls: "mouseover",
           renderWhitespace: "selection",
+          renderLineHighlight: "line",
+          renderValidationDecorations: "on",
           tabSize: 2,
-          padding: { top: 8, bottom: 8 },
+          insertSpaces: true,
+          padding: { top: 10, bottom: 10 },
           smoothScrolling: true,
           cursorBlinking: "smooth",
           cursorSmoothCaretAnimation: "on",
           bracketPairColorization: { enabled: true },
-          guides: { bracketPairs: true, indentation: true },
-          scrollbar: { verticalScrollbarSize: 8, horizontalScrollbarSize: 8 },
+          guides: { bracketPairs: true, indentation: true, highlightActiveIndentation: true },
+          scrollbar: {
+            verticalScrollbarSize: 8,
+            horizontalScrollbarSize: 8,
+            useShadows: false,
+            alwaysConsumeMouseWheel: false,
+          },
+          fixedOverflowWidgets: true,
+          overviewRulerLanes: 2,
+          overviewRulerBorder: false,
+          hideCursorInOverviewRuler: true,
+          "semanticHighlighting.enabled": true,
         });
         editorRef.current = editor;
+        const navigation = {
+          sessionId: props.sessionId,
+          openResource: (target: string, options?: Parameters<TabActions["openResource"]>[1]) =>
+            openResourceRef.current(target, options),
+        };
+        const clearNavigation = setNavigation(navigation);
+        const unregister = registerEditor(address, editor);
+        const focus = editor.onDidFocusEditorWidget(() => { setNavigation(navigation); });
+        const cursor = editor.getPosition();
+        setPosition({ line: cursor?.lineNumber ?? 1, column: cursor?.column ?? 1 });
         editor.onDidChangeCursorPosition((event) => {
           setPosition({ line: event.position.lineNumber, column: event.position.column });
         });
+        const pendingReveal = takePendingReveal(address);
+        if (pendingReveal !== undefined) revealInEditor(editor, pendingReveal);
         const change = editor.onDidChangeModelContent(() => {
           const model = modelRef.current;
           if (model === null) return;
@@ -627,6 +758,9 @@ window.__ModuleLoader__.load({
         });
         editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, () => { void save(); });
         return () => {
+          focus.dispose();
+          unregister();
+          clearNavigation();
           change.dispose();
           editor.dispose();
           editorRef.current = null;
@@ -639,9 +773,20 @@ window.__ModuleLoader__.load({
             forgetStatus(address);
           }
         };
-      }, [address, phase, save]);
+      }, [address, phase, props.sessionId, save]);
 
-      const language = parsed === undefined ? undefined : languageFor(parsed.path);
+      const errorCount = problems.filter((problem) => problem.severity === "error").length;
+      const warningCount = problems.filter((problem) => problem.severity === "warning").length;
+      const problemLabel = problems.length === 0
+        ? "No problems"
+        : `${String(errorCount)} ${errorCount === 1 ? "error" : "errors"}, ${String(warningCount)} ${warningCount === 1 ? "warning" : "warnings"}`;
+      const serverTitle = server === undefined
+        ? "No language server for this file"
+        : lsp.message ?? (lsp.phase === "starting"
+          ? `Starting ${serverLabel(server)} language server…`
+          : lsp.phase === "ready"
+            ? `${serverLabel(server)} language server ready`
+            : `${serverLabel(server)} language server`);
       const relative = parsed === undefined || root === undefined ? "" : relativeTo(root, parsed.path);
 
       return (
@@ -661,16 +806,28 @@ window.__ModuleLoader__.load({
                 >
                   <Icon name="save" />
                 </button>
+                <button
+                  type="button"
+                  className="ase-tool"
+                  aria-label="Format document"
+                  title="Format document (⇧⌥F)"
+                  disabled={phase !== "ready" || language === undefined || language.id === "plaintext"}
+                  onClick={format}
+                >
+                  <Icon name="format" />
+                </button>
                 <button type="button" className="ase-tool" aria-label="Reload" title="Reload from disk" onClick={() => { void reload(); }}>
                   <Icon name="reload" />
                 </button>
               </div>
             </div>
-            <div className="ase-header-row">
-              <span className="ase-path" title={parsed?.path}>{relative}</span>
-              {worktree?.branch ? <span className="ase-badge" data-tone="branch"><Icon name="branch" size={11} />{worktree.branch}</span> : null}
-              {worktree?.isWorktree ? <span className="ase-badge">worktree</span> : null}
-            </div>
+            {relative.includes("/") || worktree?.branch || worktree?.isWorktree ? (
+              <div className="ase-header-row">
+                {relative.includes("/") ? <span className="ase-path" title={parsed?.path}>{relative}</span> : null}
+                {worktree?.branch ? <span className="ase-badge" data-tone="branch"><Icon name="branch" size={11} />{worktree.branch}</span> : null}
+                {worktree?.isWorktree ? <span className="ase-badge">worktree</span> : null}
+              </div>
+            ) : null}
           </div>
           {status.error !== undefined ? <div className="ase-error">{status.error}</div> : null}
           {phase === "error" || phase === "outside" ? (
@@ -679,11 +836,57 @@ window.__ModuleLoader__.load({
             <div className="ase-editor-body" ref={containerRef} data-editor-body />
           )}
           <div className="ase-status">
-            {phase === "ready" ? <span>Ln {position.line}, Col {position.column}</span> : <span>{phase === "loading" ? "Loading…" : "Unavailable"}</span>}
-            {language !== undefined ? <span>{language.id}</span> : null}
-            {server !== undefined ? <span title="TypeScript language server">LSP</span> : null}
-            {status.saving ? <span className="ase-saving">Saving…</span> : null}
+            {phase === "ready"
+              ? <span title="Cursor position">{position.line}:{position.column}</span>
+              : <span>{phase === "loading" ? "Loading…" : "Unavailable"}</span>}
+            {server !== undefined ? (
+              <span className="ase-lsp" data-state={lsp.phase} title={serverTitle}>
+                <span className="ase-lsp-dot" />
+                <span>{serverLabel(server)}</span>
+              </span>
+            ) : language !== undefined ? <span>{language.id}</span> : null}
+            <div className="ase-problems-anchor" ref={problemsRef}>
+              <button
+                type="button"
+                className="ase-status-button"
+                data-tone={errorCount > 0 ? "error" : warningCount > 0 ? "warning" : undefined}
+                aria-label={problemLabel}
+                aria-expanded={problemsOpen}
+                title={problemLabel}
+                onClick={() => { setProblemsOpen((value) => !value); }}
+              >
+                <Icon name={problems.length === 0 ? "check" : errorCount > 0 ? "error" : "warning"} size={12} />
+                {problems.length > 0 ? <span>{problems.length}</span> : null}
+              </button>
+              {problemsOpen ? (
+                <div className="ase-problems" role="dialog" aria-label="Problems">
+                  {problems.length === 0 ? (
+                    <div className="ase-problems-empty">No problems in this file.</div>
+                  ) : problems.map((problem) => (
+                    <button
+                      key={problem.id}
+                      type="button"
+                      className="ase-problem"
+                      data-severity={problem.severity}
+                      onClick={() => { revealProblem(problem); }}
+                    >
+                      <span className="ase-problem-severity">
+                        <Icon
+                          name={problem.severity === "error" ? "error" : problem.severity === "warning" ? "warning" : "info"}
+                          size={12}
+                        />
+                      </span>
+                      <span className="ase-problem-copy">
+                        <span className="ase-problem-message">{problem.message}</span>
+                        <span className="ase-problem-location">Ln {problem.line}, Col {problem.column}</span>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+            </div>
             <span className="ase-status-spacer" />
+            {status.saving ? <span className="ase-saving">Saving…</span> : null}
             {worktree?.root ? <span title={worktree.root}>{displayName(worktree.root)}</span> : null}
           </div>
         </div>
@@ -719,7 +922,14 @@ window.__ModuleLoader__.load({
       inject: ["slots", "sidebarRightTabs", "sidebarRight", "sessions", "remote", "remote.workspaceFiles"],
       apply(ctx: ClientContext): void {
         runtime.remote = ctx.remote.workspaceFiles;
-        monacoRuntime();
+        const monaco = monacoRuntime();
+        ctx.effect(() => {
+          const opener = monaco.editor.registerEditorOpener({
+            openCodeEditor: (_source, resource, selectionOrPosition) =>
+              openLocation(resource, positionOf(selectionOrPosition)),
+          });
+          return () => { opener.dispose(); };
+        }, "amirreza-sidebar-editor: editor opener");
         ctx.effect(() => ctx.sidebarRightTabs.register(filesDefinition), "amirreza-sidebar-editor: files type");
         ctx.effect(() => ctx.sidebarRightTabs.register(editorDefinition), "amirreza-sidebar-editor: editor type");
         ctx.effect(() => ctx.slots.inject("sidebar.right.pane.tab", () => ctx.slots.register({

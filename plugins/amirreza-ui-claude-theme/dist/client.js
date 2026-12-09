@@ -9,6 +9,10 @@
  * Fonts: Claude ships Anthropic Sans/Serif, which are proprietary. They are
  * named first here and used when installed locally; otherwise the stack falls
  * back to the system sans and Georgia. No font bytes are committed.
+ *
+ * The right-sidebar editor reads --claude-editor-* below. Its syntax palette is
+ * measured from the same app's claude-chat-light and claude-chat-dark code
+ * themes; docs/sidebar-editor.md records the mapping and the LSP design.
  */
 
 html:root {
@@ -189,6 +193,40 @@ html body {
   --dsw-alias-scrollbar-hover-l2: #d1cfc5;
   --dsw-alias-switch-thumb: #ffffff;
 
+  /* Code editor: Claude's chat code-block surface with the syntax palette
+     measured from the installed app's claude-chat-light theme. */
+  --claude-editor-bg: #f5f4ed;
+  --claude-editor-fg: #141413;
+  --claude-editor-gutter: #6e7687;
+  --claude-editor-gutter-active: #3d3d3a;
+  --claude-editor-line: #1a1a1a0a;
+  --claude-editor-selection: #14141324;
+  --claude-editor-selection-inactive: #14141312;
+  --claude-editor-selection-highlight: #14141317;
+  --claude-editor-widget-bg: #ffffff;
+  --claude-editor-widget-fg: #141413;
+  --claude-editor-widget-border: #1414131f;
+  --claude-editor-widget-row: #f0eee6;
+  --claude-editor-guide: #14141314;
+  --claude-editor-guide-active: #1414132e;
+  --claude-editor-bracket-1: #945d00;
+  --claude-editor-bracket-2: #ad3d66;
+  --claude-editor-bracket-3: #0e6e53;
+  --claude-editor-find: #ffd5008c;
+  --claude-editor-find-fg: #000000;
+  --claude-editor-find-other: #ffd50040;
+  --claude-editor-syntax-punctuation: #2b303b;
+  --claude-editor-syntax-comment: #6e7687;
+  --claude-editor-syntax-keyword: #8100c2;
+  --claude-editor-syntax-string: #008000;
+  --claude-editor-syntax-regex: #078307;
+  --claude-editor-syntax-number: #008080;
+  --claude-editor-syntax-property: #b80a18;
+  --claude-editor-syntax-attribute: #bd0f1e;
+  --claude-editor-syntax-function: #0051c2;
+  --claude-editor-syntax-variable: #b34a00;
+  --claude-editor-syntax-parameter: #b84f05;
+  --claude-editor-syntax-type: #b34a00;
 }
 
 html body[data-ds-dark-theme] {
@@ -330,6 +368,40 @@ html body[data-ds-dark-theme] {
   --dsw-alias-switch-thumb: #faf9f5;
 
   --dsw-focus-ring-color: #6aabf1;
+
+  /* Code editor: warm dark code surface and claude-chat-dark syntax. */
+  --claude-editor-bg: #1f1e1d;
+  --claude-editor-fg: #faf9f5;
+  --claude-editor-gutter: #818898;
+  --claude-editor-gutter-active: #c2c0b6;
+  --claude-editor-line: #ffffff0d;
+  --claude-editor-selection: #faf9f52e;
+  --claude-editor-selection-inactive: #faf9f517;
+  --claude-editor-selection-highlight: #faf9f51f;
+  --claude-editor-widget-bg: #30302e;
+  --claude-editor-widget-fg: #faf9f5;
+  --claude-editor-widget-border: #faf9f51a;
+  --claude-editor-widget-row: #3d3d3a;
+  --claude-editor-guide: #faf9f514;
+  --claude-editor-guide-active: #faf9f533;
+  --claude-editor-bracket-1: #ffd014;
+  --claude-editor-bracket-2: #f3c0d3;
+  --claude-editor-bracket-3: #3bbd8c;
+  --claude-editor-find: #ffd5002e;
+  --claude-editor-find-fg: #faf9f5;
+  --claude-editor-find-other: #ffd5001f;
+  --claude-editor-syntax-punctuation: #d3d7de;
+  --claude-editor-syntax-comment: #818898;
+  --claude-editor-syntax-keyword: #cc7bf4;
+  --claude-editor-syntax-string: #9be963;
+  --claude-editor-syntax-regex: #96e35f;
+  --claude-editor-syntax-number: #5eeded;
+  --claude-editor-syntax-property: #f47b85;
+  --claude-editor-syntax-attribute: #f0757f;
+  --claude-editor-syntax-function: #70b8ff;
+  --claude-editor-syntax-variable: #fbad60;
+  --claude-editor-syntax-parameter: #f7ab5f;
+  --claude-editor-syntax-type: #fbad60;
 }
 
 /* The compiled shell repeats its elevation formulas on \`body *\`, so a value on
@@ -590,5 +662,391 @@ html body ::selection {
 
 html body[data-ds-dark-theme] ::selection {
   background: rgb(250 249 245 / 22%);
+}
+
+
+/* ---------------------------------------------------------------------------
+   Right-sidebar editor
+
+   The editor plugin owns structure and behaviour; this sheet owns the Claude
+   design language. The plugin reads the --claude-editor-* tokens above to build
+   Monaco's theme, so syntax, gutter, widgets and chrome stay one palette.
+   --------------------------------------------------------------------------- */
+
+html body .ase-page,
+html body .ase-editor {
+  background: var(--claude-editor-bg);
+  color: var(--dsw-alias-label-primary);
+}
+
+html body .ase-header {
+  gap: 5px;
+  padding: 9px 10px 8px;
+  border-bottom: 1px solid var(--dsw-alias-border-l1);
+}
+
+html body .ase-header-row {
+  gap: 6px;
+}
+
+html body .ase-worktree-name {
+  font-size: 13px;
+  font-weight: 520;
+  line-height: 18px;
+  letter-spacing: 0;
+}
+
+html body .ase-badge {
+  height: 18px;
+  padding: 0 6px;
+  border-color: var(--dsw-alias-border-l1);
+  border-radius: 6px;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0;
+}
+
+html body .ase-badge[data-tone="branch"] {
+  border-color: var(--dsw-alias-border-l2);
+  color: var(--dsw-alias-label-secondary);
+}
+
+html body .ase-path {
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 10.5px;
+  line-height: 15px;
+}
+
+html body .ase-tool {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  color: var(--dsw-alias-label-secondary);
+  transition: background-color 60ms var(--ds-ease-in-out), color 60ms var(--ds-ease-in-out);
+}
+
+html body .ase-tool:hover:not(:disabled) {
+  background: var(--dsw-alias-interactive-bg-hover);
+  color: var(--dsw-alias-label-primary);
+}
+
+html body .ase-tool:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 1.5px var(--dsw-focus-ring-color);
+}
+
+html body .ase-filter {
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--dsw-alias-border-l1);
+  border-radius: 8px;
+  background: var(--dsw-alias-bg-layer-1);
+  color: var(--dsw-alias-label-primary);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+html body .ase-filter::placeholder {
+  color: var(--dsw-alias-label-tertiary);
+}
+
+html body .ase-filter:focus {
+  border-color: var(--dsw-focus-ring-color);
+  box-shadow: 0 0 0 1px var(--dsw-focus-ring-color);
+  outline: none;
+}
+
+html body .ase-tree {
+  padding: 6px 6px 16px;
+}
+
+html body .ase-row {
+  gap: 5px;
+  height: 26px;
+  padding-right: 8px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+html body .ase-row:hover {
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+html body .ase-row[data-current="true"] {
+  background: var(--dsw-alias-interactive-bg-active);
+}
+
+html body .ase-row[data-kind="directory"] .ase-row-name {
+  font-weight: 500;
+}
+
+html body .ase-glyph,
+html body .ase-twisty,
+html body .ase-row[data-kind="directory"] .ase-glyph {
+  color: var(--dsw-alias-label-tertiary);
+}
+
+html body .ase-twisty {
+  width: 14px;
+  height: 14px;
+}
+
+html body .ase-glyph {
+  width: 15px;
+  height: 15px;
+}
+
+html body .ase-message {
+  padding: 10px 12px;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+html body .ase-error {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--dsw-alias-border-l1);
+  color: var(--dsw-alias-state-error-primary);
+  font-size: 11.5px;
+  line-height: 16px;
+}
+
+html body .ase-editor-title-name {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+html body .ase-dirty {
+  width: 5px;
+  height: 5px;
+  background: var(--dsw-alias-label-secondary);
+}
+
+html body .ase-editor-body {
+  background: var(--claude-editor-bg);
+}
+
+html body .ase-status {
+  position: relative;
+  gap: 10px;
+  height: 26px;
+  padding: 0 10px;
+  border-top: 1px solid var(--dsw-alias-border-l1);
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 10.5px;
+  line-height: 16px;
+}
+
+html body .ase-status > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html body .ase-status > span:first-child {
+  flex: none;
+}
+
+html body .ase-status-spacer {
+  margin-left: auto;
+}
+
+html body .ase-saving {
+  color: var(--dsw-alias-label-secondary);
+}
+
+/* Language-server state: a status dot, not a colored badge. */
+html body .ase-lsp {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  color: var(--dsw-alias-label-tertiary);
+  white-space: nowrap;
+}
+
+html body .ase-lsp-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--dsw-alias-label-dimmed);
+}
+
+html body .ase-lsp[data-state="ready"] .ase-lsp-dot {
+  background: var(--dsw-alias-state-success-primary);
+}
+
+html body .ase-lsp[data-state="starting"] .ase-lsp-dot {
+  background: var(--dsw-alias-state-warn-primary);
+  animation: ase-lsp-pulse 1.1s var(--ds-ease-in-out) infinite;
+}
+
+html body .ase-lsp[data-state="error"] .ase-lsp-dot {
+  background: var(--dsw-alias-state-error-primary);
+}
+
+@keyframes ase-lsp-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body .ase-lsp[data-state="starting"] .ase-lsp-dot {
+    animation: none;
+  }
+}
+
+/* Problems: a quiet status-bar count opening Claude's 10px floating panel. */
+html body .ase-problems-anchor {
+  position: static;
+  display: inline-flex;
+  flex: none;
+}
+
+html body .ase-status-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 5px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+html body .ase-status-button:hover {
+  background: var(--dsw-alias-interactive-bg-hover);
+  color: var(--dsw-alias-label-secondary);
+}
+
+html body .ase-status-button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 1.5px var(--dsw-focus-ring-color);
+}
+
+html body .ase-status-button[data-tone="error"] {
+  color: var(--dsw-alias-state-error-primary);
+}
+
+html body .ase-status-button[data-tone="warning"] {
+  color: var(--dsw-alias-state-warn-label);
+}
+
+html body .ase-problems {
+  position: absolute;
+  right: 8px;
+  bottom: calc(100% + 6px);
+  z-index: 40;
+  width: min(360px, calc(100% - 16px));
+  max-height: 300px;
+  overflow: auto;
+  padding: 6px;
+  border: 1px solid var(--claude-editor-widget-border);
+  border-radius: 10px;
+  background: var(--claude-editor-widget-bg);
+  color: var(--claude-editor-widget-fg);
+  box-shadow: var(--dsw-elevation-prominent);
+}
+
+html body .ase-problem {
+  display: flex;
+  gap: 7px;
+  align-items: flex-start;
+  width: 100%;
+  padding: 6px 7px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+html body .ase-problem:hover {
+  background: var(--claude-editor-widget-row);
+}
+
+html body .ase-problem:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 1.5px var(--dsw-focus-ring-color);
+}
+
+html body .ase-problem-severity {
+  display: inline-flex;
+  flex: none;
+  margin-top: 2px;
+}
+
+html body .ase-problem[data-severity="error"] .ase-problem-severity {
+  color: var(--dsw-alias-state-error-primary);
+}
+
+html body .ase-problem[data-severity="warning"] .ase-problem-severity {
+  color: var(--dsw-alias-state-warn-primary);
+}
+
+html body .ase-problem[data-severity="info"] .ase-problem-severity,
+html body .ase-problem[data-severity="hint"] .ase-problem-severity {
+  color: var(--dsw-alias-state-business-primary);
+}
+
+html body .ase-problem-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+html body .ase-problem-message {
+  color: var(--claude-editor-widget-fg);
+  font-size: 12px;
+  line-height: 17px;
+  overflow-wrap: anywhere;
+}
+
+html body .ase-problem-location {
+  color: var(--dsw-alias-label-tertiary);
+  font-family: var(--dsh-font-family-code);
+  font-size: 10.5px;
+  line-height: 15px;
+}
+
+html body .ase-problems-empty {
+  padding: 10px;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+/* Monaco's own floating surfaces should read as Claude panels, not stock. */
+html body .ase-editor .suggest-widget,
+html body .ase-editor .monaco-hover,
+html body .ase-editor .parameter-hints-widget,
+html body .ase-editor .find-widget,
+html body .ase-editor .peekview-widget,
+html body .ase-editor .context-view .monaco-menu {
+  border: 1px solid var(--claude-editor-widget-border);
+  border-radius: 10px;
+  box-shadow: var(--dsw-elevation-prominent);
+}
+
+html body .ase-editor .context-view .monaco-menu {
+  padding: 5px;
+}
+
+html body .ase-editor .context-view .monaco-menu .action-item {
+  border-radius: 6px;
+}
+
+html body .ase-editor .monaco-scrollable-element > .scrollbar > .slider {
+  border-radius: 6px;
 }
 `;window.__ModuleLoader__.load({id:"@local/amirreza-ui-claude-theme",factory(){return{apply(s){s.effect(()=>{let a=document.createElement("style");return a.dataset.claudeTheme="",a.textContent=e,document.head.append(a),()=>a.remove()},"claude theme: stylesheet")}}}});})();

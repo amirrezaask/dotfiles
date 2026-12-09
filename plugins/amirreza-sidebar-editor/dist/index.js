@@ -36,7 +36,7 @@ async function resolveTarget(root, requested) {
     throw new EditorError("file/path-required", "A file path is required.");
   }
   const absolute = isAbsolute(requested) ? resolve(requested) : resolve(root, requested);
-  const canonicalRoot = await realpath(root).catch(() => root);
+  const canonicalRoot2 = await realpath(root).catch(() => root);
   let canonical;
   try {
     canonical = await realpath(absolute);
@@ -47,7 +47,7 @@ async function resolveTarget(root, requested) {
       throw new EditorError("file/not-found", `No such file or directory: ${requested}`, 404);
     }
   }
-  if (!isInside(canonicalRoot, canonical)) {
+  if (!isInside(canonicalRoot2, canonical)) {
     throw new EditorError("file/outside-workspace", `The path is outside this thread's worktree: ${requested}`, 403);
   }
   return canonical;
@@ -221,15 +221,37 @@ function decodeMessages(buffer) {
 }
 
 // src/host/lsp.ts
-var SERVER_KEYS = /* @__PURE__ */ new Set(["typescript"]);
+var SERVER_SPECS = {
+  typescript: {
+    cli: "typescript-language-server/lib/cli.mjs",
+    languages: /* @__PURE__ */ new Set(["typescript", "javascript"])
+  },
+  css: {
+    cli: "vscode-langservers-extracted/bin/vscode-css-language-server",
+    languages: /* @__PURE__ */ new Set(["css", "scss", "less"])
+  },
+  json: {
+    cli: "vscode-langservers-extracted/bin/vscode-json-language-server",
+    languages: /* @__PURE__ */ new Set(["json"])
+  },
+  html: {
+    cli: "vscode-langservers-extracted/bin/vscode-html-language-server",
+    languages: /* @__PURE__ */ new Set(["html"])
+  }
+};
 var QUEUE_LIMIT = 2e3;
 var POLL_WAIT_MS = 2e4;
 var IDLE_MS = 10 * 6e4;
 var require2 = createRequire(import.meta.url);
-var cliPath;
-function languageServerCli() {
-  cliPath ??= require2.resolve("typescript-language-server/lib/cli.mjs");
-  return cliPath;
+var cliPaths = /* @__PURE__ */ new Map();
+function languageServerCli(key) {
+  const cached = cliPaths.get(key);
+  if (cached !== void 0) return cached;
+  const spec = SERVER_SPECS[key];
+  if (spec === void 0) throw new Error(`No language server for "${key}".`);
+  const path = require2.resolve(spec.cli);
+  cliPaths.set(key, path);
+  return path;
 }
 var CASE_INSENSITIVE = process.platform === "darwin" || process.platform === "win32";
 function docKey(uri) {
@@ -246,6 +268,13 @@ function canonicalUri(uri) {
     return pathToFileURL(realpathSync(fileURLToPath(uri))).href;
   } catch {
     return uri;
+  }
+}
+function canonicalRoot(root) {
+  try {
+    return realpathSync(root);
+  } catch {
+    return root;
   }
 }
 function uriInside(root, uri) {
@@ -300,27 +329,36 @@ var LspManager = class {
    * @param message - the raw LSP message from Monaco.
    */
   async send(key, root, message) {
-    if (!SERVER_KEYS.has(key)) throw new Error(`No language server for "${key}".`);
-    const state = this.server(key, root);
+    const spec = SERVER_SPECS[key];
+    if (spec === void 0) throw new Error(`No language server for "${key}".`);
+    const workspace = canonicalRoot(root);
+    const state = this.server(key, workspace);
     state.lastUsed = Date.now();
     if (message.method === "initialize") {
       state.initializeParams = message.params ?? {};
+      if (state.initialized && state.initResult !== void 0) {
+        if (message.id !== void 0) {
+          this.queue(state, { jsonrpc: "2.0", id: message.id, result: state.initResult });
+        }
+        return;
+      }
       state.clientInitialize = { id: message.id };
       await this.start(state);
       return;
     }
     if (message.method === "initialized") return;
     if (message.method === "dsh/workspace") {
-      this.changeRoot(state, root);
+      this.changeRoot(state, workspace);
       return;
     }
     await this.start(state);
-    const params = message.params;
+    const incoming = message.method?.startsWith("textDocument/") === true ? this.normalizeDocumentUri(message) : message;
+    const params = incoming.params;
     const textDocument = params?.textDocument;
     const uri = textDocument?.uri;
-    let outgoing = message;
+    let outgoing = incoming;
     if (message.method?.startsWith("textDocument/") === true) {
-      if (!uriInside(root, uri)) {
+      if (!uriInside(workspace, uri)) {
         if (message.id !== void 0) this.queue(state, {
           jsonrpc: "2.0",
           id: message.id,
@@ -328,40 +366,42 @@ var LspManager = class {
         });
         return;
       }
-      const key2 = typeof uri === "string" ? docKey(uri) : void 0;
-      const existing = key2 === void 0 ? void 0 : state.docs.get(key2);
-      if (message.id !== void 0 && existing === void 0) {
-        this.queue(state, { jsonrpc: "2.0", id: message.id, result: null });
-        return;
-      }
-      if (message.method === "textDocument/didOpen" && typeof uri === "string" && key2 !== void 0) {
+      const documentKey = typeof uri === "string" ? docKey(uri) : void 0;
+      if (documentKey === void 0) return;
+      const existing = state.docs.get(documentKey);
+      if (message.method === "textDocument/didOpen") {
+        const languageId = String(textDocument?.languageId ?? "");
+        if (!spec.languages.has(languageId)) return;
         if (existing === void 0) {
-          state.docs.set(key2, {
-            uri,
-            languageId: String(textDocument?.languageId ?? "typescript"),
+          state.docs.set(documentKey, {
+            uri: typeof uri === "string" ? uri : documentKey,
+            languageId,
             version: Number(textDocument?.version ?? 0),
             text: String(textDocument?.text ?? "")
           });
         } else {
-          existing.languageId = String(textDocument?.languageId ?? existing.languageId);
+          existing.languageId = languageId;
           existing.version = Number(textDocument?.version ?? existing.version);
           existing.text = String(textDocument?.text ?? existing.text);
           outgoing = withDocumentUri(message, existing.uri);
         }
-      } else if (message.method === "textDocument/didChange" && key2 !== void 0) {
-        if (existing !== void 0) {
-          existing.version = Number(textDocument?.version ?? existing.version);
-          const changes = params?.contentChanges ?? [];
-          existing.text = applyContentChanges(existing.text, changes);
-          outgoing = withDocumentUri(message, existing.uri);
+      } else if (message.method === "textDocument/didChange") {
+        if (existing === void 0) return;
+        existing.version = Number(textDocument?.version ?? existing.version);
+        const changes = params?.contentChanges ?? [];
+        existing.text = applyContentChanges(existing.text, changes);
+        outgoing = withDocumentUri(message, existing.uri);
+      } else if (message.method === "textDocument/didClose") {
+        if (existing === void 0) return;
+        outgoing = withDocumentUri(message, existing.uri);
+        state.docs.delete(documentKey);
+      } else if (existing === void 0) {
+        if (message.id !== void 0) {
+          const result = message.method === "textDocument/diagnostic" ? { kind: "full", items: [] } : null;
+          this.queue(state, { jsonrpc: "2.0", id: message.id, result });
         }
-      } else if (message.method === "textDocument/didClose" && key2 !== void 0) {
-        const closed = state.docs.get(key2);
-        if (closed !== void 0) {
-          outgoing = withDocumentUri(message, closed.uri);
-          state.docs.delete(key2);
-        }
-      } else if (existing !== void 0) {
+        return;
+      } else {
         outgoing = withDocumentUri(message, existing.uri);
       }
     }
@@ -399,7 +439,7 @@ var LspManager = class {
    * @param signal - aborted when the browser cancels the poll.
    */
   async poll(key, root, cursor, generation, signal) {
-    const state = this.server(key, root);
+    const state = this.server(key, canonicalRoot(root));
     state.lastUsed = Date.now();
     if (state.generation !== generation) {
       return { generation: state.generation, cursor: state.seq, messages: state.queue };
@@ -482,7 +522,7 @@ var LspManager = class {
   }
   async startNow(state) {
     if (state.child !== void 0) this.stop(state);
-    const child = spawn(process.execPath, [languageServerCli(), "--stdio"], {
+    const child = spawn(process.execPath, [languageServerCli(state.key), "--stdio"], {
       cwd: state.root,
       stdio: ["pipe", "pipe", "pipe"],
       env: { ...process.env, NO_COLOR: "1" }
@@ -496,8 +536,12 @@ var LspManager = class {
     child.stderr.on("data", (chunk) => {
       state.stderr = (state.stderr + chunk.toString("utf8")).slice(-8192);
     });
+    child.stdin.on("error", () => void 0);
+    child.on("error", (error) => {
+      state.stderr = (state.stderr + "\n" + error.message).slice(-8192);
+    });
     child.on("exit", () => {
-      this.onExit(state);
+      this.onExit(state, child);
     });
     const params = state.initializeParams ?? {};
     const rootUri = pathToFileURL(state.root).href;
@@ -598,8 +642,12 @@ var LspManager = class {
       return;
     }
     if (message.method === "textDocument/publishDiagnostics") {
-      const uri = message.params?.textDocument?.uri;
+      const params = message.params;
+      const uri = params?.uri;
       if (!uriInside(state.root, uri)) return;
+      const canonical = typeof uri === "string" ? canonicalUri(uri) : uri;
+      this.queue(state, canonical === uri ? message : { ...message, params: { ...params, uri: canonical } });
+      return;
     }
     this.queue(state, message);
   }
@@ -631,9 +679,11 @@ var LspManager = class {
     }
     this.write(state, { jsonrpc: "2.0", id: message.id, result });
   }
-  onExit(state) {
+  onExit(state, child) {
+    if (state.child !== child) return;
     state.child = void 0;
     state.initialized = false;
+    const detail = state.stderr.trim().split("\n").slice(-3).join(" ").trim();
     for (const pending of state.pending.values()) {
       pending.reject(new Error(`Language server exited. ${state.stderr.slice(-2e3)}`));
     }
@@ -641,7 +691,11 @@ var LspManager = class {
     state.queue = [];
     state.seq = 0;
     state.generation += 1;
-    this.notify(state);
+    this.queue(state, {
+      jsonrpc: "2.0",
+      method: "window/showMessage",
+      params: { type: 1, message: detail === "" ? "The language server stopped unexpectedly." : `The language server stopped: ${detail}` }
+    });
   }
   stop(state) {
     const child = state.child;
