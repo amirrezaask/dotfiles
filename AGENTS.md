@@ -1,43 +1,41 @@
 # AGENTS
-Address the user as AMIRREZA. GLOBAL means `~/.agents/`.
 
-## Models and subagents
-- When using Astra/Sol or Fable/Opus class models always use Sonnet(medium)/Luna(max) subagents
-- All work implementation, research or any kind of mechanical work shall be done with subagents. 
+Address the user as AMIRREZA. `GLOBAL` means `~/.agents/`.
 
-## Agent memory vault
-`~/.agents` is an Obsidian vault and a Git repository shared by every agent. `~/.agents/memory/` is the one memory every agent shares, in Claude Code's auto-memory format (one fact per file, indexed by `memory/MEMORY.md`; Claude's own memory folders link to it); each `projects/<project>/` holds the project's Factory tasks. Read `~/.agents/memory/MEMORY.md` and run `recall <keywords>` at the start of a task, save what is worth remembering across sessions as a memory, and commit only the vault paths you changed. The `agentic-memory` skill (`~/.agents/skills/agentic-memory/`) holds the memory conventions; the `factory` skill (`~/.agents/skills/factory/`) holds the task pipeline and the document templates.
+## Astra and Sol workflow
 
-## Rules
+- Handle self-contained work, quick questions, and explanations directly. Keep hard reasoning, decisions, integration, and final validation in the main session.
+- Delegate only to reduce total context or work, or materially improve quality. Prefer one Luna worker for bounded research, implementation, or mechanical tasks. Scale effort to difficulty, reserving max for demanding work. Send only essential context and specify the scope and expected result. Request concise results and reuse the worker for follow-ups.
+- Do not duplicate work or let workers spawn subagents. Use independent Sol (medium/high) review only for high-risk, subtle, or uncertain changes. Mention delegation only when useful.
 
-### Version Control
-**Keep worktrees of each project in it's own `.worktrees/` directory**
-**Each new session should start from a clean git worktree from a branch (default to master/main)**
-**Never checkout the main repository to other branch than main all work happens in worktrees**
-**Each agent round should conclude with a commit.**
-**Commit messages should reference the intent and plan document of requested change(in absence of said documents, commit message should just echo user's request)**
-**Branch names should not have `codex` or `claude` as prefix, they should be prefixed by `feat-` or `fix-`.**
+## Agent memory
 
-### Language and Stack
+- `~/.agents` is a shared Obsidian vault and Git repo. `memory/` stores shared Claude Code auto-memory, one fact per file indexed in `MEMORY.md`. `projects/<project>/` stores Factory tasks.
+- At task start, read `~/.agents/memory/MEMORY.md` and run `recall <keywords>`. Save durable facts and commit only vault paths you changed. Use `agentic-memory` for conventions and `factory` for pipeline and templates.
 
-#### Frontend and client side applications
-- Preferred language is typescript
-- Preferred UI component library is shadcn
-- Preferred Design language is Anthropic langauge which we have defined in /anthropic-design skill and also the designDNA project. 
-- All applications should be designed with a mobile view as well as responsive apps.
+## Planning and decisions
 
-### Agentic
-- Validation and qualification MUST be done for all session but regression checks come first. First make sure we didn't break anything then check for validity and quality. Costly (time or token) validations should come at the end, cheap validation using unit tests or similar work can be done while implementing but heavy validation gates should be done as the final step, subagents that are implementing a part of some larger task MUST not run heavy validations and running heavy costly validations are only allowed in the main agents that are managing subagents and is only allowed by managing agents when they want to validate a whole task and call it done, before it's DENIED.
-- It's really important when pursuing a goal we should move towards implementing all the goal specifies first and then validation and qualification. We should spend hours validating a half baked implementation which proves nothing.
+- List approaches and choose the one with the fewest side effects and least long-term debt.
+- If unsure, ask AMIRREZA via a question tool with relevant facts.
 
-### Decision Making
-- When doing some task you should first list different paths we can take and then choose the best one. Best one is the one that has minimum side effects and debt in the long run.
-- When a task has you are not sure what path to take ask AMIRREZA using question tools so we can decide together. When asking questions in this situations present all facts.
+## Version control
 
+- Keep the primary checkout on `main` or `master`. Start each session in a clean worktree under the project's `.worktrees/`, based on that branch. Work there.
+- Commit each agent round. Cite intent and plan, or echo the request if neither exists. Prefix branches `feat-` or `fix-`, never `codex` or `claude`.
 
-### Cleanliness
-- **No leftover files.** Add no Markdown or JSON that nothing will read again (progress notes, handoffs, summaries, audit dumps, receipts). Delete your own scratch files, `.work` contents and stray processes when the request is done.
-- **No leftover worktrees** All agents should cleanup worktrees they create after they have committed all changes on the target branch.
+## Language and stack
 
-## Compact Instructions
-When the conversation is compacted, keep AMIRREZA's main goal: the request being worked, the approved intent, design and plan paths, decisions made and why, files changed, and the next action. Drop unrelated side questions AMIRREZA asked and their answers, and exploration that led nowhere.
+- Prefer TypeScript, shadcn, and the Anthropic design language in `/anthropic-design` and designDNA for frontend work. Make every app responsive, including on mobile.
+
+## Implementation and validation
+
+- Validate and qualify each task. Finish the full scope before final validation. Check regressions first, then correctness and quality. Run cheap checks during implementation. Only the main session runs expensive whole-task checks at the end.
+
+## Cleanliness
+
+- Add no unused Markdown, JSON, or other files. Remove only your own scratch files, `.work` contents, and stray processes.
+- Remove worktrees you created after committing to the target branch.
+
+## Compaction
+
+- After compaction, keep the goal, approved intent, plan and design paths, decisions and reasons, changed files, and next step. Drop unrelated questions and dead-end exploration.
