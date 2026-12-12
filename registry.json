@@ -121,6 +121,40 @@
           "target": "@ui/anthropic/tokens.css"
         }
       ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "vice-theme",
+      "type": "registry:theme",
+      "title": "Vice Mobile theme for shadcn",
+      "description": "Flat iFruit-inspired surfaces and app accents for light and dark modes.",
+      "files": [
+        {
+          "path": "registry/vice/tokens.css",
+          "type": "registry:style",
+          "target": "@ui/vice/tokens.css"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "vice",
+      "type": "registry:block",
+      "title": "Vice Mobile starter",
+      "description": "Flat iFruit-inspired surfaces and app accents for light and dark modes.",
+      "files": [
+        {
+          "path": "registry/vice/tokens.css",
+          "type": "registry:style",
+          "target": "@ui/vice/tokens.css"
+        }
+      ],
+      "registryDependencies": [
+        "button",
+        "input",
+        "progress",
+        "switch"
+      ]
     }
   ]
 }
