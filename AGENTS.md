@@ -4,7 +4,7 @@ Address the user as AMIRREZA. `GLOBAL` means `~/.agents/`.
 
 ## Start
 
-- Read `~/.agents/memory/MEMORY.md` and run `recall <keywords>`. Save durable facts using `agentic-memory`. Use `factory` for project tasks. Commit only vault paths you changed.
+- Read `~/.agents/memory/MEMORY.md` and run `recall <keywords>`. Save durable facts using `agentic-memory`. Commit only vault paths you changed.
 - List options. Minimize side effects and long-term debt. If unsure, present the facts and ask AMIRREZA via a question tool.
 
 ## Astra and Sol

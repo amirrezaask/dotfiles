@@ -17,7 +17,7 @@ Git is the backup and the history.
     MEMORY.md                    # index: one line per memory
     <memory-name>.md             # one memory per file
   projects/<project>/            # <project> = main checkout path relative to home, e.g. dev/GameBox
-    TASKS.md  tasks/             # the project's Factory tasks, owned by the factory skill
+    TASKS.md  tasks/             # project task index and documents
   skills/  tools/                # installed by tools, not tracked by the vault
 ```
 
@@ -67,8 +67,7 @@ loaded into every Claude session, so it holds pointers only, never memory conten
 
 At the start of a task, run `recall <keywords>` with the words that name the work
 (feature, area, tool, file). It prints the matching bullets and paragraphs of every
-memory and of the current project's `TASKS.md` (the task index the
-[factory skill](../factory/SKILL.md) generates), best first, each as
+memory and of the current project's `TASKS.md`, best first, each as
 `<file>:<line> › <memory or headings>`; `--all` adds every project's `TASKS.md`. Run it
 from the project's checkout or worktree, or anywhere under its `projects/` folder. Open
 the files it names for the full context.
