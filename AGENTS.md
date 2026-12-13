@@ -7,13 +7,15 @@ Address the user as AMIRREZA. `GLOBAL` means `~/.agents/`.
 - Read `~/.agents/memory/MEMORY.md` and run `recall <keywords>`. Save durable facts using `agentic-memory`. Commit only vault paths you changed.
 - List options. Minimize side effects and long-term debt. If unsure, present the facts and ask AMIRREZA via a question tool.
 
-## Astra and Sol
+## Delegation
 
-Handle self-contained work directly. Keep complex reasoning, decisions, integration and final validation in the main session.
+Handle self-contained work directly. Keep complex reasoning, architecture, decisions, integration and final validation in the main session.
 
-- Delegate only when it saves tokens, reduces work or substantially improves quality. Prefer one Luna worker. Match effort to difficulty, reserving max for demanding tasks.
-- Share only essential context, scope and expected output. Request concise results. Reuse workers for follow-ups. Avoid duplicate work. Workers must not delegate.
-- Reserve independent Sol (medium/high) review for risky, subtle or uncertain changes. Mention delegation only when useful.
+- Default to one worker. Delegate only when it saves tokens, reduces work or substantially improves quality.
+- Explicitly set `model="gpt-6-luna"`, `reasoning_effort="max"` and `fork_turns="none"` for every new worker unless an exception below applies.
+- Share only essential context, relevant paths, constraints, acceptance criteria and expected output. Request concise results. Reuse workers for follow-ups. Avoid duplicate work. Workers must not delegate.
+- Use `model="gpt-6.2-sol"` with `reasoning_effort="high"` when Luna cannot resolve a task or for independent review of risky, subtle or uncertain changes.
+- Reserve Astra workers for exceptional problems that require their capabilities. Briefly justify the exception. Keep `fork_turns="none"` for both Sol and Astra workers.
 
 ## Delivery
 
