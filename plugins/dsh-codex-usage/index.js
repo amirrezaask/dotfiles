@@ -2,6 +2,12 @@ import { readCodexUsage } from './codex.js';
 
 export const inject = ['connection'];
 const endpoint = '/api/local.codex-usage';
+const ttl = {
+  ok: 55_000,
+  'no-limits': 55_000,
+  login: 20_000,
+  unavailable: 15_000,
+};
 
 export function apply(ctx) {
   ctx.effect(() => {
@@ -19,12 +25,14 @@ export function apply(ctx) {
             .catch(() => ({ status: 'unavailable' }))
             .then(value => {
               cached = value;
-              expires = Date.now() + 55_000;
+              expires = Date.now() + (ttl[value.status] ?? ttl.unavailable);
             })
             .finally(() => { pending = undefined; });
           await pending;
         }
-        return Response.json(cached, { headers: { 'cache-control': 'no-store' } });
+        return Response.json(cached ?? { status: 'unavailable' }, {
+          headers: { 'cache-control': 'no-store' },
+        });
       },
     });
     return () => {

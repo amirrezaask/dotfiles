@@ -9,13 +9,15 @@ window.__ModuleLoader__.load({
     };
     const en = {
       name: 'Codex', title: 'Codex subscription usage', loading: 'Checking usage…',
-      login: 'Sign in to Codex with ChatGPT, then wait for the next check', missing: 'Install the Codex CLI to see usage',
+      login: 'Sign in to Codex with ChatGPT (codex login), then wait for the next check',
+      missing: 'Sign in to Codex with ChatGPT (codex login), then wait for the next check',
       unavailable: 'Usage unavailable; retrying automatically', 'no-limits': 'No usage windows reported', stale: 'Last checked {time}; refresh failed',
       remaining: '{window}: {percent} left', reset: 'Resets {time}',
     };
     const zh = {
       name: 'Codex', title: 'Codex 订阅用量', loading: '正在查询用量…',
-      login: '请在 Codex 中使用 ChatGPT 登录', missing: '未找到 Codex CLI',
+      login: '请在 Codex 中使用 ChatGPT 登录（codex login），然后等待下次检查',
+      missing: '请在 Codex 中使用 ChatGPT 登录（codex login），然后等待下次检查',
       unavailable: '暂时无法获取用量，将自动重试', 'no-limits': '未返回用量周期', stale: '上次查询：{time}；刷新失败',
       remaining: '{window}：剩余 {percent}', reset: '{time} 重置',
     };
@@ -45,10 +47,14 @@ window.__ModuleLoader__.load({
           function schedule() {
             if (lifetime.signal.aborted || pending || !listeners.size) return;
             clearTimeout(timer);
-            timer = setTimeout(refresh, Math.max(0, 60_000 - (Date.now() - lastPoll)));
+            const wait = document.hidden ? 60_000 : Math.max(0, 60_000 - (Date.now() - lastPoll));
+            timer = setTimeout(() => {
+              if (document.hidden) schedule();
+              else refresh();
+            }, wait);
           }
           async function refresh() {
-            if (lifetime.signal.aborted || pending || !listeners.size) return;
+            if (lifetime.signal.aborted || pending || !listeners.size || document.hidden) return;
             pending = true;
             let next;
             try {
@@ -64,9 +70,18 @@ window.__ModuleLoader__.load({
             for (const listener of listeners) listener();
             schedule();
           }
+          const onVisibility = () => {
+            if (!lifetime.signal.aborted && !document.hidden) schedule();
+          };
+          document.addEventListener('visibilitychange', onVisibility);
           onVisible = schedule;
           schedule();
-          return () => { onVisible = () => {}; lifetime.abort(); clearTimeout(timer); };
+          return () => {
+            document.removeEventListener('visibilitychange', onVisibility);
+            onVisible = () => {};
+            lifetime.abort();
+            clearTimeout(timer);
+          };
         }, 'Codex usage polling');
         function Badge({ t }) {
           const snapshot = React.useSyncExternalStore(subscribe, () => value);
@@ -93,7 +108,9 @@ window.__ModuleLoader__.load({
           }) : [h('span', { key: 'status' }, t(snapshot.status))];
           if (snapshot.stale) {
             pieces.push(h('span', { key: 'stale' }, interpolate(t('stale'), {
-              time: new Intl.DateTimeFormat(lang, { dateStyle: 'short', timeStyle: 'short' }).format(snapshot.checkedAt),
+              time: new Intl.DateTimeFormat(lang, { dateStyle: 'short', timeStyle: 'short' }).format(
+                Number.isFinite(snapshot.checkedAt) ? snapshot.checkedAt : Date.now(),
+              ),
             })));
           }
           return h('div', {
