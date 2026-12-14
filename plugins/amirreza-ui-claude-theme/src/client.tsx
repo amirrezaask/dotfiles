@@ -167,16 +167,17 @@ window.__ModuleLoader__.load({
         }, "claude theme: stylesheet");
 
         /**
-         * The (+) New Session button in the Sessions header, beside search,
-         * view options and add-workspace. There is no stock slot in that
-         * header and no client API for starting a Session, so the stock
-         * New Session button above the panel list stays mounted (theme.css
-         * hides its row) and this button proxies its click, re-read at click
-         * time: the stock action, keyboard shortcut and access gating stay
-         * stock, and a Session the access snapshot forbids simply has no
-         * stock button to proxy, so this one withdraws with it. The shell
-         * re-renders the header (search, grouping, rail), so a subtree
-         * observer re-seats the button whenever it disappears.
+         * The (+) New Session button in the sidebar's top row, beside the
+         * sidebar toggle, search, view options and add-workspace. There is
+         * no stock slot in the workspace header and no client API for
+         * starting a Session, so the stock New Session button above the
+         * panel list stays mounted (theme.css hides its row) and this button
+         * proxies its click, re-read at click time: the stock action,
+         * keyboard shortcut and access gating stay stock, and a Session the
+         * access snapshot forbids simply has no stock button to proxy, so
+         * this one withdraws with it. The shell re-renders the header
+         * (search, grouping, rail), so a subtree observer re-seats the button
+         * whenever it disappears.
          */
         ctx.effect(() => {
           const className = "claude-new-session";

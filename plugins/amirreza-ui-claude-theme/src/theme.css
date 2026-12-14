@@ -719,6 +719,133 @@ html body [data-slot="sidebar"] [class*="collapsed"] [class*="toggle"] [class*="
   display: inline;
 }
 
+/* Sidebar top row: the Sessions header actions (search, New Session, view
+   options, add workspace) ride in the toggle's row instead of a separate
+   toolbar row, and the list starts directly under them. On macOS the stock
+   top strip is 52px for the traffic lights and centres the toggle at y=25;
+   elsewhere the expanded logo row is compressed to 44px and centres its
+   toggle at y=28. The scroll region is pulled up under that row so the stock
+   section header (label hidden below) fills it, with its bottom margin putting
+   the list 4px under the strip. The Windows caption row keeps its own fixed
+   chrome and is untouched. */
+html:not([data-platform="darwin"]):not([data-windows-titlebar])
+  body
+  [data-slot="sidebar"]
+  > div:not([class*="collapsed"])
+  [class*="logoRow"] {
+  height: 44px;
+  padding: 0 0 0 8px;
+}
+
+html:not([data-platform="darwin"]):not([data-windows-titlebar])
+  body
+  [data-slot="sidebar"]
+  > div:not([class*="collapsed"])
+  [class*="scrollRegion"] {
+  margin-top: -40px;
+}
+
+html[data-platform="darwin"]
+  body
+  [data-slot="sidebar"]
+  > div:not([class*="collapsed"])
+  [class*="scrollRegion"] {
+  margin-top: -45px;
+}
+
+html body
+  [data-slot="sidebar"]
+  [data-sidebar-workspace-header]
+  [class*="sectionLabel"] {
+  display: none;
+}
+
+html:not([data-windows-titlebar])
+  body
+  [data-slot="sidebar"]
+  > div:not([class*="collapsed"])
+  [data-sidebar-workspace-header]:not([data-claude-theme-off]) {
+  box-sizing: border-box;
+  height: 36px;
+  margin: 0 0 8px;
+  padding: 0 44px 0 12px;
+}
+
+html[data-platform="darwin"]
+  body
+  [data-slot="sidebar"]
+  > div:not([class*="collapsed"])
+  [data-sidebar-workspace-header]:not([data-claude-theme-off]) {
+  margin-bottom: 13px;
+}
+
+/* Search expands between the sidebar edge and the toggle. On macOS leave the
+   traffic lights' corner clear; the collapsed icon cluster already sits right
+   of it. Fullscreen moves the stock toggle to the strip's left edge, so the
+   cluster follows it instead. */
+html[data-platform="darwin"]
+  body
+  [data-slot="sidebar"]
+  > div:not([class*="collapsed"])
+  [data-sidebar-workspace-header]:not([data-claude-theme-off]):has([class*="searchExpanded"]) {
+  padding-left: 72px;
+}
+
+html[data-platform="darwin"][data-fullscreen]
+  body
+  [data-slot="sidebar"]
+  > div:not([class*="collapsed"])
+  [data-sidebar-workspace-header]:not([data-claude-theme-off]) {
+  padding-left: 40px;
+  padding-right: 12px;
+}
+
+html[data-platform="darwin"][data-fullscreen]
+  body
+  [data-slot="sidebar"]
+  > div:not([class*="collapsed"])
+  [data-sidebar-workspace-header]
+  [class*="searchSlot"] {
+  margin-left: 0;
+}
+
+html[data-platform="darwin"][data-fullscreen]
+  body
+  [data-slot="sidebar"]
+  > div:not([class*="collapsed"])
+  [data-sidebar-workspace-header]:not([data-claude-theme-off]):has([class*="searchExpanded"]) {
+  padding-left: 40px;
+}
+
+/* The header controls overlap the window-drag top row, so each control takes
+   itself out of the drag region; the rest of the strip stays draggable. */
+html body
+  [data-slot="sidebar"]
+  [data-sidebar-workspace-header]
+  :is(button, input, [class*="search"]) {
+  -webkit-app-region: no-drag;
+}
+
+/* The stock navigation rows above the workspace browser are all hidden by this
+   theme; drop their reserved grid gaps so the pulled-up header is the first
+   row above the list. */
+html:not([data-windows-titlebar])
+  body
+  [data-slot="sidebar"]
+  > div:not([class*="collapsed"])
+  [data-sidebar-scrollport] {
+  grid-template-rows: 0px max-content 0px max-content;
+}
+
+html:not([data-windows-titlebar])
+  body
+  [data-slot="sidebar"]
+  > div:not([class*="collapsed"])
+  [data-sidebar-scrollport]
+  > nav[aria-label] {
+  margin-bottom: 0;
+}
+
 /* The header (+) is the same ghost icon button as its neighbours (search,
    view options, add workspace): 28px, ink at the secondary step, hover wash,
    inset focus ring. The stock cluster cap fits two 28px buttons; widen it

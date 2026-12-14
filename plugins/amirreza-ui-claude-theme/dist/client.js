@@ -719,6 +719,133 @@ html body [data-slot="sidebar"] [class*="collapsed"] [class*="toggle"] [class*="
   display: inline;
 }
 
+/* Sidebar top row: the Sessions header actions (search, New Session, view
+   options, add workspace) ride in the toggle's row instead of a separate
+   toolbar row, and the list starts directly under them. On macOS the stock
+   top strip is 52px for the traffic lights and centres the toggle at y=25;
+   elsewhere the expanded logo row is compressed to 44px and centres its
+   toggle at y=28. The scroll region is pulled up under that row so the stock
+   section header (label hidden below) fills it, with its bottom margin putting
+   the list 4px under the strip. The Windows caption row keeps its own fixed
+   chrome and is untouched. */
+html:not([data-platform="darwin"]):not([data-windows-titlebar])
+  body
+  [data-slot="sidebar"]
+  > div:not([class*="collapsed"])
+  [class*="logoRow"] {
+  height: 44px;
+  padding: 0 0 0 8px;
+}
+
+html:not([data-platform="darwin"]):not([data-windows-titlebar])
+  body
+  [data-slot="sidebar"]
+  > div:not([class*="collapsed"])
+  [class*="scrollRegion"] {
+  margin-top: -40px;
+}
+
+html[data-platform="darwin"]
+  body
+  [data-slot="sidebar"]
+  > div:not([class*="collapsed"])
+  [class*="scrollRegion"] {
+  margin-top: -45px;
+}
+
+html body
+  [data-slot="sidebar"]
+  [data-sidebar-workspace-header]
+  [class*="sectionLabel"] {
+  display: none;
+}
+
+html:not([data-windows-titlebar])
+  body
+  [data-slot="sidebar"]
+  > div:not([class*="collapsed"])
+  [data-sidebar-workspace-header]:not([data-claude-theme-off]) {
+  box-sizing: border-box;
+  height: 36px;
+  margin: 0 0 8px;
+  padding: 0 44px 0 12px;
+}
+
+html[data-platform="darwin"]
+  body
+  [data-slot="sidebar"]
+  > div:not([class*="collapsed"])
+  [data-sidebar-workspace-header]:not([data-claude-theme-off]) {
+  margin-bottom: 13px;
+}
+
+/* Search expands between the sidebar edge and the toggle. On macOS leave the
+   traffic lights' corner clear; the collapsed icon cluster already sits right
+   of it. Fullscreen moves the stock toggle to the strip's left edge, so the
+   cluster follows it instead. */
+html[data-platform="darwin"]
+  body
+  [data-slot="sidebar"]
+  > div:not([class*="collapsed"])
+  [data-sidebar-workspace-header]:not([data-claude-theme-off]):has([class*="searchExpanded"]) {
+  padding-left: 72px;
+}
+
+html[data-platform="darwin"][data-fullscreen]
+  body
+  [data-slot="sidebar"]
+  > div:not([class*="collapsed"])
+  [data-sidebar-workspace-header]:not([data-claude-theme-off]) {
+  padding-left: 40px;
+  padding-right: 12px;
+}
+
+html[data-platform="darwin"][data-fullscreen]
+  body
+  [data-slot="sidebar"]
+  > div:not([class*="collapsed"])
+  [data-sidebar-workspace-header]
+  [class*="searchSlot"] {
+  margin-left: 0;
+}
+
+html[data-platform="darwin"][data-fullscreen]
+  body
+  [data-slot="sidebar"]
+  > div:not([class*="collapsed"])
+  [data-sidebar-workspace-header]:not([data-claude-theme-off]):has([class*="searchExpanded"]) {
+  padding-left: 40px;
+}
+
+/* The header controls overlap the window-drag top row, so each control takes
+   itself out of the drag region; the rest of the strip stays draggable. */
+html body
+  [data-slot="sidebar"]
+  [data-sidebar-workspace-header]
+  :is(button, input, [class*="search"]) {
+  -webkit-app-region: no-drag;
+}
+
+/* The stock navigation rows above the workspace browser are all hidden by this
+   theme; drop their reserved grid gaps so the pulled-up header is the first
+   row above the list. */
+html:not([data-windows-titlebar])
+  body
+  [data-slot="sidebar"]
+  > div:not([class*="collapsed"])
+  [data-sidebar-scrollport] {
+  grid-template-rows: 0px max-content 0px max-content;
+}
+
+html:not([data-windows-titlebar])
+  body
+  [data-slot="sidebar"]
+  > div:not([class*="collapsed"])
+  [data-sidebar-scrollport]
+  > nav[aria-label] {
+  margin-bottom: 0;
+}
+
 /* The header (+) is the same ghost icon button as its neighbours (search,
    view options, add workspace): 28px, ink at the secondary step, hover wash,
    inset focus ring. The stock cluster cap fits two 28px buttons; widen it
@@ -1986,4 +2113,4 @@ html body .ase-editor .context-view .monaco-menu .action-item {
 html body .ase-editor .monaco-scrollable-element > .scrollbar > .slider {
   border-radius: 6px;
 }
-`;var z=e=>e,L=e=>e,R=e=>e.blank;function A(e){if(e!==void 0)return e.split(/[/\\]/u).filter(Boolean).at(-1)}function T(e,o,w){let p=w.items.find(y=>y.sessionIds.includes(e)),u=o.byId[e]?.cwd,h=p?.title??A(u);if(!(h===void 0||h===""))return{name:h,path:p?.path??u}}window.__ModuleLoader__.load({id:"@local/amirreza-ui-claude-theme",factory(e){let o=e("react");function w(){return o.createElement("svg",{width:"12",height:"12",viewBox:"0 0 16 16",fill:"none",stroke:"currentColor",strokeWidth:"1.2",strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":"true"},o.createElement("path",{d:"M2.4 4.9c0-.6.5-1.1 1.1-1.1h2.7l1.3 1.3h4.9c.6 0 1.1.5 1.1 1.1v5.2c0 .6-.5 1.1-1.1 1.1H3.5c-.6 0-1.1-.5-1.1-1.1V4.9Z"}))}function p(s){return function({sessionId:f,useSession:n,useSessions:c,useWorkspaces:r}){let d=n(R),x=c(L),g=r(z),a=T(f,x,g);return d||a===void 0?null:o.createElement("span",{className:`claude-workspace claude-workspace-${s}`,"data-claude-workspace":s,title:a.path},o.createElement(w,null),o.createElement("span",{className:"claude-workspace-text"},a.name))}}function u({sessionId:s,useSessions:t,useWorkspaces:f}){let n=t(L),c=f(z),r=T(s,n,c);return r===void 0?null:o.createElement("span",{className:"claude-workspace claude-workspace-row","data-claude-workspace":"row",title:r.path},o.createElement(w,null),o.createElement("span",{className:"claude-workspace-text"},r.name))}let h=p("header"),y=p("composer");return{inject:["slots"],apply(s){s.effect(()=>{let t=document.createElement("style");return t.dataset.claudeTheme="",t.textContent=S,document.head.append(t),()=>t.remove()},"claude theme: stylesheet"),s.effect(()=>{let t="claude-new-session",f='<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>';function n(a){return a.querySelector('[class*="newSessionRow"] button')}function c(a,m){let i=m.getAttribute("aria-label")??"New session";a.getAttribute("aria-label")!==i&&a.setAttribute("aria-label",i),a.title!==i&&(a.title=i);let l=m.getAttribute("aria-keyshortcuts");l===null?a.removeAttribute("aria-keyshortcuts"):a.getAttribute("aria-keyshortcuts")!==l&&a.setAttribute("aria-keyshortcuts",l)}function r(){let a=document.querySelectorAll('[data-slot="sidebar"] [data-sidebar-workspace-header]');for(let m of a){let i=m.closest('[data-slot="sidebar"]'),l=m.querySelector('[class*="headerActions"]');if(i===null||l===null)continue;let v=n(i),k=l.querySelector(`:scope > .${t}`);if(v===null){k?.remove();continue}if(k!==null){c(k,v);continue}let b=document.createElement("button");b.type="button",b.className=t,b.innerHTML=f,c(b,v),b.addEventListener("click",()=>{n(i)?.click()}),l.prepend(b)}}let d,x=()=>{d===void 0&&(d=window.setTimeout(()=>{d=void 0,r()},200))},g=new MutationObserver(x);return g.observe(document.documentElement,{childList:!0,subtree:!0}),r(),()=>{g.disconnect(),d!==void 0&&window.clearTimeout(d),document.querySelectorAll(`.${t}`).forEach(a=>a.remove())}},"claude theme: sidebar new-session button"),s.slots.inject("conversation.session.header.actions",()=>s.slots.register({name:"conversation.session.header.actions",id:"claude.workspace",order:-10},h)),s.slots.inject("conversation.input.left",()=>s.slots.register({name:"conversation.input.left",id:"claude.workspace",order:0},y)),s.slots.inject("sidebar.session.row.trailing",()=>s.slots.register({name:"sidebar.session.row.trailing",id:"claude.workspace-chip",order:0},u))}}}});})();
+`;var z=e=>e,L=e=>e,C=e=>e.blank;function A(e){if(e!==void 0)return e.split(/[/\\]/u).filter(Boolean).at(-1)}function T(e,o,w){let b=w.items.find(y=>y.sessionIds.includes(e)),u=o.byId[e]?.cwd,h=b?.title??A(u);if(!(h===void 0||h===""))return{name:h,path:b?.path??u}}window.__ModuleLoader__.load({id:"@local/amirreza-ui-claude-theme",factory(e){let o=e("react");function w(){return o.createElement("svg",{width:"12",height:"12",viewBox:"0 0 16 16",fill:"none",stroke:"currentColor",strokeWidth:"1.2",strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":"true"},o.createElement("path",{d:"M2.4 4.9c0-.6.5-1.1 1.1-1.1h2.7l1.3 1.3h4.9c.6 0 1.1.5 1.1 1.1v5.2c0 .6-.5 1.1-1.1 1.1H3.5c-.6 0-1.1-.5-1.1-1.1V4.9Z"}))}function b(t){return function({sessionId:f,useSession:n,useSessions:c,useWorkspaces:r}){let d=n(C),x=c(L),g=r(z),a=T(f,x,g);return d||a===void 0?null:o.createElement("span",{className:`claude-workspace claude-workspace-${t}`,"data-claude-workspace":t,title:a.path},o.createElement(w,null),o.createElement("span",{className:"claude-workspace-text"},a.name))}}function u({sessionId:t,useSessions:s,useWorkspaces:f}){let n=s(L),c=f(z),r=T(t,n,c);return r===void 0?null:o.createElement("span",{className:"claude-workspace claude-workspace-row","data-claude-workspace":"row",title:r.path},o.createElement(w,null),o.createElement("span",{className:"claude-workspace-text"},r.name))}let h=b("header"),y=b("composer");return{inject:["slots"],apply(t){t.effect(()=>{let s=document.createElement("style");return s.dataset.claudeTheme="",s.textContent=S,document.head.append(s),()=>s.remove()},"claude theme: stylesheet"),t.effect(()=>{let s="claude-new-session",f='<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>';function n(a){return a.querySelector('[class*="newSessionRow"] button')}function c(a,m){let i=m.getAttribute("aria-label")??"New session";a.getAttribute("aria-label")!==i&&a.setAttribute("aria-label",i),a.title!==i&&(a.title=i);let l=m.getAttribute("aria-keyshortcuts");l===null?a.removeAttribute("aria-keyshortcuts"):a.getAttribute("aria-keyshortcuts")!==l&&a.setAttribute("aria-keyshortcuts",l)}function r(){let a=document.querySelectorAll('[data-slot="sidebar"] [data-sidebar-workspace-header]');for(let m of a){let i=m.closest('[data-slot="sidebar"]'),l=m.querySelector('[class*="headerActions"]');if(i===null||l===null)continue;let v=n(i),k=l.querySelector(`:scope > .${s}`);if(v===null){k?.remove();continue}if(k!==null){c(k,v);continue}let p=document.createElement("button");p.type="button",p.className=s,p.innerHTML=f,c(p,v),p.addEventListener("click",()=>{n(i)?.click()}),l.prepend(p)}}let d,x=()=>{d===void 0&&(d=window.setTimeout(()=>{d=void 0,r()},200))},g=new MutationObserver(x);return g.observe(document.documentElement,{childList:!0,subtree:!0}),r(),()=>{g.disconnect(),d!==void 0&&window.clearTimeout(d),document.querySelectorAll(`.${s}`).forEach(a=>a.remove())}},"claude theme: sidebar new-session button"),t.slots.inject("conversation.session.header.actions",()=>t.slots.register({name:"conversation.session.header.actions",id:"claude.workspace",order:-10},h)),t.slots.inject("conversation.input.left",()=>t.slots.register({name:"conversation.input.left",id:"claude.workspace",order:0},y)),t.slots.inject("sidebar.session.row.trailing",()=>t.slots.register({name:"sidebar.session.row.trailing",id:"claude.workspace-chip",order:0},u))}}}});})();
