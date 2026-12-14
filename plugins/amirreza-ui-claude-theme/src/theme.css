@@ -767,8 +767,20 @@ html:not([data-windows-titlebar])
   [data-sidebar-workspace-header]:not([data-claude-theme-off]) {
   box-sizing: border-box;
   height: 36px;
-  margin: 0 0 8px;
-  padding: 0 44px 0 12px;
+  /* Stop the box before the toggle's seat so it never overlays the toggle. */
+  margin: 0 32px 8px 0;
+  padding: 0 12px;
+}
+
+/* The pulled-up scroll region overlaps the toggle's row; keep the toggle
+   above it so its hit target stays on top at the same screen position. */
+html:not([data-windows-titlebar])
+  body
+  [data-slot="sidebar"]
+  > div:not([class*="collapsed"])
+  [data-sidebar-toggle] {
+  position: relative;
+  z-index: 2;
 }
 
 html[data-platform="darwin"]
@@ -796,8 +808,9 @@ html[data-platform="darwin"][data-fullscreen]
   [data-slot="sidebar"]
   > div:not([class*="collapsed"])
   [data-sidebar-workspace-header]:not([data-claude-theme-off]) {
-  padding-left: 40px;
-  padding-right: 12px;
+  margin-left: 40px;
+  margin-right: 0;
+  padding: 0 12px 0 0;
 }
 
 html[data-platform="darwin"][data-fullscreen]
@@ -814,7 +827,7 @@ html[data-platform="darwin"][data-fullscreen]
   [data-slot="sidebar"]
   > div:not([class*="collapsed"])
   [data-sidebar-workspace-header]:not([data-claude-theme-off]):has([class*="searchExpanded"]) {
-  padding-left: 40px;
+  padding-left: 0;
 }
 
 /* The header controls overlap the window-drag top row, so each control takes
