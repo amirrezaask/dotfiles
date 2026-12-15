@@ -315,6 +315,7 @@ const retiredSkills = [
   "debugging",
   "factory",
   "anthropic-design",
+  "configure-oxlint",
   "factory-intent",
   "factory-design",
   "factory-plan",

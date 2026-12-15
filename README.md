@@ -13,7 +13,6 @@ Claude-styled HTML with `md <file.md>`.
 | `change-review` | An explicit review request: code, security, UI and UX reviewers, verdict first |
 | `maintenance` | Looped review-and-fix subagents per area until two rounds find nothing |
 | `performance` | Systems, browser, and GPU performance investigations and optimization |
-| `configure-oxlint` | Base Oxlint/Oxfmt policy and upstream anti-slop skill installation |
 | `resource-bounded-runs` | Large copies and resource-heavy build or test processes |
 
 The catalog holds how we work, not what a library does: each skill is a procedure a
@@ -101,7 +100,7 @@ includes bundled resources; `md`, `obsidian`, `recall`, `tasks-index`, AGENTS.md
 
 Managed `*_TEMPLATE.md` and `*_TEMPLATE.html` aliases in the global directories, and
 the retired task board's `~/.local/bin/production-line` link, are removed even
-when dangling. Managed links for debugging, factory, anthropic-design,
+when dangling. Managed links for configure-oxlint, debugging, factory, anthropic-design,
 communication, specification, atlas, hbs and legacy stages are removed on full and selected installs. Other retired skill links are cleaned only on a full
 install. Known skill links from `~/dev/Amirreza.md` also migrate. Unrelated files,
 directories, and symlinks are preserved; collisions fail preflight before changes.
@@ -110,9 +109,7 @@ Anthropic design lives in [designDNA](https://github.com/amirrezaask/designDNA/t
 
 ## Maintain
 
-`configure-oxlint` contains instructions only. Use
-`npx skills add dmmulroy/anti-slop --skill install-anti-slop` for setup in other
-projects. This repository's lint command uses the pinned upstream archive from
+This repository's lint command uses the pinned upstream archive from
 the lockfile, enabling generic and Effect rules.
 
 Keep one skill per directory with matching metadata. Essential instructions stay

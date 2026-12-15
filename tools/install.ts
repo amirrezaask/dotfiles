@@ -86,6 +86,7 @@ const retiredWorkflowSkills = [
   "debugging",
   "factory",
   "anthropic-design",
+  "configure-oxlint",
   "factory-intent",
   "factory-design",
   "factory-plan",

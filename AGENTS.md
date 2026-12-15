@@ -21,7 +21,9 @@ Handle self-contained work directly. Keep complex reasoning, architecture, decis
 ## Delivery
 
 - Keep the primary checkout on `main` or `master`. Start each session from that branch in a clean worktree under the project’s `.worktrees/` directory. Prefix branches with `feat-` or `fix-`.
-- For frontends, prefer TypeScript, shadcn and for design and feel look for designDNA project ( Ask Amirreza which design language he wants ). Make every app responsive on mobile and desktop.
+- Prefer TypeScript for new projects unless another language better fits the task.
+- For TypeScript projects, prefer Oxlint and Oxfmt with [anti-slop](https://github.com/dmmulroy/anti-slop). Preserve existing project conventions.
+- For frontends, prefer shadcn. Check designDNA and ask AMIRREZA which design language to use. Make every app responsive on mobile and desktop.
 - For every task, check regressions first, then correctness and quality. Run cheap checks during implementation. Only the main session runs expensive checks after completing the full scope.
 - Commit each round. Cite the intent and plan documents when available. Otherwise, echo the request.
 - Leave no unused files. Clean up your own scratch files, `.work` artifacts and stray processes. Remove your worktrees once changes reach the target branch.
