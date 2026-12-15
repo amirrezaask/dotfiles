@@ -6,6 +6,7 @@ Design-language references for coding agents and source components for shadcn pr
 | --- | --- | --- |
 | Anthropic | [Design guide, tokens, and web and GPUI examples](skills/anthropic-design/SKILL.md) | [React and CSS source](registry/anthropic) |
 | Vice Mobile | [GTA VI phone research and usage](registry/vice/README.md) | [Theme](registry/vice/tokens.css) · [Interactive preview source](examples/vice) |
+| OpenAI | [ChatGPT mobile interaction guide and sources](registry/openai/README.md) | [Product and brand tokens](registry/openai/tokens.css) |
 
 ## Install the skill
 

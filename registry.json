@@ -155,6 +155,25 @@
         "progress",
         "switch"
       ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "openai",
+      "type": "registry:block",
+      "title": "OpenAI and ChatGPT mobile",
+      "description": "OpenAI Apps SDK UI light and dark tokens, shadcn aliases and editorial palette.",
+      "files": [
+        {
+          "path": "registry/openai/tokens.css",
+          "type": "registry:style",
+          "target": "@ui/openai/tokens.css"
+        }
+      ],
+      "registryDependencies": [
+        "button",
+        "sheet",
+        "input"
+      ]
     }
   ]
 }
