@@ -1,22 +1,18 @@
 #!/usr/bin/env node
-// recall <keyword...> [--all]: print the bullets and paragraphs of the agent memory vault
-// that match the keywords, best first, each with its file, line and heading path. Searches
-// every memory in ~/.agents/memory/ and the current project's TASKS.md; --all searches
-// every project's TASKS.md.
+import { files, read, parseNote } from "./memories.ts";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, relative } from "node:path";
 import { projectOf, projectsRoot, vault } from "./vault.ts";
 
-const limit = 20;
+const limit = 5;
 
 interface Chunk {
   source: string;
+  owner: string;
   line: number;
   headings: string;
   text: string;
 }
-
-const memories = join(vault, "memory");
 
 // Every project's TASKS.md, without descending into task folders.
 function taskIndexes(directory: string): string[] {
@@ -33,9 +29,9 @@ function taskIndexes(directory: string): string[] {
 
 // A chunk is one top-level bullet (with its continuation lines) or one paragraph. A
 // memory's frontmatter is not a chunk: its name and description head the file's chunks.
-function chunks(path: string): Chunk[] {
+function chunks(path: string, text: string, owner: string, heading = "", start = 0): Chunk[] {
   const found: Chunk[] = [];
-  const headings: string[] = [];
+  const headings: string[] = heading ? [heading] : [];
   let current: { line: number; lines: string[] } | undefined;
   let fenced = false;
 
@@ -43,6 +39,7 @@ function chunks(path: string): Chunk[] {
     if (current && !current.lines[0]?.trimStart().startsWith("<!--"))
       found.push({
         source: relative(vault, path),
+        owner,
         line: current.line,
         headings: headings.filter(Boolean).join(" › "),
         text: current.lines.join("\n").trimEnd(),
@@ -50,23 +47,7 @@ function chunks(path: string): Chunk[] {
     current = undefined;
   };
 
-  const lines = readFileSync(path, "utf8").split("\n");
-  let start = 0;
-
-  const end = lines[0] === "---" ? lines.indexOf("---", 1) : -1;
-
-  if (end > 0) {
-    const field = (key: string) =>
-      lines
-        .slice(1, end)
-        .find((line) => line.startsWith(`${key}:`))
-        ?.slice(key.length + 1)
-        .trim()
-        .replace(/^"(.*)"$/, "$1");
-
-    headings[0] = [field("name"), field("description")].filter(Boolean).join(": ");
-    start = end + 1;
-  }
+  const lines = text.split(/\r?\n/);
 
   for (const [index, line] of lines.entries()) {
     if (index < start) continue;
@@ -100,53 +81,107 @@ function chunks(path: string): Chunk[] {
   return found;
 }
 
-function main(): void {
+function main() {
   const args = process.argv.slice(2);
-  const keywords = args.filter((arg) => !arg.startsWith("--")).map((arg) => arg.toLowerCase());
+  const all = args.includes("--all");
 
-  if (!keywords.length) throw new Error("Usage: recall <keyword...> [--all]");
+  const keywords = [
+    ...new Set(
+      args.flatMap((arg) => (arg === "--all" ? [] : [arg.toLowerCase().trim()])).filter(Boolean),
+    ),
+  ];
+
+  if (!keywords.length || keywords.some((word) => word.startsWith("--")))
+    throw new Error("Usage: recall <keyword...> [--all]");
   const project = projectOf(process.cwd());
 
-  const sources = [
-    ...(existsSync(memories)
-      ? readdirSync(memories)
-          .filter((name) => name.endsWith(".md"))
-          .sort(
-            (a, b) => Number(b === "MEMORY.md") - Number(a === "MEMORY.md") || a.localeCompare(b),
-          )
-          .map((name) => join(memories, name))
-      : []),
-    ...(args.includes("--all")
-      ? taskIndexes(projectsRoot)
-      : project
-        ? [join(projectsRoot, project, "TASKS.md")]
-        : []),
-  ].filter((path) => existsSync(path));
+  const tasks = all
+    ? taskIndexes(projectsRoot)
+    : project
+      ? [join(projectsRoot, project, "TASKS.md")].filter(existsSync)
+      : [];
 
-  const matches = sources
-    .flatMap(chunks)
-    .flatMap((chunk, order) => {
-      const haystack = `${chunk.headings}\n${chunk.text}`.toLowerCase();
-      const hits = keywords.filter((keyword) => haystack.includes(keyword)).length;
-      const count = keywords.reduce((sum, keyword) => sum + haystack.split(keyword).length - 1, 0);
+  const candidates = files().flatMap((file) => {
+    const path = join(vault, "memory", file);
+    const text = read(file);
 
-      return hits ? [{ chunk, hits, count, order }] : [];
-    })
-    .sort((a, b) => b.hits - a.hits || b.count - a.count || a.order - b.order);
+    try {
+      const note = parseNote(file, text);
 
-  if (!matches.length) {
-    console.log(
-      `No matches in ${["memory/", ...sources.flatMap((path) => (path.startsWith(memories) ? [] : [relative(vault, path)]))].join(", ")}`,
+      return chunks(path, text, note.project, note.name + ": " + note.description, note.start);
+    } catch {
+      console.error("Check metadata in " + file + " with hafez check");
+
+      return chunks(path, text, "");
+    }
+  });
+
+  for (const path of tasks) {
+    candidates.push(
+      ...chunks(
+        path,
+        readFileSync(path, "utf8"),
+        relative(projectsRoot, path).slice(0, -"/TASKS.md".length),
+      ),
     );
-
-    return;
   }
 
-  for (const { chunk } of matches.slice(0, limit))
-    console.log(`${chunk.source}:${chunk.line} › ${chunk.headings}\n${chunk.text}\n`);
+  const phrase = keywords.join(" ");
 
-  if (matches.length > limit)
-    console.log(`… ${matches.length - limit} more matches; add keywords to narrow them`);
+  const matches = candidates
+    .flatMap((chunk) => {
+      const body = chunk.text.toLowerCase().replace(/\[\[[^\]]+\]\]/g, "");
+      const title = chunk.headings.split(": ")[0]!.toLowerCase().replaceAll("-", " ");
+      const named = Number(title.includes(phrase.replaceAll("-", " ")));
+      const haystack = [chunk.headings, chunk.owner, body].join("\n").toLowerCase();
+      const hits = keywords.filter((word) => haystack.includes(word)).length;
+      const direct = keywords.filter((word) => body.includes(word)).length;
+      const priority = chunk.owner === project ? 2 : chunk.owner ? 0 : 1;
+
+      return hits
+        ? [{ chunk, hits, direct, priority, named, exact: Number(haystack.includes(phrase)) }]
+        : [];
+    })
+    .sort(
+      (a, b) =>
+        b.hits - a.hits ||
+        b.exact - a.exact ||
+        b.priority - a.priority ||
+        b.named - a.named ||
+        b.direct - a.direct,
+    );
+
+  const seen = new Set<string>();
+
+  for (const { chunk, hits } of matches) {
+    if (!all && hits < matches[0]!.hits) break;
+
+    if (seen.has(chunk.source)) continue;
+    seen.add(chunk.source);
+    const hit = chunk.text.toLowerCase().indexOf(phrase);
+
+    const offset =
+      chunk.text.length <= 320
+        ? 0
+        : Math.max(
+            0,
+            (hit >= 0
+              ? hit
+              : Math.max(0, ...keywords.map((word) => chunk.text.toLowerCase().indexOf(word)))) -
+              90,
+          );
+
+    const excerpt =
+      (offset ? "…" : "") +
+      chunk.text.slice(offset, offset + 320) +
+      (chunk.text.length > offset + 320 ? "…" : "");
+
+    console.log(`${chunk.source}:${chunk.line} › ${chunk.headings.slice(0, 180)}\n${excerpt}\n`);
+
+    if (!all && seen.size === limit) break;
+  }
+
+  if (!seen.size) console.log("No matches in memory/ or selected task indexes");
 }
 
 try {

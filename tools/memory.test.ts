@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { execFile, spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
+import { promisify } from "node:util";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
@@ -43,7 +44,7 @@ function seed(home: string) {
   );
   write(
     join(memory, "launcher.md"),
-    '---\nname: launcher\ndescription: "dev/app: the launcher uses Electron"\nmetadata:\n  type: project\n---\n\n- 2026-11-19 Use Electron for the launcher:\n  pinned Chromium.\n\nLauncher builds run on CI only.\n',
+    '---\nname: launcher\ndescription: "dev/app: the launcher uses Electron"\nmetadata:\n  type: project\n  project: dev/app\n---\n\n- 2026-11-19 Use Electron for the launcher:\n  pinned Chromium.\n\nLauncher builds run on CI only.\n',
   );
   write(
     join(home, ".agents", "projects", "dev", "other", "TASKS.md"),
@@ -97,10 +98,14 @@ test("recall returns matching chunks from every memory and the current project's
     assert.equal(result.status, 0, result.stderr);
     assert.equal(
       result.stdout.split("\n\n")[0],
-      "memory/launcher.md:8 › launcher: dev/app: the launcher uses Electron\n- 2026-11-19 Use Electron for the launcher:\n  pinned Chromium.",
+      "memory/launcher.md:9 › launcher: dev/app: the launcher uses Electron\n- 2026-11-19 Use Electron for the launcher:\n  pinned Chromium.",
     );
-    assert.match(result.stdout, /memory\/MEMORY.md:7 › Memory › dev\/app\n- \[Launcher\]/);
-    assert.match(result.stdout, /projects\/dev\/app\/TASKS.md:5 /);
+    assert.doesNotMatch(result.stdout, /MEMORY.md/);
+    assert.doesNotMatch(result.stdout, /TASKS.md/);
+    assert.match(
+      invoke(home, project, "recall.ts", "electron", "launcher", "--all").stdout,
+      /projects\/dev\/app\/TASKS.md:5 /,
+    );
     assert.doesNotMatch(result.stdout, /banned|type: project/);
 
     const effect = invoke(home, project, "recall.ts", "EFFECT");
@@ -123,4 +128,182 @@ test("recall --all searches every project; a git checkout maps to its project", 
     );
     assert.match(invoke(home, home, "recall.ts", "nothing-here").stdout, /^No matches in memory\//);
     assert.notEqual(invoke(home, home, "recall.ts").status, 0);
+  }));
+
+function initialize(home: string) {
+  const vault = join(home, ".agents");
+  mkdirSync(join(vault, "memory"), { recursive: true });
+
+  function git(...args: string[]) {
+    const result = spawnSync("git", ["-C", vault, ...args], {
+      encoding: "utf8",
+      env: { ...process.env, HOME: home },
+    });
+
+    assert.equal(result.status, 0, result.stderr);
+
+    return result.stdout.trim();
+  }
+
+  git("init", "-q");
+  git("config", "user.name", "Test");
+  git("config", "user.email", "test@example.invalid");
+
+  return git;
+}
+
+function draft(home: string, name: string, body: string, project = "") {
+  const file = join(home, name + ".md");
+  write(
+    file,
+    `---
+name: ${name}
+description: Guidance for ${name}
+metadata:
+  type: feedback
+${project ? "  project: " + project + "\n" : ""}---
+
+${body}
+`,
+  );
+
+  return file;
+}
+
+test("Hafez saves scoped paths, rejects stale updates and repairs index drift", () =>
+  isolated((home) => {
+    const git = initialize(home);
+    const run = (...args: string[]) => invoke(home, home, "hafez.ts", ...args);
+    write(join(home, ".agents", "other"), "unrelated");
+    git("add", "other");
+    const file = draft(home, "coffee", "Use beans.");
+    const saved = run("save", file);
+    assert.equal(saved.status, 0, saved.stderr);
+    assert.equal(git("ls-tree", "-r", "--name-only", "HEAD"), "memory/MEMORY.md\nmemory/coffee.md");
+    assert.equal(git("diff", "--cached", "--name-only"), "other");
+    const base = git("rev-parse", "HEAD:memory/coffee.md");
+    draft(home, "coffee", "Use roasted beans.");
+    assert.equal(run("save", file, "--base", base).status, 0);
+    assert.notEqual(run("save", file, "--base", base).status, 0);
+    assert.match(run("save", draft(home, "second", "Use roasted beans.")).stderr, /duplicates/);
+    assert.match(run("save", draft(home, "second", "See [[missing]].")).stderr, /missing link/);
+    assert.match(run("save", draft(home, "second", "See [lost](lost.md).")).stderr, /missing link/);
+    assert.match(
+      run("save", draft(home, "second", "Test", "../outside")).stderr,
+      /metadata.project/,
+    );
+    write(join(home, ".agents", "memory", "MEMORY.md"), "bad");
+    assert.notEqual(run("check").status, 0);
+    assert.equal(run("index").status, 0);
+    assert.equal(run("check").status, 0);
+    assert.equal(git("diff", "--cached", "--name-only"), "other");
+  }));
+
+test("context and recall select the main project in a linked worktree and group results", () =>
+  isolated((home) => {
+    initialize(home);
+    const root = join(home, "dev", "demo");
+    const linked = join(home, "linked");
+    mkdirSync(root, { recursive: true });
+    spawnSync("git", ["init", "-q", root]);
+    spawnSync("git", [
+      "-C",
+      root,
+      "-c",
+      "user.name=Test",
+      "-c",
+      "user.email=test@example.invalid",
+      "commit",
+      "-qm",
+      "init",
+      "--allow-empty",
+    ]);
+    assert.equal(spawnSync("git", ["-C", root, "worktree", "add", "--detach", linked]).status, 0);
+
+    for (let i = 0; i < 7; i++) {
+      const file = draft(
+        home,
+        "note-" + i,
+        "test phrase " + i + "\n\ntest phrase again",
+        i === 6 ? "dev/demo" : i ? "dev/other" : "",
+      );
+
+      const result = invoke(home, home, "hafez.ts", "save", file);
+      assert.equal(result.status, 0, result.stderr);
+    }
+
+    const context = invoke(home, linked, "hafez.ts", "context").stdout;
+    assert.match(context, /note-0/);
+    assert.match(context, /note-6/);
+    assert.doesNotMatch(context, /note-1/);
+
+    const recall = (...args: string[]) =>
+      invoke(home, linked, "recall.ts", "test", "phrase", ...args).stdout;
+
+    assert.match(recall(), /^memory\/note-6.md/);
+    assert.equal(recall().match(/^memory\//gm)?.length, 5);
+    assert.equal(recall("--all").match(/^memory\//gm)?.length, 7);
+  }));
+
+test("concurrent Hafez writers preserve both notes and commit separately", async () => {
+  const home = realpathSync(mkdtempSync(join(tmpdir(), "hafez concurrent ")));
+
+  try {
+    const git = initialize(home);
+
+    const writes = ["alpha", "beta"].map((name) =>
+      promisify(execFile)(
+        process.execPath,
+        [join(tools, "hafez.ts"), "save", draft(home, name, name)],
+        { env: { ...process.env, HOME: home } },
+      ),
+    );
+
+    const results = await Promise.allSettled(writes);
+
+    for (const result of results) if (result.status === "rejected") throw result.reason;
+    assert.equal(git("rev-list", "--count", "HEAD"), "2");
+    assert.equal(invoke(home, home, "hafez.ts", "check").status, 0);
+    const index = git("show", "HEAD:memory/MEMORY.md");
+    assert.match(index, /alpha.md/);
+    assert.match(index, /beta.md/);
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+});
+
+test("a failed vault commit restores the original note and generated index", () =>
+  isolated((home) => {
+    const git = initialize(home);
+    const file = draft(home, "tea", "Black tea");
+    assert.equal(invoke(home, home, "hafez.ts", "save", file).status, 0);
+    git("config", "commit.gpgsign", "true");
+    git("config", "gpg.program", join(home, "missing"));
+    assert.notEqual(
+      invoke(
+        home,
+        home,
+        "hafez.ts",
+        "save",
+        draft(home, "tea", "Green tea"),
+        "--base",
+        git("rev-parse", "HEAD:memory/tea.md"),
+      ).status,
+      0,
+    );
+    assert.equal(git("status", "--porcelain"), "");
+  }));
+
+test("recall prefers a named note over references and favors exact phrases", () =>
+  isolated((home) => {
+    const dir = join(home, ".agents", "memory");
+    mkdirSync(dir, { recursive: true });
+    draft(dir, "alpha", "See [[editor-theme]].");
+    draft(dir, "editor-theme", "Neutral palette.");
+    draft(dir, "beta", "The editor uses this theme.");
+    draft(dir, "gamma", "Current editor theme details.");
+    const output = invoke(home, home, "recall.ts", "editor", "theme").stdout;
+    assert.match(output, /^memory\/gamma.md/);
+    assert.ok(output.indexOf("editor-theme.md") < output.indexOf("beta.md"));
+    assert.doesNotMatch(output, /alpha.md/);
   }));

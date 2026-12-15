@@ -24,7 +24,7 @@ const skillNames = readdirSync(join(root, "skills"))
   .filter((name) => existsSync(join(root, "skills", name, "SKILL.md")))
   .sort();
 
-const skill = skillNames.find((name) => !["agentic-memory", "review"].includes(name));
+const skill = skillNames.find((name) => !["hafez", "review"].includes(name));
 
 assert.ok(skill);
 
@@ -66,13 +66,13 @@ test("installs individual skills and globals; repeated installs preserve unrelat
     assert.equal(readlinkSync(join(home, ".codex", "AGENTS.md")), join(root, "AGENTS.md"));
     assert.equal(readlinkSync(join(home, ".local", "bin", "md")), join(root, "tools", "md.ts"));
 
-    for (const name of ["obsidian", "recall", "tasks-index"])
+    for (const name of ["obsidian", "hafez", "recall", "tasks-index"])
       assert.equal(
         readlinkSync(join(home, ".local", "bin", name)),
         join(root, "tools", `${name}.ts`),
       );
     assert.equal(existsSync(join(home, ".agents", "tools")), false);
-    assert.equal(existsSync(join(home, ".agents", ".git")), false);
+    assert.equal(existsSync(join(home, ".agents", ".git")), true);
     assert.equal(existsSync(join(home, ".agents", "memory", "MEMORY.md")), true);
     assert.equal(existsSync(join(home, ".agents", ".gitignore")), true);
     assert.equal(invoke(home).status, 0);
@@ -131,7 +131,7 @@ test("selected install includes global workflow skills; foreign symlinks are pre
     assert.equal(invoke(home, skill).status, 0);
     assert.deepEqual(
       readdirSync(join(home, ".agents", "skills")).sort(),
-      [skill, "agentic-memory", "review"].sort(),
+      [skill, "hafez", "review"].sort(),
     );
     const destination = join(home, ".codex", "skills", skill);
     rmSync(destination);
@@ -273,7 +273,7 @@ test("retires the managed task board link but keeps a foreign one", () =>
   }));
 
 test("missing bundled file or required skill fails before any home mutation", () => {
-  for (const missing of ["md", "agentic-memory", "review"])
+  for (const missing of ["md", "hafez", "review"])
     isolated((temporary) => {
       const fixture = join(temporary, "fixture");
       const home = join(temporary, "home");
@@ -284,10 +284,17 @@ test("missing bundled file or required skill fails before any home mutation", ()
 
       if (missing !== "md") writeFileSync(join(fixture, "tools", "md.ts"), "viewer");
 
-      for (const file of ["obsidian.ts", "recall.ts", "tasks-index.ts", "vault.ts"])
+      for (const file of [
+        "obsidian.ts",
+        "hafez.ts",
+        "memories.ts",
+        "recall.ts",
+        "tasks-index.ts",
+        "vault.ts",
+      ])
         writeFileSync(join(fixture, "tools", file), "tool");
 
-      for (const name of ["agentic-memory", "review"]) {
+      for (const name of ["hafez", "review"]) {
         mkdirSync(join(fixture, "skills", name), { recursive: true });
 
         if (missing !== name) writeFileSync(join(fixture, "skills", name, "SKILL.md"), "skill");
@@ -318,6 +325,7 @@ const retiredSkills = [
   "change-review",
   "maintenance",
   "resource-bounded-runs",
+  "agentic-memory",
   "configure-oxlint",
   "factory-intent",
   "factory-design",

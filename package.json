@@ -10,7 +10,8 @@
     "check:types": "tsc --noEmit --strict --types node --esModuleInterop --module nodenext --target es2023 --allowImportingTsExtensions tools/*.ts"
   },
   "dependencies": {
-    "effect": "4.1.0"
+    "effect": "4.1.0",
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
     "@types/node": "^26.6.5",

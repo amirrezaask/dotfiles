@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import {
   copyFileSync,
   existsSync,
@@ -74,6 +75,7 @@ const commands = {
   md: "md.ts",
   obsidian: "obsidian.ts",
   recall: "recall.ts",
+  hafez: "hafez.ts",
   "tasks-index": "tasks-index.ts",
 };
 
@@ -89,6 +91,7 @@ const retiredWorkflowSkills = [
   "change-review",
   "maintenance",
   "resource-bounded-runs",
+  "agentic-memory",
   "configure-oxlint",
   "factory-intent",
   "factory-design",
@@ -191,7 +194,7 @@ function linkClaudeMemory(home: string, write: boolean) {
   }
 }
 
-const vaultSeed = join(repo, "skills", "agentic-memory", "assets", "vault");
+const vaultSeed = join(repo, "skills", "hafez", "assets", "vault");
 
 // Copies the vault scaffold into ~/.agents and never replaces an existing file:
 // Obsidian and agents edit these files after the first install.
@@ -241,7 +244,7 @@ function main(): void {
     join(home, ".cursor", "skills-cursor"),
   ];
 
-  const requiredSkills = ["agentic-memory", "review"];
+  const requiredSkills = ["hafez", "review"];
 
   for (const name of requiredSkills) {
     const source = join(repo, "skills", name, "SKILL.md");
@@ -256,6 +259,7 @@ function main(): void {
   for (const path of [
     "AGENTS.md",
     join("tools", "vault.ts"),
+    join("tools", "memories.ts"),
     ...Object.values(commands).map((file) => join("tools", file)),
   ]) {
     const source = join(repo, path);
@@ -393,6 +397,27 @@ function main(): void {
     resolve(dirname(oldHook), readlinkSync(oldHook)) === join(repo, "tools", budgetHook)
   ) {
     removals.push(oldHook);
+  }
+
+  const vault = join(home, ".agents");
+  const metadata = join(vault, ".git");
+
+  const verify = () => {
+    const root = execFileSync("git", ["-C", vault, "rev-parse", "--show-toplevel"], {
+      encoding: "utf8",
+    }).trim();
+
+    if (realpathSync(root) !== realpathSync(vault)) throw new Error("Unexpected vault root");
+  };
+
+  if (present(metadata)) verify();
+  else {
+    console.log("initialize local Git history in " + vault);
+
+    if (!options.has("--dry-run")) {
+      execFileSync("git", ["init", "-q", "-b", "main", vault]);
+      verify();
+    }
   }
 
   for (const destination of removals) {

@@ -4,7 +4,7 @@ Address the user as AMIRREZA. `GLOBAL` means `~/.agents/`.
 
 ## Start
 
-- Read `~/.agents/memory/MEMORY.md` and run `recall <keywords>`. Save durable facts using `agentic-memory`. Commit only vault paths you changed.
+- Run `hafez context` for global and current-project guidance, then `recall <keywords>`. Use the `hafez` skill to save durable facts. Commit only vault paths you changed.
 - List options. Minimize side effects and long-term debt. If unsure, present the facts and ask AMIRREZA via a question tool.
 - In Codex, prefer the built-in [@Browser](plugin://browser@openai-bundled) for browser tasks. Use Chrome only when @Browser cannot complete the task or AMIRREZA explicitly requests Chrome.
 

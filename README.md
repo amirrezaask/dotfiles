@@ -9,7 +9,7 @@ Claude-styled HTML with `md <file.md>`.
 
 | Skill | Task trigger |
 | --- | --- |
-| `agentic-memory` | Any task: read and write the shared memory, `recall` from the vault |
+| `hafez` | Shared memory, project context, ranked search and versioned updates |
 | `review` | Report verified findings for reviews and audits. Apply scoped fixes for maintenance, hardening or review-and-fix requests. |
 | `performance` | Systems, browser, and GPU performance investigations and optimization |
 
@@ -19,7 +19,7 @@ session follows for one kind of task. Rules that apply to every task belong in
 library and framework knowledge is installed from its upstream (`npx skills add`) and
 never edited in place.
 
-## Agent memory vault
+## Hafez
 
 ```text
 ~/.agents/
@@ -35,17 +35,28 @@ never edited in place.
     subtasks/<NNN>-<name>/               # same files
 ```
 
-ADMIN browses tasks, links and history in Obsidian. The
-[agentic-memory skill](skills/agentic-memory/SKILL.md) describes how to use the vault.
-Plain files mean any agent with file access uses the vault; Git is the
-backup. `recall <keywords> [--all]` (`tools/recall.ts`) prints the matching bullets and
-paragraphs of every memory and the current project's `TASKS.md`, best first; `tasks-index [project]` (`tools/tasks-index.ts`) regenerates
-`TASKS.md` from the documents each task holds (stage, title, links). `obsidian [dir]` (`tools/obsidian.ts`, linked onto PATH as
-`~/.local/bin/obsidian`) opens a directory, default the current one, as a vault on
-macOS; a folder Obsidian has not registered yet makes it restart once. The installer seeds the vault's `.gitignore`, Obsidian settings and memory
-index once and never overwrites them. It also sets Claude Code's `autoMemoryDirectory`
-to `~/.agents/memory` and turns each empty `~/.claude/projects/*/memory` folder into a
-link to it, so Claude's auto-memory is the vault's memory.
+[Hafez](skills/hafez/SKILL.md) keeps Markdown notes in a local Git repository
+that opens in Obsidian. Installation initializes Git without committing existing
+notes or configuring a remote. Keep a separate backup for disk loss.
+
+- `hafez context` prints global and current-project summaries.
+- `recall <keywords>` shows up to five files matching the most keywords, with excerpts.
+  Use `--all` for all matching files and every project's task index.
+- `hafez save <draft.md>` validates an external draft, regenerates the index
+  and commits the two paths. Updates require the original blob hash via `--base`.
+- `hafez check` checks metadata, duplicate bodies, sibling note links and index drift.
+- `hafez index` rebuilds and commits the generated index after manual note changes.
+
+Run `npm install` before using the commands. Configure a Git identity for saves.
+For an existing vault, review and commit your own original notes locally before
+migration. Correct issues reported by `hafez check`, then run `hafez index`.
+The installer preserves existing notes. Only Hafez writers share the lock.
+Avoid concurrent manual edits. Claude can still load the full index automatically.
+
+`tasks-index [project]` regenerates TASKS.md from task documents.
+`obsidian [dir]` opens a directory in Obsidian on macOS, restarting it once
+for an unregistered vault. The installer sets Claude's `autoMemoryDirectory`
+when unset and links empty project memory folders to the shared vault.
 
 ## Markdown documents and `md`
 
@@ -93,8 +104,8 @@ npm run install:agents -- performance
 ```
 
 Selected installs include the global files and all required skills, including
-`agentic-memory` and `review`. Installing through `npx skills`
-includes bundled resources; `md`, `obsidian`, `recall`, `tasks-index`, AGENTS.md and the vault seed require this installer.
+`hafez` and `review`. Installing through `npx skills`
+includes bundled resources; `md`, `obsidian`, `hafez`, `recall`, `tasks-index`, AGENTS.md and the vault seed require this installer.
 
 Managed `*_TEMPLATE.md` and `*_TEMPLATE.html` aliases in the global directories, and
 the retired task board's `~/.local/bin/production-line` link, are removed even
