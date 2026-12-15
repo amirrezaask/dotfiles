@@ -111,7 +111,7 @@ When an agent reports:
    them back as the first item of the next round.
 3. **Route cross-area findings** to the owning agent. Attribute a failure before anyone
    "fixes" a test: a stale assertion, another agent's change, another session, or
-   already failing at `HEAD`? See [debugging](../debugging/SKILL.md).
+   already failing at `HEAD`? Reproduce the failure before changing the test.
 4. **Commit the reviewed round**: only that area's files
    (`git add -- <paths> && git commit`), with a message naming the area and round. Agents
    never commit. Push or merge only when the user asks.

@@ -77,13 +77,15 @@ const commands = {
   "tasks-index": "tasks-index.ts",
 };
 
-// Skill links superseded by Factory; removed even on selected installs. The
-// factory-<stage> skills became `/factory <stage>` subcommands of the factory skill.
+// Retire only links owned by this installer, even on selected installs.
 const retiredWorkflowSkills = [
   "communication",
   "specification",
   "atlas",
   "hbs",
+  "debugging",
+  "factory",
+  "anthropic-design",
   "factory-intent",
   "factory-design",
   "factory-plan",
@@ -235,9 +237,7 @@ function main(): void {
     join(home, ".cursor", "skills-cursor"),
   ];
 
-  // Installed on every run: the vault conventions, Factory, and the reviewers Factory's
-  // Review stage runs.
-  const requiredSkills = ["agentic-memory", "factory", "change-review"];
+  const requiredSkills = ["agentic-memory", "change-review"];
 
   for (const name of requiredSkills) {
     const source = join(repo, "skills", name, "SKILL.md");
@@ -321,9 +321,7 @@ function main(): void {
       throw new Error(`Refusing unrelated symlink: ${destination} -> ${target}`);
   }
 
-  // Template aliases in the global directories are retired: agents read templates from
-  // the factory skill. Each is removed only when it points at a location this
-  // repository managed, even if the target no longer exists.
+  // Remove only managed template aliases, including dangling links.
   const retiredTemplates = [
     "BRIEF",
     "INTENT",

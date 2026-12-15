@@ -11,12 +11,10 @@ Claude-styled HTML with `md <file.md>`.
 | --- | --- |
 | `agentic-memory` | Any task: read and write the shared memory, `recall` from the vault |
 | `change-review` | An explicit review request: code, security, UI and UX reviewers, verdict first |
-| `debugging` | A defect whose cause is not yet proven: reproduce, find the cause, failing test, fix |
 | `maintenance` | Looped review-and-fix subagents per area until two rounds find nothing |
 | `performance` | Systems, browser, and GPU performance investigations and optimization |
 | `configure-oxlint` | Base Oxlint/Oxfmt policy and upstream anti-slop skill installation |
 | `resource-bounded-runs` | Large copies and resource-heavy build or test processes |
-| `anthropic-design` | Claude-style or Anthropic-style UI: rules, tokens, component specs, web and Rust GPUI examples |
 
 The catalog holds how we work, not what a library does: each skill is a procedure a
 session follows for one kind of task. Rules that apply to every task belong in
@@ -103,10 +101,12 @@ includes bundled resources; `md`, `obsidian`, `recall`, `tasks-index`, AGENTS.md
 
 Managed `*_TEMPLATE.md` and `*_TEMPLATE.html` aliases in the global directories, and
 the retired task board's `~/.local/bin/production-line` link, are removed even
-when dangling. Managed communication, specification, atlas, hbs and legacy stage skill
-links are removed on full and selected installs. Other retired skill links are cleaned only on a full
+when dangling. Managed links for debugging, factory, anthropic-design,
+communication, specification, atlas, hbs and legacy stages are removed on full and selected installs. Other retired skill links are cleaned only on a full
 install. Known skill links from `~/dev/Amirreza.md` also migrate. Unrelated files,
 directories, and symlinks are preserved; collisions fail preflight before changes.
+
+Anthropic design lives in [designDNA](https://github.com/amirrezaask/designDNA/tree/main/skills/anthropic-design). Install it separately from that repository.
 
 ## Maintain
 
