@@ -10,10 +10,8 @@ Claude-styled HTML with `md <file.md>`.
 | Skill | Task trigger |
 | --- | --- |
 | `agentic-memory` | Any task: read and write the shared memory, `recall` from the vault |
-| `change-review` | An explicit review request: code, security, UI and UX reviewers, verdict first |
-| `maintenance` | Looped review-and-fix subagents per area until two rounds find nothing |
+| `review` | Report verified findings for reviews and audits. Apply scoped fixes for maintenance, hardening or review-and-fix requests. |
 | `performance` | Systems, browser, and GPU performance investigations and optimization |
-| `resource-bounded-runs` | Large copies and resource-heavy build or test processes |
 
 The catalog holds how we work, not what a library does: each skill is a procedure a
 session follows for one kind of task. Rules that apply to every task belong in
@@ -95,14 +93,14 @@ npm run install:agents -- performance
 ```
 
 Selected installs include the global files and all required skills, including
-`agentic-memory` and `change-review`. Installing through `npx skills`
+`agentic-memory` and `review`. Installing through `npx skills`
 includes bundled resources; `md`, `obsidian`, `recall`, `tasks-index`, AGENTS.md and the vault seed require this installer.
 
 Managed `*_TEMPLATE.md` and `*_TEMPLATE.html` aliases in the global directories, and
 the retired task board's `~/.local/bin/production-line` link, are removed even
-when dangling. Managed links for configure-oxlint, debugging, factory, anthropic-design,
-communication, specification, atlas, hbs and legacy stages are removed on full and selected installs. Other retired skill links are cleaned only on a full
-install. Known skill links from `~/dev/Amirreza.md` also migrate. Unrelated files,
+when dangling. Full and selected installs remove managed links for retired workflows,
+including `change-review`, `maintenance` and `resource-bounded-runs`. Other retired
+skill links are cleaned only on a full install. Known skill links from `~/dev/Amirreza.md` also migrate. Unrelated files,
 directories, and symlinks are preserved; collisions fail preflight before changes.
 
 Anthropic design lives in [designDNA](https://github.com/amirrezaask/designDNA/tree/main/skills/anthropic-design). Install it separately from that repository.

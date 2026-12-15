@@ -86,6 +86,9 @@ const retiredWorkflowSkills = [
   "debugging",
   "factory",
   "anthropic-design",
+  "change-review",
+  "maintenance",
+  "resource-bounded-runs",
   "configure-oxlint",
   "factory-intent",
   "factory-design",
@@ -238,7 +241,7 @@ function main(): void {
     join(home, ".cursor", "skills-cursor"),
   ];
 
-  const requiredSkills = ["agentic-memory", "change-review"];
+  const requiredSkills = ["agentic-memory", "review"];
 
   for (const name of requiredSkills) {
     const source = join(repo, "skills", name, "SKILL.md");

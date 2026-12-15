@@ -39,7 +39,7 @@ ordinary resource adapters encapsulated when that boundary fits.
 For a finding, name location, workload, evidence or hypothesis, proposed mechanism,
 correctness risk, and verification. A local optimization does not need a large template.
 
-Benchmarks and load tests are heavy runs: do them after the change is complete, under
-[resource-bounded runs](../resource-bounded-runs/SKILL.md) when they are large. Write
+Run heavy benchmarks and load tests after implementation, following the resource
+limits in AGENTS.md. Write
 the result as a Markdown summary in `docs/reports/<date>-<title>` (or the task's
 `REVIEW.md`), with raw output gitignored.

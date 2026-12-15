@@ -25,6 +25,8 @@ Handle self-contained work directly. Keep complex reasoning, architecture, decis
 - For TypeScript projects, prefer Oxlint and Oxfmt with [anti-slop](https://github.com/dmmulroy/anti-slop). Preserve existing project conventions.
 - For frontends, prefer shadcn. Check designDNA and ask AMIRREZA which design language to use. Make every app responsive on mobile and desktop.
 - For every task, check regressions first, then correctness and quality. Run cheap checks during implementation. Only the main session runs expensive checks after completing the full scope.
+- Reuse dependencies and large assets across worktrees. Check available disk before large copies or builds. Avoid duplicating generated artifacts.
+- Bound heavy operations by time, disk and total process-tree memory. Clean up processes you start, including on failure or cancellation. Leave unrelated processes alone.
 - Commit each round. Cite the intent and plan documents when available. Otherwise, echo the request.
 - Leave no unused files. Clean up your own scratch files, `.work` artifacts and stray processes. Remove your worktrees once changes reach the target branch.
 
