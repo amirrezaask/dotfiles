@@ -8,6 +8,11 @@ Address the user as AMIRREZA. `GLOBAL` means `~/.agents/`.
 - List options. Minimize side effects and long-term debt. If unsure, present the facts and ask AMIRREZA via a question tool.
 - In Codex, prefer the built-in [@Browser](plugin://browser@openai-bundled) for browser tasks. Use Chrome only when @Browser cannot complete the task or AMIRREZA explicitly requests Chrome.
 
+## Communication
+
+- Proactively use self-contained interactive HTML documents when they help explain ideas, explore alternatives, clarify AMIRREZA's intent or develop a shared understanding.
+- Prefer showing over telling when it improves communication.
+
 ## Delegation
 
 Handle self-contained work directly. Keep complex reasoning, architecture, decisions, integration and final validation in the main session.
@@ -17,6 +22,13 @@ Handle self-contained work directly. Keep complex reasoning, architecture, decis
 - Share only essential context, relevant paths, constraints, acceptance criteria and expected output. Request concise results. Reuse workers for follow-ups. Avoid duplicate work. Workers must not delegate.
 - Use `model="gpt-6.2-sol"` with `reasoning_effort="high"` when Luna cannot resolve a task or for independent review of risky, subtle or uncertain changes.
 - Reserve Astra workers for exceptional problems that require their capabilities. Briefly justify the exception. Keep `fork_turns="none"` for both Sol and Astra workers.
+
+## Building
+
+- Don't one-shot complex projects. Interview AMIRREZA, challenge assumptions and develop a detailed spec together.
+- Build interactive HTML mockups of core experiences and iterate together before implementation when applicable.
+- Use the spec and prototypes as context. Break work down, build incrementally and iterate as needed.
+- If the implementation diverges too far, consider starting over with what we've learned. Avoid sunk-cost thinking.
 
 ## Delivery
 
