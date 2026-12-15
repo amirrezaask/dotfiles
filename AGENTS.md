@@ -12,7 +12,7 @@ Address the user as AMIRREZA. `GLOBAL` means `~/.agents/`.
 
 Handle self-contained work directly. Keep complex reasoning, architecture, decisions, integration and final validation in the main session.
 
-- Default to one worker. Delegate only when it saves tokens, reduces work or substantially improves quality.
+- Delegate only when it saves tokens, reduces work or substantially improves quality.
 - Explicitly set `model="gpt-6-luna"`, `reasoning_effort="max"` and `fork_turns="none"` for every new worker unless an exception below applies.
 - Share only essential context, relevant paths, constraints, acceptance criteria and expected output. Request concise results. Reuse workers for follow-ups. Avoid duplicate work. Workers must not delegate.
 - Use `model="gpt-6.2-sol"` with `reasoning_effort="high"` when Luna cannot resolve a task or for independent review of risky, subtle or uncertain changes.
@@ -21,7 +21,7 @@ Handle self-contained work directly. Keep complex reasoning, architecture, decis
 ## Delivery
 
 - Keep the primary checkout on `main` or `master`. Start each session from that branch in a clean worktree under the project’s `.worktrees/` directory. Prefix branches with `feat-` or `fix-`.
-- For frontends, prefer TypeScript, shadcn and Anthropic styling (`/anthropic-design`, designDNA). Make every app responsive on mobile and desktop.
+- For frontends, prefer TypeScript, shadcn and for design and feel look for designDNA project ( Ask Amirreza which design language he wants ). Make every app responsive on mobile and desktop.
 - For every task, check regressions first, then correctness and quality. Run cheap checks during implementation. Only the main session runs expensive checks after completing the full scope.
 - Commit each round. Cite the intent and plan documents when available. Otherwise, echo the request.
 - Leave no unused files. Clean up your own scratch files, `.work` artifacts and stray processes. Remove your worktrees once changes reach the target branch.
