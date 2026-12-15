@@ -40,7 +40,7 @@ that opens in Obsidian. Installation initializes Git without committing existing
 notes or configuring a remote. Keep a separate backup for disk loss.
 
 - `hafez context` prints global and current-project summaries.
-- `recall <keywords>` shows up to five files matching the most keywords, with excerpts.
+- `recall <keywords>` ranks up to five notes with excerpts. Short searches favor exact matches. Natural questions use BM25 with project and phrase boosts.
   Use `--all` for all matching files and every project's task index.
 - `hafez save <draft.md>` validates an external draft, regenerates the index
   and commits the two paths. Updates require the original blob hash via `--base`.
@@ -57,6 +57,8 @@ Avoid concurrent manual edits. Claude can still load the full index automaticall
 `obsidian [dir]` opens a directory in Obsidian on macOS, restarting it once
 for an unregistered vault. The installer sets Claude's `autoMemoryDirectory`
 when unset and links empty project memory folders to the shared vault.
+
+See the [offline retrieval benchmark](benchmarks/hafez/README.md) and [interactive results](benchmarks/hafez/report.html).
 
 ## Markdown documents and `md`
 

@@ -307,3 +307,34 @@ test("recall prefers a named note over references and favors exact phrases", () 
     assert.ok(output.indexOf("editor-theme.md") < output.indexOf("beta.md"));
     assert.doesNotMatch(output, /alpha.md/);
   }));
+
+test("natural questions rank distinctive evidence and retain partial support", () =>
+  isolated((home) => {
+    const dir = join(home, ".agents", "memory");
+    mkdirSync(dir, { recursive: true });
+    draft(dir, "alpha", "Which tool do we use for the logs in the service?");
+    draft(dir, "beta", "Loki stores service logs.");
+    draft(dir, "gamma", "Loki retains records for seven days.");
+
+    const result = invoke(
+      home,
+      home,
+      "recall.ts",
+      "Which tool do we use for the Loki service logs?",
+    );
+
+    assert.match(result.stdout, /^memory\/beta.md/);
+    assert.match(result.stdout, /gamma.md/);
+    assert.doesNotMatch(invoke(home, home, "recall.ts", "log").stdout, /logs/);
+  }));
+
+test("recall handles Persian punctuation and avoids substring matches", () =>
+  isolated((home) => {
+    const dir = join(home, ".agents", "memory");
+    mkdirSync(dir, { recursive: true });
+    draft(dir, "alpha", "رنگ اصلی آبی است.");
+    draft(dir, "beta", "رنگین کمان");
+    const result = invoke(home, home, "recall.ts", "رنگ؟");
+    assert.match(result.stdout, /alpha.md/);
+    assert.doesNotMatch(result.stdout, /beta.md/);
+  }));
