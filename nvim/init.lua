@@ -458,18 +458,14 @@ vim.api.nvim_create_autocmd("LspAttach", {
 		local map = function(mode, lhs, rhs, desc)
 			vim.keymap.set(mode, lhs, rhs, { buffer = buf, desc = desc })
 		end
-		map("n", "gd", vim.lsp.buf.definition, "[g]oto [d]efinition")
-		map("n", "grr", vim.lsp.buf.references, "[g]oto [r]eferences")
-		map("n", "gri", vim.lsp.buf.implementation, "[g]oto [i]mplementations")
-		map("n", "gO", vim.lsp.buf.document_symbol, "[g]oto symbol")
-		map("n", "<leader>o", vim.lsp.buf.document_symbol, "[s]ymbols (outline)")
-		map("n", "<leader>O", function()
-			vim.ui.input({ prompt = "Workspace symbol: " }, function(query)
-				if query then
-					vim.lsp.buf.workspace_symbol(query)
-				end
-			end)
-		end, "[s]ymbols [w]orkspace")
+		map("n", "gd", Snacks.picker.lsp_definitions, "Go to definition")
+		map("n", "gD", Snacks.picker.lsp_declarations, "Go to declaration")
+		map("n", "grt", Snacks.picker.lsp_type_definitions, "Go to type definition")
+		map("n", "grr", Snacks.picker.lsp_references, "Find references")
+		map("n", "gri", Snacks.picker.lsp_implementations, "Go to implementation")
+		map("n", "gO", Snacks.picker.lsp_symbols, "Document symbols")
+		map("n", "<leader>o", Snacks.picker.lsp_symbols, "Document symbols")
+		map("n", "<leader>O", Snacks.picker.lsp_workspace_symbols, "Workspace symbols")
 		map("n", "L", vim.diagnostic.open_float, "Open Floating Diagnostic")
 		map("n", "C", vim.lsp.buf.code_action, "Code Actions")
 	end,
