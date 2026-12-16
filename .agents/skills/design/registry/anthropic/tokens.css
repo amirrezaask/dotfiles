@@ -1,0 +1,382 @@
+/* Scoped Anthropic product and brand tokens. Import once in the consuming app. */
+
+/* shadcn declares these variables outside cascade layers. Match that layer here. */
+html.dd-anthropic-theme,
+.dd-anthropic-theme {
+  --background: var(--anthropic-page);
+  --foreground: var(--anthropic-text);
+  --card: var(--anthropic-surface-2);
+  --card-foreground: var(--foreground);
+  --popover: var(--anthropic-surface-popover);
+  --popover-foreground: var(--foreground);
+  --primary: var(--anthropic-fill-primary);
+  --primary-foreground: var(--anthropic-on-primary);
+  --secondary: var(--anthropic-fill-secondary);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--anthropic-fill-secondary);
+  --muted-foreground: var(--anthropic-text-muted);
+  --accent: var(--anthropic-fill-hover);
+  --accent-foreground: var(--foreground);
+  --destructive: var(--anthropic-fill-danger);
+  --destructive-foreground: var(--anthropic-on-danger);
+  --border: var(--anthropic-border-line);
+  --input: var(--anthropic-border-strong);
+  --ring: var(--anthropic-accent);
+  /* Charts reuse the measured tint text pairs (clay, accent, success, warning, pro). */
+  --chart-1: light-dark(#ba5b3c, #d97757);
+  --chart-2: light-dark(#1757ac, #6aabf1);
+  --chart-3: light-dark(#006c10, #53c556);
+  --chart-4: light-dark(#895902, #e49c06);
+  --chart-5: light-dark(#5437b8, #a89af0);
+  --sidebar: var(--anthropic-sidebar-bg);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+  --radius: var(--anthropic-radius);
+  --font-sans: var(--anthropic-font-sans);
+  --font-heading: var(--anthropic-font-sans);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+html.dd-anthropic-theme {
+  color-scheme: light;
+}
+
+html.dd-anthropic-theme.dark {
+  color-scheme: dark;
+}
+
+html.dd-anthropic-theme[data-anthropic-mode="light"] {
+  color-scheme: light;
+}
+
+html.dd-anthropic-theme[data-anthropic-mode="dark"] {
+  color-scheme: dark;
+}
+
+.dd-anthropic-theme[data-anthropic-register="brand"] {
+  --font-heading: var(--anthropic-font-serif);
+}
+@layer components {
+  :where(
+    .dd-anthropic-theme,
+    :is(.dd-anthropic-button, .dd-anthropic-card, .dd-anthropic-textarea):not(.dd-anthropic-theme *)
+  ) {
+    color-scheme: light dark;
+
+    --anthropic-surface-0: light-dark(#f9f9f9, #0b0b0b);
+    --anthropic-surface-1: light-dark(#ffffff, #191919);
+    --anthropic-surface-2: light-dark(#ffffff, #1f1f1f);
+    --anthropic-surface-3: light-dark(#ffffff, #1f1f1f);
+    --anthropic-surface-popover: light-dark(#ffffff, #303030);
+    --anthropic-page: var(--anthropic-surface-1);
+    --anthropic-sidebar-bg: light-dark(#fafafa, #1f1f1f);
+
+    --anthropic-text: light-dark(rgb(0 0 0 / 0.9), rgb(255 255 255 / 0.93));
+    --anthropic-text-secondary: light-dark(rgb(0 0 0 / 0.6), rgb(255 255 255 / 0.57));
+    --anthropic-text-muted: light-dark(rgb(0 0 0 / 0.47), rgb(255 255 255 / 0.4));
+    --anthropic-text-disabled: light-dark(rgb(11 11 11 / 0.35), rgb(255 255 255 / 0.35));
+
+    --anthropic-border: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.04));
+    --anthropic-border-line: light-dark(rgb(0 0 0 / 0.12), rgb(255 255 255 / 0.12));
+    --anthropic-border-line-muted: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.1));
+    --anthropic-border-strong: light-dark(rgb(11 11 11 / 0.2), rgb(255 255 255 / 0.2));
+    --anthropic-border-stronger: light-dark(rgb(11 11 11 / 0.4), rgb(255 255 255 / 0.4));
+
+    --anthropic-fill-primary: light-dark(#191919, #efefef);
+    --anthropic-fill-primary-hover: light-dark(#3c3c3c, #d7d7d7);
+    --anthropic-on-primary: light-dark(#ffffff, #191919);
+    --anthropic-fill-secondary: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.15));
+    --anthropic-fill-secondary-hover: light-dark(rgb(0 0 0 / 0.075), rgb(255 255 255 / 0.216));
+    --anthropic-fill-hover: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.075));
+    --anthropic-fill-selected: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.15));
+    --anthropic-fill-card: light-dark(rgb(0 0 0 / 0.035), rgb(255 255 255 / 0.03));
+    --anthropic-fill-card-hover: light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.05));
+    --anthropic-fill-field: light-dark(rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.05));
+    --anthropic-fill-control: light-dark(rgb(11 11 11 / 0.1), rgb(255 255 255 / 0.1));
+    --anthropic-fill-user-message: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.05));
+    --anthropic-fill-danger: light-dark(#c83839, #dc3c3d);
+    --anthropic-fill-danger-hover: light-dark(#b43233, #c63637);
+    --anthropic-on-danger: #ffffff;
+    --anthropic-text-danger: light-dark(#a42528, #fa8080);
+    --anthropic-fill-success: #10a122;
+    --anthropic-text-success: light-dark(#006c10, #53c556);
+    --anthropic-fill-warning: #fbb315;
+    --anthropic-on-warning: #442800;
+    --anthropic-text-warning: light-dark(#895902, #e49c06);
+    --anthropic-clay: #d97757;
+    --anthropic-clay-emphasized: #ba5b3c;
+    --anthropic-fill-brand: #ba5b3c;
+    --anthropic-fill-brand-hover: #d97757;
+    --anthropic-fill-brand-icon-only: #c6613f;
+    --anthropic-on-brand: #ffffff;
+    --anthropic-accent: #257de0;
+    --anthropic-accent-hover: #2171ca;
+    --anthropic-text-accent: light-dark(#1757ac, #6aabf1);
+    --anthropic-tooltip-bg: light-dark(#0b0b0b, #303030);
+    --anthropic-tooltip-fg: light-dark(#ffffff, rgb(255 255 255 / 0.93));
+    --anthropic-backdrop: light-dark(rgb(0 0 0 / 0.4), rgb(0 0 0 / 0.5));
+
+    --anthropic-font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --anthropic-font-serif: ui-serif, Georgia, Cambria, "Times New Roman", serif;
+    --anthropic-radius: 0.5rem;
+    --anthropic-radius-card: 0.75rem;
+    --anthropic-radius-composer: 0.875rem;
+    --anthropic-control: 1.75rem;
+    --anthropic-duration-fast: 60ms;
+    --anthropic-duration-base: 120ms;
+    --anthropic-ease-snap: cubic-bezier(0.32, 0.72, 0, 1);
+
+    --anthropic-shadow-card:
+      inset 0 0 0 1px light-dark(transparent, rgb(255 255 255 / 0.06)),
+      0 0 0 1px light-dark(rgb(0 0 0 / 0.06), transparent),
+      0 4px 24px light-dark(rgb(0 0 0 / 0.04), rgb(0 0 0 / 0.08));
+  }
+
+  .dd-anthropic-theme {
+    background: var(--anthropic-page);
+    color: var(--anthropic-text);
+    font-family: var(--anthropic-font-sans);
+  }
+
+  :where(.dd-anthropic-theme) :where(h1, h2, h3, h4, h5, h6, [data-slot="card-title"]) {
+    font-family: var(--font-heading);
+  }
+
+  :where(.dd-anthropic-theme[data-anthropic-mode="light"]) {
+    color-scheme: light;
+  }
+
+  :where(.dd-anthropic-theme[data-anthropic-mode="dark"]) {
+    color-scheme: dark;
+  }
+
+  :where(.dd-anthropic-theme[data-anthropic-register="brand"]) {
+    --anthropic-surface-0: light-dark(#f5f4ed, #1f1e1d);
+    --anthropic-surface-1: light-dark(#faf9f5, #141413);
+    --anthropic-surface-2: light-dark(#ffffff, #30302e);
+    --anthropic-surface-3: light-dark(#ffffff, #30302e);
+    --anthropic-surface-popover: light-dark(#ffffff, #30302e);
+    --anthropic-page: var(--anthropic-surface-1);
+    --anthropic-sidebar-bg: light-dark(#f5f4ed, #1f1e1d);
+
+    --anthropic-text: light-dark(#141413, #faf9f5);
+    --anthropic-text-secondary: light-dark(#30302e, #b0aea5);
+    --anthropic-text-muted: light-dark(#5e5d59, #87867f);
+    --anthropic-text-disabled: light-dark(#87867f, #5e5d59);
+
+    --anthropic-border: light-dark(#f0eee6, #3d3d3a);
+    --anthropic-border-line: light-dark(#dedcd1, #3d3d3a);
+    --anthropic-border-line-muted: light-dark(#e8e6dc, #262624);
+    --anthropic-border-strong: light-dark(#c2c0b6, #3d3d3a);
+    --anthropic-border-stronger: light-dark(#b0aea5, #4d4c48);
+
+    --anthropic-fill-primary: light-dark(#141413, #faf9f5);
+    --anthropic-fill-primary-hover: light-dark(#3d3d3a, #f0eee6);
+    --anthropic-on-primary: light-dark(#faf9f5, #141413);
+    --anthropic-fill-secondary: light-dark(#e8e6dc, #30302e);
+    --anthropic-fill-secondary-hover: light-dark(#d1cfc5, #3d3d3a);
+    --anthropic-fill-hover: light-dark(#f0eee6, #262624);
+    --anthropic-fill-selected: light-dark(#e8e6dc, #30302e);
+    --anthropic-fill-card: light-dark(#f5f4ed, #30302e);
+    --anthropic-fill-card-hover: light-dark(#f0eee6, #3d3d3a);
+    --anthropic-fill-field: light-dark(#ffffff, #30302e);
+    --anthropic-fill-control: light-dark(#e8e6dc, #4d4c48);
+    --anthropic-fill-user-message: light-dark(#f0eee6, #30302e);
+    --anthropic-fill-brand: #d97757;
+    --anthropic-fill-brand-hover: #c6613f;
+    --anthropic-clay-emphasized: #c46849;
+    --anthropic-fill-danger: #bf4d43;
+    --anthropic-text-danger: light-dark(#bf4d43, #e8a083);
+    --anthropic-accent: #2c84db;
+    --anthropic-text-accent: light-dark(#184f95, #90c3f6);
+    --anthropic-tooltip-bg: light-dark(#141413, #3d3d3a);
+    --anthropic-tooltip-fg: #faf9f5;
+  }
+
+  .dd-anthropic-button {
+    display: inline-flex;
+    min-height: var(--anthropic-control);
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    padding: 0 0.75rem;
+    border: 0;
+    border-radius: var(--anthropic-radius);
+    background: var(--anthropic-fill-secondary);
+    color: var(--anthropic-text);
+    font: 435 0.875rem / 1.25rem var(--anthropic-font-sans);
+    text-align: center;
+    text-decoration: none;
+    cursor: default;
+    transition:
+      background-color var(--anthropic-duration-fast) linear,
+      color var(--anthropic-duration-fast) linear,
+      transform var(--anthropic-duration-base) var(--anthropic-ease-snap);
+  }
+
+  .dd-anthropic-button:hover {
+    background: var(--anthropic-fill-secondary-hover);
+  }
+
+  .dd-anthropic-button:active {
+    transform: scale(0.975);
+  }
+
+  .dd-anthropic-button:focus-visible,
+  .dd-anthropic-textarea:focus-visible {
+    outline: 2px solid var(--anthropic-accent);
+    outline-offset: 2px;
+  }
+
+  .dd-anthropic-button:disabled {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
+  .dd-anthropic-button[data-variant="primary"] {
+    background: var(--anthropic-fill-primary);
+    color: var(--anthropic-on-primary);
+  }
+
+  .dd-anthropic-button[data-variant="primary"]:hover {
+    background: var(--anthropic-fill-primary-hover);
+  }
+
+  .dd-anthropic-button[data-variant="ghost"] {
+    background: transparent;
+    color: var(--anthropic-text-secondary);
+  }
+
+  .dd-anthropic-button[data-variant="ghost"]:hover {
+    background: var(--anthropic-fill-hover);
+    color: var(--anthropic-text);
+  }
+
+  .dd-anthropic-button[data-variant="brand"] {
+    background: var(--anthropic-fill-brand);
+    color: var(--anthropic-on-brand);
+  }
+
+  .dd-anthropic-button[data-variant="brand"]:hover {
+    background: var(--anthropic-fill-brand-hover);
+  }
+
+  .dd-anthropic-button[data-variant="destructive"] {
+    background: var(--anthropic-fill-danger);
+    color: var(--anthropic-on-danger);
+  }
+
+  .dd-anthropic-button[data-variant="destructive"]:hover {
+    filter: brightness(0.94);
+  }
+
+  .dd-anthropic-button svg {
+    width: 1rem;
+    height: 1rem;
+    flex: none;
+  }
+
+  .dd-anthropic-textarea {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    min-height: 5rem;
+    padding: 0.5rem;
+    border: 0;
+    border-radius: var(--anthropic-radius);
+    background: var(--anthropic-fill-field);
+    color: var(--anthropic-text);
+    box-shadow: inset 0 0 0 1px var(--anthropic-border);
+    font: 400 0.875rem / 1.35 var(--anthropic-font-sans);
+    resize: vertical;
+    transition:
+      background-color var(--anthropic-duration-fast) linear,
+      box-shadow var(--anthropic-duration-base) var(--anthropic-ease-snap);
+  }
+
+  .dd-anthropic-textarea::placeholder {
+    color: var(--anthropic-text-muted);
+    opacity: 1;
+  }
+
+  .dd-anthropic-textarea:hover {
+    box-shadow: inset 0 0 0 1px var(--anthropic-border-strong);
+  }
+
+  .dd-anthropic-textarea[data-variant="composer"] {
+    min-height: 8rem;
+    padding: 0.75rem;
+    border-radius: var(--anthropic-radius-composer);
+    background: var(--anthropic-surface-2);
+    box-shadow: var(--anthropic-shadow-card);
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+
+  .dd-anthropic-card {
+    box-sizing: border-box;
+    min-width: 0;
+    padding: 1rem;
+    border-radius: var(--anthropic-radius-card);
+    background: var(--anthropic-surface-2);
+    color: var(--anthropic-text);
+    box-shadow: var(--anthropic-shadow-card);
+  }
+
+  @media (max-width: 40rem) {
+    .dd-anthropic-card {
+      padding: 0.875rem;
+    }
+  }
+
+  @media (pointer: coarse) {
+    .dd-anthropic-button,
+    :where(.dd-anthropic-theme) :where(
+      [data-slot="button"],
+      [data-slot="input"],
+      [data-slot="select-trigger"]
+    ) {
+      min-height: 2.75rem;
+    }
+
+    :where(.dd-anthropic-theme) :where([data-slot="button"]) {
+      min-width: 2.75rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dd-anthropic-button,
+    .dd-anthropic-textarea {
+      transition-duration: 1ms;
+    }
+  }
+}
+
+@layer utilities {
+  .dd-anthropic-theme :is(
+    [data-slot="card"],
+    [data-slot="alert-dialog-content"],
+    [data-slot="dialog-content"],
+    [data-slot="popover-content"],
+    [data-slot="dropdown-menu-content"],
+    [data-slot="context-menu-content"],
+    [data-slot="select-content"],
+    [data-slot="hover-card-content"],
+    [data-slot="combobox-content"]
+  ) {
+    box-shadow: var(--anthropic-shadow-card);
+  }
+
+  .dd-anthropic-theme .font-sans {
+    font-family: var(--font-sans);
+  }
+
+  .dd-anthropic-theme .font-heading {
+    font-family: var(--font-heading);
+  }
+}

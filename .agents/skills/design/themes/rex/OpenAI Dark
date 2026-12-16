@@ -1,0 +1,23 @@
+background = #181818
+foreground = #ffffff
+cursor-color = #f6c543
+cursor-text = #181818
+selection-background = #483914
+selection-foreground = #ffffff
+
+palette = 0=#0d0d0d
+palette = 1=#fa423e
+palette = 2=#40c977
+palette = 3=#f6c543
+palette = 4=#339cff
+palette = 5=#ad7bf9
+palette = 6=#40c7d4
+palette = 7=#bcbcbc
+palette = 8=#8f8f8f
+palette = 9=#ff8583
+palette = 10=#66d492
+palette = 11=#f9dc78
+palette = 12=#66b5ff
+palette = 13=#ceb0fb
+palette = 14=#8be2eb
+palette = 15=#ffffff

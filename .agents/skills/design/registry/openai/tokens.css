@@ -1,0 +1,91 @@
+/* Resolved subset of @openai/apps-sdk-ui 0.2.2. Set both attributes on the same host. */
+[data-dna="openai"] {
+  color-scheme: light;
+  --color-surface: #fff;
+  --color-surface-secondary: #f9f9f9;
+  --color-surface-tertiary: #f3f3f3;
+  --color-surface-elevated: #fff;
+  --color-surface-elevated-secondary: #f9f9f9;
+  --color-text: #0d0d0d;
+  --color-text-secondary: #5d5d5d;
+  --color-text-tertiary: #8f8f8f;
+  --color-background-primary-solid: #181818;
+  --color-background-primary-solid-hover: #303030;
+  --color-text-primary-solid: #fff;
+  --color-border: rgb(13 13 13 / 10%);
+  --color-border-subtle: rgb(13 13 13 / 5%);
+  --color-border-strong: rgb(13 13 13 / 15%);
+  --color-text-success: #00692a;
+  --color-text-info: #0169cc;
+  --color-text-danger: #911e1b;
+  --color-ring: #0169cc;
+  --shadow: 0 10px 15px -3px rgb(0 0 0 / 10%), 0 4px 6px -4px rgb(0 0 0 / 10%);
+  --spacing: .25rem;
+  --radius-sm: .375rem;
+  --radius-md: .5rem;
+  --radius-lg: .625rem;
+  --radius-xl: .75rem;
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.25rem;
+  --radius-4xl: 1.5rem;
+  --radius-full: 9999px;
+  --font-sans: ui-sans-serif, -apple-system, system-ui, "Segoe UI", "Noto Sans", Helvetica, sans-serif;
+  /* shadcn aliases */
+  --background: var(--color-surface);
+  --foreground: var(--color-text);
+  --primary: var(--color-background-primary-solid);
+  --primary-foreground: var(--color-text-primary-solid);
+  --secondary: var(--color-surface-secondary);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--color-surface-tertiary);
+  --muted-foreground: var(--color-text-secondary);
+  --accent: var(--color-surface-tertiary);
+  --accent-foreground: var(--foreground);
+  --card: var(--color-surface-elevated);
+  --popover: var(--card);
+  --card-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --destructive: var(--color-text-danger);
+  --border: var(--color-border);
+  --input: var(--color-border-strong);
+  --ring: var(--color-ring);
+  --radius: var(--radius-xl);
+}
+[data-dna="openai"][data-theme="dark"] {
+  color-scheme: dark;
+  --color-surface: #212121;
+  --color-surface-secondary: #181818;
+  --color-surface-tertiary: #131313;
+  --color-surface-elevated: #303030;
+  --color-surface-elevated-secondary: #414141;
+  --color-text: #fff;
+  --color-text-secondary: #afafaf;
+  --color-text-tertiary: #8f8f8f;
+  --color-background-primary-solid: #f3f3f3;
+  --color-background-primary-solid-hover: #ededed;
+  --color-text-primary-solid: #0d0d0d;
+  --color-border: rgb(255 255 255 / 12%);
+  --color-border-subtle: rgb(255 255 255 / 6%);
+  --color-border-strong: rgb(255 255 255 / 20%);
+  --color-text-success: #04b84c;
+  --color-text-info: #66b5ff;
+  --color-text-danger: #e02e2a;
+  --color-ring: #0285ff;
+  --shadow: 0 10px 15px -3px rgb(0 0 0 / 20%), 0 4px 6px -4px rgb(0 0 0 / 20%);
+}
+/* OpenAI.com editorial palette, separate from the product theme. */
+[data-dna="openai-brand"] {
+  --font-sans: "OpenAI Sans", "OpenAI Sans Variable Scripts", system-ui, sans-serif;
+  --background: #fff;
+  --foreground: #000;
+  --chart-color-gray-1: #303030;
+  --chart-color-gray-2: #5d5d5d;
+  --chart-color-gray-3: #8f8f8f;
+  --chart-color-gray-4: #cdcdcd;
+  --chart-color-gray-5: #f3f3f3;
+  --chart-color-gray-6: #f9f9f9;
+}
+[data-dna="openai-brand"][data-theme="dark"] {
+  --background: #000;
+  --foreground: #fff;
+}

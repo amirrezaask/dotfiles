@@ -1,0 +1,85 @@
+{
+  "manifest_version": 3,
+  "name": "Anthropic Light",
+  "version": "1.2.0",
+  "description": "Exact Claude desktop product palette for Chrome: #fafafa sidebar frame, white page and toolbar, #f9f9f9 ground. Measured from Claude.app 6.28899.6.",
+  "theme": {
+    "colors": {
+      "frame": [
+        250,
+        250,
+        250
+      ],
+      "frame_inactive": [
+        249,
+        249,
+        249
+      ],
+      "background_tab": [
+        255,
+        255,
+        255
+      ],
+      "background_tab_inactive": [
+        249,
+        249,
+        249
+      ],
+      "tab_background_text": [
+        100,
+        100,
+        100
+      ],
+      "tab_background_text_inactive": [
+        132,
+        132,
+        132
+      ],
+      "tab_text": [
+        26,
+        26,
+        26
+      ],
+      "toolbar": [
+        255,
+        255,
+        255
+      ],
+      "toolbar_text": [
+        26,
+        26,
+        26
+      ],
+      "toolbar_button_icon": [
+        102,
+        102,
+        102
+      ],
+      "bookmark_text": [
+        102,
+        102,
+        102
+      ],
+      "omnibox_background": [
+        249,
+        249,
+        249
+      ],
+      "omnibox_text": [
+        26,
+        26,
+        26
+      ],
+      "ntp_background": [
+        255,
+        255,
+        255
+      ],
+      "ntp_text": [
+        26,
+        26,
+        26
+      ]
+    }
+  }
+}

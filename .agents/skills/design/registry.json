@@ -1,0 +1,179 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "designDNA",
+  "homepage": "https://github.com/amirrezaask/designDNA",
+  "items": [
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "anthropic",
+      "type": "registry:block",
+      "title": "Anthropic shadcn collection",
+      "description": "The shadcn component catalog with Anthropic-inspired product and brand themes and additional React primitives.",
+      "files": [
+        {
+          "path": "registry/anthropic/tokens.css",
+          "type": "registry:style",
+          "target": "@ui/anthropic/tokens.css"
+        },
+        {
+          "path": "registry/anthropic/theme.tsx",
+          "type": "registry:component",
+          "target": "@ui/anthropic/theme.tsx"
+        },
+        {
+          "path": "registry/anthropic/button.tsx",
+          "type": "registry:component",
+          "target": "@ui/anthropic/button.tsx"
+        },
+        {
+          "path": "registry/anthropic/textarea.tsx",
+          "type": "registry:component",
+          "target": "@ui/anthropic/textarea.tsx"
+        },
+        {
+          "path": "registry/anthropic/card.tsx",
+          "type": "registry:component",
+          "target": "@ui/anthropic/card.tsx"
+        },
+        {
+          "path": "registry/anthropic/index.ts",
+          "type": "registry:lib",
+          "target": "@ui/anthropic/index.ts"
+        }
+      ],
+      "registryDependencies": [
+        "accordion",
+        "alert",
+        "alert-dialog",
+        "aspect-ratio",
+        "attachment",
+        "avatar",
+        "badge",
+        "breadcrumb",
+        "bubble",
+        "button",
+        "button-group",
+        "calendar",
+        "card",
+        "carousel",
+        "chart",
+        "checkbox",
+        "code-block",
+        "collapsible",
+        "combobox",
+        "command",
+        "context-menu",
+        "dialog",
+        "direction",
+        "drawer",
+        "dropdown-menu",
+        "empty",
+        "field",
+        "form",
+        "hover-card",
+        "input",
+        "input-group",
+        "input-otp",
+        "item",
+        "kbd",
+        "label",
+        "marker",
+        "menubar",
+        "message",
+        "message-scroller",
+        "native-select",
+        "navigation-menu",
+        "pagination",
+        "popover",
+        "progress",
+        "questionnaire",
+        "radio-group",
+        "resizable",
+        "scroll-area",
+        "select",
+        "separator",
+        "sheet",
+        "sidebar",
+        "skeleton",
+        "slider",
+        "sonner",
+        "spinner",
+        "switch",
+        "table",
+        "tabs",
+        "textarea",
+        "toggle",
+        "toggle-group",
+        "tooltip",
+        "trace"
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "anthropic-theme",
+      "type": "registry:theme",
+      "title": "Anthropic theme for shadcn",
+      "description": "Scoped Anthropic-inspired product and brand tokens for any shadcn component.",
+      "files": [
+        {
+          "path": "registry/anthropic/tokens.css",
+          "type": "registry:style",
+          "target": "@ui/anthropic/tokens.css"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "vice-theme",
+      "type": "registry:theme",
+      "title": "Vice Mobile theme for shadcn",
+      "description": "Flat iFruit-inspired surfaces and app accents for light and dark modes.",
+      "files": [
+        {
+          "path": "registry/vice/tokens.css",
+          "type": "registry:style",
+          "target": "@ui/vice/tokens.css"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "vice",
+      "type": "registry:block",
+      "title": "Vice Mobile starter",
+      "description": "Flat iFruit-inspired surfaces and app accents for light and dark modes.",
+      "files": [
+        {
+          "path": "registry/vice/tokens.css",
+          "type": "registry:style",
+          "target": "@ui/vice/tokens.css"
+        }
+      ],
+      "registryDependencies": [
+        "button",
+        "input",
+        "progress",
+        "switch"
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "openai",
+      "type": "registry:block",
+      "title": "OpenAI and ChatGPT mobile",
+      "description": "OpenAI Apps SDK UI light and dark tokens, shadcn aliases and editorial palette.",
+      "files": [
+        {
+          "path": "registry/openai/tokens.css",
+          "type": "registry:style",
+          "target": "@ui/openai/tokens.css"
+        }
+      ],
+      "registryDependencies": [
+        "button",
+        "sheet",
+        "input"
+      ]
+    }
+  ]
+}

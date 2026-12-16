@@ -1,0 +1,110 @@
+.dd-vice {
+  --radius: 0.42rem;
+  --background: #f2f1ef;
+  --foreground: #191923;
+  --card: #fff;
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: #5741b8;
+  --primary-foreground: white;
+  --secondary: #e6e5ec;
+  --secondary-foreground: var(--foreground);
+  --muted: var(--secondary);
+  --muted-foreground: #60606e;
+  --accent: #e0dafa;
+  --accent-foreground: var(--foreground);
+  --destructive: #bb2049;
+  --border: #d9d8df;
+  --input: #9795a3;
+  --ring: var(--primary);
+  --chart-1: #bc256c;
+  --chart-2: #087565;
+  --chart-3: #7151cc;
+  --chart-4: #2563b8;
+  --chart-5: #ad5200;
+  --sidebar: var(--card);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+  color-scheme: light;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+.dd-vice.dark,
+.dark .dd-vice:not(.light) {
+  color-scheme: dark;
+  --background: #09090e;
+  --foreground: #faf9ff;
+  --card: #18181f;
+  --secondary: #292931;
+  --muted-foreground: #b3b2bf;
+  --primary: #c1abff;
+  --primary-foreground: #110e19;
+  --accent: #343043;
+  --border: #34343e;
+  --input: #727181;
+  --destructive: #ff7f94;
+  --chart-1: #ffa7c8;
+  --chart-2: #87f4d0;
+  --chart-3: #bf9fff;
+  --chart-4: #83ccff;
+  --chart-5: #ffc181;
+}
+.dd-vice.dark[data-vice="ride"] {
+  --background: #120f20;
+  --card: #231f33;
+  --secondary: #312b44;
+  --primary: #ff489c;
+  --accent: #43223e;
+}
+.dd-vice.dark[data-vice="fitness"] {
+  --background: #050506;
+  --card: #101012;
+  --primary: var(--chart-1);
+}
+.dd-vice
+  :is(
+    [data-slot="button"],
+    [data-slot="input"],
+    [data-slot="card"],
+    [data-slot="switch"]
+  ) {
+  box-shadow: none;
+}
+.dd-vice :is([data-slot="button"], [data-slot="input"], [data-slot="card"]) {
+  border-radius: var(--radius);
+}
+.dd-vice :is([data-slot="button"], [data-slot="input"]) {
+  min-height: 2.5rem;
+}
+.dd-vice
+  :is(
+    [data-slot="button"],
+    [data-slot="input"],
+    [data-slot="switch"]
+  ):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.dd-vice [data-slot="progress"] {
+  height: 0.45rem;
+  background: color-mix(in srgb, var(--primary) 18%, transparent);
+}
+.dd-vice.light[data-vice="news"] {
+  --primary: #b52641;
+  --accent: #fbe2e4;
+}
+.dd-vice.light[data-vice="buckme"] {
+  --primary: #702ac4;
+  --accent: #ebdeff;
+}
+.dd-vice [data-slot="button"][aria-pressed="true"] {
+  outline: 1px solid var(--ring);
+  outline-offset: -1px;
+}

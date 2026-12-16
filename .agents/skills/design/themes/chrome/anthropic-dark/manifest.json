@@ -1,0 +1,85 @@
+{
+  "manifest_version": 3,
+  "name": "Anthropic Dark",
+  "version": "1.2.0",
+  "description": "Exact Claude desktop product palette for Chrome: #1f1f1f sidebar frame, #191919 page and toolbar, #0b0b0b ground. Measured from Claude.app 6.28899.6.",
+  "theme": {
+    "colors": {
+      "frame": [
+        31,
+        31,
+        31
+      ],
+      "frame_inactive": [
+        11,
+        11,
+        11
+      ],
+      "background_tab": [
+        25,
+        25,
+        25
+      ],
+      "background_tab_inactive": [
+        11,
+        11,
+        11
+      ],
+      "tab_background_text": [
+        150,
+        150,
+        150
+      ],
+      "tab_background_text_inactive": [
+        109,
+        109,
+        109
+      ],
+      "tab_text": [
+        239,
+        239,
+        239
+      ],
+      "toolbar": [
+        25,
+        25,
+        25
+      ],
+      "toolbar_text": [
+        239,
+        239,
+        239
+      ],
+      "toolbar_button_icon": [
+        156,
+        156,
+        156
+      ],
+      "bookmark_text": [
+        156,
+        156,
+        156
+      ],
+      "omnibox_background": [
+        31,
+        31,
+        31
+      ],
+      "omnibox_text": [
+        239,
+        239,
+        239
+      ],
+      "ntp_background": [
+        25,
+        25,
+        25
+      ],
+      "ntp_text": [
+        239,
+        239,
+        239
+      ]
+    }
+  }
+}
