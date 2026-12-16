@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Codex usage",
+    "description": "Shows how much of your ChatGPT Codex subscription quota is left under the composer. Reads the local Codex sign-in from ~/.codex/auth.json, refreshes its token when needed, and checks about once a minute."
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "template": "web",
+  "plugins": [
+    "amirreza-ui-animations",
+    "amirreza-ui-core",
+    "dsh-codex-usage",
+    "dsh-session-spotlight",
+    "amirreza-sidebar-editor",
+    "amirreza-ui-zoom",
+    "amirreza-ui-claude-theme"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "name": "amirreza-dsh",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "restore": "node tools/restore.ts",
+    "restore:desktop": "node tools/restore.ts web --target desktop --override",
+    "restore:web": "node tools/restore.ts web --target web --override",
+    "restore:agent-board": "node tools/restore.ts agent-board --target desktop --override",
+    "preview": "node tools/preview.ts",
+    "test": "node --test tools/*.test.ts",
+    "lint": "oxlint --deny-warnings tools/*.ts && oxfmt --check",
+    "restore:tui": "node tools/restore.ts tui --target tui --override",
+    "demo": "npm --prefix plugins/amirreza-dsh-tui run demo --",
+    "demo:tui": "npm --prefix plugins/amirreza-dsh-tui run demo --",
+    "demo:setup": "npm ci --prefix plugins/amirreza-dsh-tui"
+  },
+  "dependencies": {
+    "effect": "4.1.5",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@oxlint/plugins": "1.95.0",
+    "oxfmt": "0.80.0",
+    "oxlint": "1.95.0"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

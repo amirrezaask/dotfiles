@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Session Spotlight",
+    "description": "Switch between sessions in a centered palette. Search by session or workspace name, then use the arrow keys and Enter. In Keyboard Shortcuts, clear Command–K from Search sessions and assign it to Switch session."
+  }
+}

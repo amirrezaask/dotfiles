@@ -1,0 +1,4 @@
+- insert:
+    - id: amirreza-sidebar-editor
+      name: "@local/amirreza-sidebar-editor"
+      config: {}

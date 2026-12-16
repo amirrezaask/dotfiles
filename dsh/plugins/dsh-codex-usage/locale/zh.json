@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Codex 用量",
+    "description": "在输入框下方显示 ChatGPT Codex 订阅的剩余额度。读取本地 ~/.codex/auth.json 中的 Codex 登录信息，必要时刷新令牌，约每分钟查询一次。"
+  }
+}

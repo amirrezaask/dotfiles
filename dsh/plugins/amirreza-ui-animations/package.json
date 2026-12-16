@@ -1,0 +1,35 @@
+{
+  "name": "@local/amirreza-ui-animations",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Optional Motion entrance presets for DeepSeek Harness plugins",
+  "files": [
+    "dist",
+    "cordis.patch.yml",
+    "THIRD-PARTY-NOTICES.md"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./dist/index.js",
+    "./client": "./dist/client.js"
+  },
+  "scripts": {
+    "build": "esbuild src/client.ts --bundle --format=iife --minify --legal-comments=linked --outfile=dist/client.js && esbuild src/index.ts --format=esm --outfile=dist/index.js",
+    "typecheck": "tsc --noEmit --strict --target es2022 --module nodenext src/client.ts"
+  },
+  "devDependencies": {
+    "effect": "4.1.5",
+    "esbuild": "0.28.2",
+    "motion": "14.14.0",
+    "typescript": "5.9.3"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true
+    }
+  }
+}

@@ -1,0 +1,12 @@
+# The amirreza-dsh-tui bundle layer: one terminal app over dsh-base.
+# It mounts no Host, HTTP server, Web runtime, or browser plugin.
+
+# Keep the same coding-agent persona the other surfaces use.
+- id: system-prompt
+  config:
+    personaPrefix: >-
+      You are a coding agent powered by the {{model}} model.
+
+- insert:
+    - id: tui
+      name: '@local/amirreza-dsh-tui'
