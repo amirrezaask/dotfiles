@@ -1,6 +1,21 @@
 # Dotfiles
 
-Personal configuration for Neovim, Rex, Ghostty, Kitty, Alacritty, tmux, Fish, VS Code/Cursor, Sublime Text, Git, Herdr, and Pi.
+My shell, terminal, editor and agent configuration lives in this checkout. Keep it in a stable location because installed symlinks point back here.
+
+## Repository map
+
+The histories of `AGENTS.md`, `amirreza-dsh` and `designDNA` are part of this repository. Make changes here, including changes to the projects below.
+
+| Project | Where to start | What it contains |
+| --- | --- | --- |
+| Agent instructions | [Global rules](.agents/AGENTS.md) · [Installation](.agents/README.md) | Shared instructions, skill installation, Markdown previews and Obsidian tools |
+| Hafez | [Memory CLI](.agents/skills/hafez/SKILL.md) | Project context, search, task indexes and versioned notes in a separate local vault |
+| Review and performance | [Review](.agents/skills/review/SKILL.md) · [Performance](.agents/skills/performance/SKILL.md) | Code review, maintenance and performance investigations |
+| designDNA | [Design skill](.agents/skills/design/SKILL.md) · [shadcn registry](.agents/skills/design/README.md) | Anthropic, OpenAI and Vice Mobile guides, tokens, components and [preview source](.agents/skills/design/examples/vice) |
+| DeepSeek Harness | [DSH setup](dsh/README.md) · [Plugins](dsh/plugins) | Web and terminal profiles, desktop restore tools, sidebar editor, themes and usage display |
+| Application themes | [Chrome and Rex](themes/README.md) · [Vercel](themes/vercel/README.md) | Installable themes for desktop applications |
+| Shell and terminals | [Fish](fish) · [Starship](starship) · [tmux](tmux) | Rex, Ghostty, Kitty, Alacritty, fonts and shell utilities |
+| Editors and tools | [Neovim](nvim) · [VS Code and Cursor](code) · [Pi](pi/README.md) | Sublime Text, IdeaVim, Git, Herdr and Pi extensions |
 
 ## Install
 
@@ -12,7 +27,7 @@ Personal configuration for Neovim, Rex, Ghostty, Kitty, Alacritty, tmux, Fish, V
 
 Use Fish 3.6 or newer. `./sync --with-platform` installs Fish and Rust if missing, using Homebrew on macOS and the available system package manager on Linux. For a terminal that uses your login shell, set it with `chsh -s "$(command -v fish)"` from a POSIX shell once Fish is listed in `/etc/shells`.
 
-## Agents and DeepSeek Harness
+## Optional installs
 
 Use Node.js 24+ and npm for these optional groups. Run from the permanent checkout, since installed links point here.
 
@@ -23,9 +38,27 @@ Use Node.js 24+ and npm for these optional groups. Run from the permanent checko
 | `./sync --all` | Apply both groups and standard configuration. |
 | `./sync --check` | Inspect all groups without writing. Returns nonzero on drift. Combine with `--agents` or `--dsh` to narrow the check. |
 
+### Agents and Hafez
+
 The root `AGENTS.md` points to `.agents/AGENTS.md`. Keep `~/.agents/` as its own Git repository. The installer links individual files and skills into it and preserves the Hafez memory vault and third-party skills. Never link the whole directory.
 
-For a new DSH profile or a full restore, follow the [DSH instructions](dsh/README.md) from `dsh/`. Sync leaves profile selection and provider settings alone. See [application themes](themes/README.md) for Chrome and Rex.
+Run `hafez context` to see global and project guidance, then `hafez check` to validate the vault. Keep private notes and project data in `~/.agents/`. Only the CLI, tests and starter files live here.
+
+### Design
+
+The `design` skill replaces the standalone `anthropic-design` skill. Agent installation makes the guides available. To build the optional shadcn registry, run these commands from the repository root.
+
+```sh
+cd .agents/skills/design
+npm ci
+npm run build
+```
+
+The generated items land in `dist/registry/` inside the skill. The [Vice preview](.agents/skills/design/languages/vice/README.md) has its own dependencies.
+
+### DeepSeek Harness
+
+For a new DSH profile or a full restore, follow the [DSH instructions](dsh/README.md) from `dsh/`. Sync leaves profile selection and provider settings alone. Review the saved full-access defaults before restoring a profile. Keep API keys, login state and session data outside Git. See [application themes](themes/README.md) for Chrome and Rex.
 
 ## Rex
 
