@@ -79,9 +79,11 @@ The full bundle also includes `AnthropicTheme`, `AnthropicButton`, `AnthropicTex
 
 ## Rex Terminal
 
+[OpenAI Light](themes/rex/OpenAI%20Light) and [OpenAI Dark](themes/rex/OpenAI%20Dark) use the [OpenAI product tokens](registry/openai/README.md) for the white and charcoal surfaces, text and high-contrast cursors. The ANSI colors use OpenAI Apps SDK UI ramps with custom cyan shades. Light mode uses readable grays for ANSI white and bright white on the white background.
+
 [Anthropic Light](themes/rex/Anthropic%20Light) and [Anthropic Dark](themes/rex/Anthropic%20Dark) carry the exact Claude desktop product palette into Rex: neutral ground backgrounds (`#f9f9f9` / `#0b0b0b`), a clay-emphasized/clay cursor (`#ba5b3c` / `#d97757`), and 16 ANSI colors mapped from the measured Claude status roles and gray/blue/green ramps (see [tokens](skills/anthropic-design/references/tokens.md)).
 
-In Rex, go to **Settings → Themes → Import Theme** and import both files. Choose **Anthropic Light** under **Light Mode** and **Anthropic Dark** under **Dark Mode**. The files use the Ghostty theme format supported by Rex. [Rex theme settings](https://www.superlogical.com/rex/docs/reference/mac-settings#themes)
+In Rex, go to **Settings → Themes → Import Theme** and import both files. Choose the matching Light and Dark files under **Light Mode** and **Dark Mode**. The files use the Ghostty theme format supported by Rex. [Rex theme settings](https://www.superlogical.com/rex/docs/reference/mac-settings#themes)
 
 ## Google Chrome
 
