@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""Save or restore portable Rex preferences on macOS."""
+import argparse
+import json
+import plistlib
+import subprocess
+from pathlib import Path
+
+DOMAIN = "com.superlogical.rex"
+FILE = Path(__file__).resolve().with_name("preferences.json")
+THEMES = "Workspace.customThemes"
+NETWORK = {"rex.server.tailnet-enabled", "rex.server.web-client-origin-patterns"}
+KEYS = NETWORK | {
+    "SUAutomaticallyUpdate", "SUEnableAutomaticChecks", "SUScheduledCheckInterval",
+    "rex.server.automatic-restart-enabled", "rex.server.block-plugin-reload-enabled",
+    "rex.server.run-mode",
+} | {"Workspace." + name for name in """
+    activityGrouping appearance cursorShadersEnabled darkThemeID inactivePaneFadeMode
+    lightThemeID sidebarCollapsed sidebarPosition tabBarEdge tabIconTintMode tabStyle
+    terminalCellHeightPercent terminalCursorStyle terminalFontName terminalSmoothScrolling
+    usesStandardInactiveWindowPaneStyles
+""".split()}
+
+
+def read():
+    raw = subprocess.check_output(["defaults", "export", DOMAIN, "-"])
+    prefs = plistlib.loads(raw)
+    saved = {k: prefs[k] for k in KEYS if k in prefs}
+    themes = json.loads(prefs.get(THEMES, b"[]"))
+    # Rex embeds the same 240 extended colors in every imported theme.
+    if themes:
+        base = themes[0]["palette"].get("paletteBase")
+        if base and all(t["palette"].get("paletteBase") == base for t in themes):
+            saved["sharedPaletteBase"] = base
+            for theme in themes:
+                del theme["palette"]["paletteBase"]
+        saved[THEMES] = themes
+    return saved
+
+
+def changes(saved, current, network):
+    commands = []
+    if THEMES in saved:
+        themes = saved[THEMES]
+        ids = {t["id"] for t in themes}
+        # Preserve themes installed only on the destination Mac.
+        for prefs in (saved, current):
+            if "sharedPaletteBase" in prefs:
+                for t in prefs[THEMES]:
+                    t["palette"]["paletteBase"] = prefs["sharedPaletteBase"]
+        local = current.get(THEMES, [])
+        combined = themes + [t for t in local if t["id"] not in ids]
+        if combined != local:
+            data = json.dumps(combined, separators=(",", ":")).encode()
+            commands.append([THEMES, "-data", data.hex()])
+    for key in sorted(KEYS & saved.keys()):
+        value = saved[key]
+        if (key in NETWORK and not network) or current.get(key) == value:
+            continue
+        if isinstance(value, list):
+            commands.append([key, "-array", *value])
+        else:
+            flag = {bool: "-bool", float: "-float", int: "-int", str: "-string"}[type(value)]
+            commands.append([key, flag, str(value)])
+    return commands
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=["save", "check", "restore"])
+    parser.add_argument("--network", action="store_true", help="include tailnet and web origins in restore")
+    args = parser.parse_args()
+    current = read()
+    if args.action == "save":
+        if not current:
+            parser.error("No Rex preferences found")
+        FILE.write_text(json.dumps(current, indent=2, sort_keys=True) + "\n")
+        return
+    commands = changes(json.loads(FILE.read_text()), current, args.network or args.action == "check")
+    if args.action == "check":
+        if commands:
+            raise SystemExit("Different Rex preferences: " + ", ".join(c[0] for c in commands))
+        print("Saved Rex preferences match.")
+        return
+    if commands and subprocess.run(["pgrep", "-x", "Rex"], stdout=subprocess.DEVNULL).returncode == 0:
+        parser.error("Quit Rex before restoring preferences")
+    for command in commands:
+        subprocess.run(["defaults", "write", DOMAIN, *command], check=True)
+        print("Restored", command[0])
+
+
+if __name__ == "__main__":
+    main()

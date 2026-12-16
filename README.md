@@ -12,6 +12,16 @@ Personal configuration for Neovim, Rex, Ghostty, Kitty, Alacritty, tmux, Fish, V
 
 Use Fish 3.6 or newer. `./sync --with-platform` installs Fish and Rust if missing, using Homebrew on macOS and the available system package manager on Linux. For a terminal that uses your login shell, set it with `chsh -s "$(command -v fish)"` from a POSIX shell once Fish is listed in `/etc/shells`.
 
+## Rex
+
+`./sync` links the entire `rex/` directory, so edits to `~/.config/rex/init.lua` are already in this checkout. Rex stores its macOS settings separately. Use Python 3 and the following commands from the repository root.
+
+- After changing settings in Rex, run `./rex/preferences save` and review `git diff -- rex/preferences.json` before committing.
+- On a new Mac, quit Rex and run `./rex/preferences restore` after `./sync`. Install SF Mono separately if needed. Add `--network` only if you also want the saved tailnet and web origin settings.
+- Run `./rex/preferences check` to compare all saved settings, including network settings, with this Mac.
+
+The snapshot includes terminal, sidebar, tab, server and update preferences, all four custom themes, and the light and dark selections. Rex follows the system appearance. Restore updates themes by ID and keeps other local themes. It leaves credentials, remote connections, session data, activity history and window placement alone. New Rex preference keys require an explicit entry in `rex/preferences`.
+
 ## Fish
 
 All Fish sessions load tool paths, including shells started by editors and scripts. The configuration honors existing editor settings, XDG data and cache directories, and explicit tool locations such as `HOMEBREW_PREFIX`, `CARGO_HOME`, `GOBIN`, `GOPATH`, `PNPM_HOME`, `BUN_INSTALL`, and `VP_HOME`. Kiri and Vite+ compatibility shims are fallbacks. Vite+ loads its Fish integration on the first `vp` invocation or completion.
