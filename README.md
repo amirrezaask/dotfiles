@@ -79,7 +79,7 @@ The full bundle also includes `AnthropicTheme`, `AnthropicButton`, `AnthropicTex
 
 ## Rex Terminal
 
-[OpenAI Light](themes/rex/OpenAI%20Light) and [OpenAI Dark](themes/rex/OpenAI%20Dark) use the [OpenAI product tokens](registry/openai/README.md) for the white and charcoal surfaces, text and high-contrast cursors. The ANSI colors use OpenAI Apps SDK UI ramps with custom cyan shades. Light mode uses readable grays for ANSI white and bright white on the white background.
+[OpenAI Light](themes/rex/OpenAI%20Light) and [OpenAI Dark](themes/rex/OpenAI%20Dark) match Codex Desktop 26.1212.32238. Light uses the default white surface, `#1a1c1f` text and blue `#339cff` cursor. Dark uses the configured `#181818` surface, white text and gold `#f6c543` cursor. The selection uses each accent background at contrast 45 or 60 respectively. ANSI red, green and magenta use the desktop diff and skill colors in the normal dark and bright light slots. The remaining ANSI shades are terminal adaptations, including custom cyan and visible grays for white on light backgrounds.
 
 [Anthropic Light](themes/rex/Anthropic%20Light) and [Anthropic Dark](themes/rex/Anthropic%20Dark) carry the exact Claude desktop product palette into Rex: neutral ground backgrounds (`#f9f9f9` / `#0b0b0b`), a clay-emphasized/clay cursor (`#ba5b3c` / `#d97757`), and 16 ANSI colors mapped from the measured Claude status roles and gray/blue/green ramps (see [tokens](skills/anthropic-design/references/tokens.md)).
 
