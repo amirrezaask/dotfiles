@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 import { execFileSync } from "node:child_process";
 import {
+  constants,
+  copyFileSync,
   lstatSync,
   mkdirSync,
   mkdtempSync,
@@ -10,7 +12,9 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { basename, join } from "node:path";
+import { recall } from "./recall.ts";
+import { tasksIndex } from "./tasks-index.ts";
+import { basename, dirname, join } from "node:path";
 import { catalog, directory, indexName, parseNote, read, render } from "./memories.ts";
 import { vault, projectOf } from "./vault.ts";
 
@@ -20,7 +24,49 @@ function git(...args: string[]) {
 
 function verifyVault() {
   if (realpathSync(git("rev-parse", "--show-toplevel")) !== realpathSync(vault))
-    throw new Error("Run install:agents to initialize the vault");
+    throw new Error("Run hafez init to initialize the vault");
+}
+
+function initialize(dryRun: boolean) {
+  const seed = join(import.meta.dirname, "../assets/vault");
+
+  const entries = [
+    ["gitignore", ".gitignore"],
+    ["obsidian.json", ".obsidian/app.json"],
+    ["memory/MEMORY.md", "memory/MEMORY.md"],
+  ] as const;
+
+  for (const path of [vault, join(vault, "memory"), join(vault, ".obsidian")]) {
+    const info = lstatSync(path, { throwIfNoEntry: false });
+
+    if (info && !info.isDirectory()) throw new Error("Expected a local directory: " + path);
+  }
+
+  for (const [entry] of entries) {
+    if (!lstatSync(join(seed, entry)).isFile()) throw new Error("Missing vault asset: " + entry);
+  }
+
+  if (lstatSync(join(vault, ".git"), { throwIfNoEntry: false })) verifyVault();
+  else {
+    console.log("initialize local Git history in " + vault);
+
+    if (!dryRun) {
+      execFileSync("git", ["init", "-q", "-b", "main", vault]);
+      verifyVault();
+    }
+  }
+
+  for (const [entry, target] of entries) {
+    const destination = join(vault, target);
+
+    if (lstatSync(destination, { throwIfNoEntry: false })) continue;
+    console.log("seed " + destination);
+
+    if (!dryRun) {
+      mkdirSync(dirname(destination), { recursive: true });
+      copyFileSync(join(seed, entry), destination, constants.COPYFILE_EXCL);
+    }
+  }
 }
 
 function locked(run: () => void) {
@@ -135,6 +181,28 @@ function save(source?: string, base?: string) {
 function main() {
   const [command, ...args] = process.argv.slice(2);
 
+  const usage = `Usage: hafez <command>
+  init [--dry-run]             Initialize the local vault without replacing existing files
+  context                      Show global and current project guidance
+  recall [--all] <keywords...> Search notes and task indexes
+  save <draft.md> [--base <hash>]  Validate and commit a note
+  check                        Validate notes and generated index
+  index                        Rebuild and commit the memory index
+  tasks-index [project]        Regenerate the project task index`;
+
+  if (!command || command === "--help" || command === "-h" || command === "help") {
+    console.log(usage);
+
+    return;
+  }
+
+  if (command === "init" && (!args.length || (args.length === 1 && args[0] === "--dry-run")))
+    return initialize(args.length > 0);
+
+  if (command === "recall") return recall(args);
+
+  if (command === "tasks-index" && args.length <= 1) return tasksIndex(args[0]);
+
   if (command === "context" && !args.length) {
     const project = projectOf(process.cwd());
     let visible = true;
@@ -168,7 +236,7 @@ function main() {
     return;
   }
 
-  throw new Error("Usage: hafez context | check | index | save <draft.md> [--base <hash>]");
+  throw new Error(usage);
 }
 
 try {

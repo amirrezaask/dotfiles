@@ -4,7 +4,7 @@ Address the user as AMIRREZA. `GLOBAL` means `~/.agents/`.
 
 ## Start
 
-- Run `hafez context` for global and current-project guidance, then `recall <keywords>`. Use the `hafez` skill to save durable facts. Commit only vault paths you changed.
+- Run `hafez context` for global and current-project guidance, then `hafez recall <keywords>`. Use the `hafez` skill to save durable facts. Commit only vault paths you changed.
 - List options. Minimize side effects and long-term debt. If unsure, present the facts and ask AMIRREZA via a question tool.
 - In Codex, prefer the built-in [@Browser](plugin://browser@openai-bundled) for browser tasks. Use Chrome only when @Browser cannot complete the task or AMIRREZA explicitly requests Chrome.
 
@@ -29,6 +29,10 @@ Handle self-contained work directly. Keep complex reasoning, architecture, decis
 - Build interactive HTML mockups of core experiences and iterate together before implementation when applicable.
 - Use the spec and prototypes as context. Break work down, build incrementally and iterate as needed.
 - If the implementation diverges too far, consider starting over with what we've learned. Avoid sunk-cost thinking.
+
+## Skill ownership
+
+- Keep each skill self-contained under `skills/<name>/`. The skill owns its scripts, CLI tools, dependency manifests, tests, benchmarks, references and assets. Reserve root `tools/` for shared infrastructure and general-purpose utilities. Verify each skill works when copied outside the repository.
 
 ## Delivery
 

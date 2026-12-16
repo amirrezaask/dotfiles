@@ -66,11 +66,10 @@ test("installs individual skills and globals; repeated installs preserve unrelat
     assert.equal(readlinkSync(join(home, ".codex", "AGENTS.md")), join(root, "AGENTS.md"));
     assert.equal(readlinkSync(join(home, ".local", "bin", "md")), join(root, "tools", "md.ts"));
 
-    for (const name of ["obsidian", "hafez", "recall", "tasks-index"])
-      assert.equal(
-        readlinkSync(join(home, ".local", "bin", name)),
-        join(root, "tools", `${name}.ts`),
-      );
+    const bin = join(home, ".local", "bin");
+    assert.equal(readlinkSync(join(bin, "obsidian")), join(root, "tools/obsidian.ts"));
+    assert.equal(readlinkSync(join(bin, "hafez")), join(root, "skills/hafez/scripts/hafez.ts"));
+    assert.deepEqual(readdirSync(bin).sort(), ["hafez", "md", "obsidian"]);
     assert.equal(existsSync(join(home, ".agents", "tools")), false);
     assert.equal(existsSync(join(home, ".agents", ".git")), true);
     assert.equal(existsSync(join(home, ".agents", "memory", "MEMORY.md")), true);
@@ -273,7 +272,7 @@ test("retires the managed task board link but keeps a foreign one", () =>
   }));
 
 test("missing bundled file or required skill fails before any home mutation", () => {
-  for (const missing of ["md", "hafez", "review"])
+  for (const missing of ["md", "cli", "hafez", "review"])
     isolated((temporary) => {
       const fixture = join(temporary, "fixture");
       const home = join(temporary, "home");
@@ -284,15 +283,10 @@ test("missing bundled file or required skill fails before any home mutation", ()
 
       if (missing !== "md") writeFileSync(join(fixture, "tools", "md.ts"), "viewer");
 
-      for (const file of [
-        "obsidian.ts",
-        "hafez.ts",
-        "memories.ts",
-        "recall.ts",
-        "tasks-index.ts",
-        "vault.ts",
-      ])
-        writeFileSync(join(fixture, "tools", file), "tool");
+      writeFileSync(join(fixture, "tools/obsidian.ts"), "tool");
+      mkdirSync(join(fixture, "skills/hafez/scripts"), { recursive: true });
+
+      if (missing !== "cli") writeFileSync(join(fixture, "skills/hafez/scripts/hafez.ts"), "tool");
 
       for (const name of ["hafez", "review"]) {
         mkdirSync(join(fixture, "skills", name), { recursive: true });
@@ -503,4 +497,25 @@ test("unparseable settings.json fails before any home mutation", () =>
     assert.equal(readFileSync(join(home, ".claude", "settings.json"), "utf8"), "{ not json");
     assert.equal(existsSync(join(home, ".agents")), false);
     assert.equal(existsSync(join(home, ".claude", "hooks")), false);
+  }));
+
+test("selected installs migrate Hafez and retire only owned command links", () =>
+  isolated((home) => {
+    const bin = join(home, ".local/bin");
+    mkdirSync(bin, { recursive: true });
+
+    for (const name of ["hafez", "recall", "tasks-index"])
+      symlinkSync(join(root, "tools", name + ".ts"), join(bin, name));
+    assert.equal(invoke(home, "--dry-run", skill).status, 0);
+    assert.equal(readlinkSync(join(bin, "hafez")), join(root, "tools/hafez.ts"));
+    assert.equal(readlinkSync(join(bin, "recall")), join(root, "tools/recall.ts"));
+    const result = invoke(home, skill);
+    assert.equal(result.status, 0, result.stderr);
+    assert.deepEqual(readdirSync(bin).sort(), ["hafez", "md", "obsidian"]);
+    assert.equal(readlinkSync(join(bin, "hafez")), join(root, "skills/hafez/scripts/hafez.ts"));
+    symlinkSync(join(home, "foreign"), join(bin, "recall"));
+    writeFileSync(join(bin, "tasks-index"), "mine");
+    assert.equal(invoke(home).status, 0);
+    assert.equal(readlinkSync(join(bin, "recall")), join(home, "foreign"));
+    assert.equal(readFileSync(join(bin, "tasks-index"), "utf8"), "mine");
   }));

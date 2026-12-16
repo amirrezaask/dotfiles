@@ -1,4 +1,4 @@
-import { rank } from "../../tools/recall.ts";
+import { rank } from "../scripts/recall.ts";
 import { readFileSync } from "node:fs";
 const { docs, queries } = JSON.parse(readFileSync(0, "utf8"));
 const candidates = docs.map((text, i) => ({

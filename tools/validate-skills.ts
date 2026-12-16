@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -47,6 +47,7 @@ for (const name of selected.length ? selected : skills) {
 
   function checkLinks(directory: string): void {
     for (const entry of readdirSync(directory, { withFileTypes: true })) {
+      if (["node_modules", ".work", ".git"].includes(entry.name)) continue;
       const path = join(directory, entry.name);
 
       if (entry.isDirectory()) checkLinks(path);
@@ -57,9 +58,10 @@ for (const name of selected.length ? selected : skills) {
           if (
             target &&
             !/^[a-z][a-z0-9+.-]*:|^\/|[<>]/i.test(target) &&
-            !existsSync(resolve(dirname(path), target))
+            (!resolve(dirname(path), target).startsWith(dirname(file) + sep) ||
+              !existsSync(resolve(dirname(path), target)))
           )
-            errors.push(`${path.slice(root.length + 1)}: missing link ${target}`);
+            errors.push(`${path.slice(root.length + 1)}: missing or non-local link ${target}`);
         }
       }
     }

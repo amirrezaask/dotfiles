@@ -76,22 +76,22 @@ end-to-end LongMemEval scores.
 - [MemPalace](https://github.com/MemPalace/mempalace/blob/bcfca4e6cfe6f060912d5cd87ca771d5e7babe7a/mempalace/lexical.py) uses bm25_scores with default arguments over all documents.
 - [Cognee](https://github.com/topoteretes/cognee/blob/7b4d03450ac09b0fbeafca5c0b58eef668a3b3c4/cognee/modules/retrieval/bm25_retriever.py) uses BM25ChunksRetriever's tokenizer, stop words, statistics and scoring with preloaded chunks. Python adapters load the pinned scoring definitions separately from server and graph dependencies. Zero-score hits are excluded.
 
-## Reproduce from the repository root
+## Reproduce from the Hafez skill directory
 
-Use Git history containing eff0b2a, Node 26, Bun 1.4, Python 3.12, curl and npm.
+The original ranking implementation is bundled in `before.ts`. Use Git, Node 26, Bun 1.4, Python 3.12, curl and npm.
 Setup fetches pinned upstream code and public data into `.work/hafez-bench/`.
 Run only in a trusted checkout. The next commands execute upstream code locally.
 Run `npm ci` if project dependencies are missing.
 
 ```sh
-python3.12 benchmarks/hafez/setup.py
+python3.12 benchmarks/setup.py
 for split in dev test; do
-  python3.12 benchmarks/hafez/bench.py "$split" before hafez warm claude-mem mem0 mempalace cognee hindsight
+  python3.12 benchmarks/bench.py "$split" before hafez warm claude-mem mem0 mempalace cognee hindsight
 done
-python3.12 -B benchmarks/hafez/report.py
+python3.12 -B benchmarks/report.py
 ```
 
 The report command updates report.html. Runtime measurements will vary.
-Use `node --test tools/memory.test.ts` separately for project selection,
+Use `npm test` separately for project selection,
 concurrent writes, rollback, index consistency, title and phrase matching,
 Persian punctuation, partial evidence and lexical false positives.

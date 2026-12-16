@@ -1,9 +1,9 @@
-"""Run from repo root. Only public, isolated fixtures enter the adapters."""
+"""Only public, isolated fixtures enter the adapters."""
 
 import hashlib, json, os, re, statistics, subprocess, sys, tempfile, time
 from pathlib import Path
 
-root = Path.cwd()
+root = Path(__file__).resolve().parents[1]
 work = root / ".work/hafez-bench"
 here = Path(__file__).parent.resolve()
 digest = lambda s: hashlib.sha256(s.encode()).hexdigest()
@@ -40,7 +40,7 @@ def prepare(bank):
     )
 
 
-def hafez(bank, script):
+def hafez(bank, command):
     with tempfile.TemporaryDirectory() as home:
         memory = Path(home) / ".agents/memory"
         memory.mkdir(parents=True)
@@ -54,7 +54,7 @@ def hafez(bank, script):
         for query in bank["queries"]:
             start = time.perf_counter()
             out = subprocess.check_output(
-                ["node", script, *query.split()],
+                ["node", *command, *query.split()],
                 cwd=home,
                 env={**os.environ, "HOME": home},
                 timeout=15,
@@ -88,9 +88,9 @@ def run(name, split):
             predictions = list(
                 hafez(
                     bank,
-                    work / "before/recall.ts"
+                    [here / "before.ts"]
                     if name == "before"
-                    else root / "tools/recall.ts",
+                    else [root / "scripts/hafez.ts", "recall"],
                 )
             )
         else:

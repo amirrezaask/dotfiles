@@ -3,10 +3,9 @@
 import subprocess
 from pathlib import Path
 
-work = Path(".work/hafez-bench").resolve()
+work = Path(__file__).resolve().parents[1] / ".work/hafez-bench"
 work.mkdir(parents=True, exist_ok=True)
 (work / "tmp-home").mkdir(exist_ok=True)
-(work / "before").mkdir(exist_ok=True)
 
 
 def fetch(file, url):
@@ -45,10 +44,6 @@ def checkout(name, repo, rev):
     assert not subprocess.check_output(["git", "status", "--porcelain"], cwd=directory)
 
 
-for f in ("recall", "memories", "vault"):
-    (work / "before" / (f + ".ts")).write_bytes(
-        subprocess.check_output(["git", "show", f"eff0b2a:tools/{f}.ts"])
-    )
 fetch(
     "oracle.json",
     "https://huggingface.co/datasets/xiaowu0162/longmemeval-cleaned/resolve/98d7416c24c778c2fee6e6f3006e7a073259d48f/longmemeval_oracle.json",

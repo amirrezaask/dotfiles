@@ -1,17 +1,19 @@
 {
   "name": "amirreza-agent-instructions",
   "private": true,
+  "workspaces": [
+    "skills/hafez"
+  ],
   "type": "module",
   "scripts": {
     "install:agents": "node tools/install.ts",
     "check:skills": "node tools/validate-skills.ts",
-    "lint": "NODE_OPTIONS=\"--import tsx\" oxlint tools && oxfmt --check tools package.json .oxlintrc.json",
-    "test": "node --test tools/install.test.ts tools/md.test.ts tools/obsidian.test.ts tools/memory.test.ts",
-    "check:types": "tsc --noEmit --strict --types node --esModuleInterop --module nodenext --target es2023 --allowImportingTsExtensions tools/*.ts"
+    "lint": "NODE_OPTIONS=\"--import tsx\" oxlint tools skills/hafez/scripts skills/hafez/tests && oxfmt --check tools skills/hafez/scripts skills/hafez/tests package.json .oxlintrc.json",
+    "test": "node --test tools/install.test.ts tools/md.test.ts tools/obsidian.test.ts && npm test --workspace hafez",
+    "check:types": "tsc --noEmit --strict --types node --esModuleInterop --module nodenext --target es2023 --allowImportingTsExtensions tools/*.ts skills/hafez/scripts/*.ts skills/hafez/tests/*.ts"
   },
   "dependencies": {
-    "effect": "4.1.0",
-    "yaml": "^2.9.1"
+    "effect": "4.1.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.5",

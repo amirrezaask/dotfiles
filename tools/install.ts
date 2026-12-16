@@ -1,6 +1,5 @@
 import { execFileSync } from "node:child_process";
 import {
-  copyFileSync,
   existsSync,
   lstatSync,
   mkdirSync,
@@ -68,15 +67,10 @@ interface Settings {
 
 const budgetHook = "session-budget-hook.ts";
 
-// Commands linked onto PATH (~/.local/bin/<name>): `md` renders a Markdown document as
-// styled HTML, `obsidian` opens a directory as an Obsidian vault, `recall` searches the
-// vault's memory and `tasks-index` regenerates a project's TASKS.md.
 const commands = {
-  md: "md.ts",
-  obsidian: "obsidian.ts",
-  recall: "recall.ts",
-  hafez: "hafez.ts",
-  "tasks-index": "tasks-index.ts",
+  md: "tools/md.ts",
+  obsidian: "tools/obsidian.ts",
+  hafez: "skills/hafez/scripts/hafez.ts",
 };
 
 // Retire only links owned by this installer, even on selected installs.
@@ -194,24 +188,6 @@ function linkClaudeMemory(home: string, write: boolean) {
   }
 }
 
-const vaultSeed = join(repo, "skills", "hafez", "assets", "vault");
-
-// Copies the vault scaffold into ~/.agents and never replaces an existing file:
-// Obsidian and agents edit these files after the first install.
-function seedVault(vault: string, write: boolean) {
-  for (const path of readdirSync(vaultSeed, { recursive: true, encoding: "utf8" }).sort()) {
-    const source = join(vaultSeed, path);
-    const destination = join(vault, path);
-
-    if (statSync(source).isDirectory() || present(destination)) continue;
-    console.log(`seed ${destination}`);
-
-    if (!write) continue;
-    mkdirSync(dirname(destination), { recursive: true });
-    copyFileSync(source, destination);
-  }
-}
-
 function main(): void {
   for (const option of options) {
     if (!supported.has(option)) throw new Error(`Unknown option: ${option}`);
@@ -256,12 +232,7 @@ function main(): void {
 
   const names = selected.length ? [...new Set([...selected, ...requiredSkills])] : skills;
 
-  for (const path of [
-    "AGENTS.md",
-    join("tools", "vault.ts"),
-    join("tools", "memories.ts"),
-    ...Object.values(commands).map((file) => join("tools", file)),
-  ]) {
+  for (const path of ["AGENTS.md", ...Object.values(commands)]) {
     const source = join(repo, path);
 
     if (!existsSync(source) || !statSync(source).isFile()) {
@@ -278,7 +249,7 @@ function main(): void {
       names.map((name) => ({ source: join(repo, "skills", name), destination: join(base, name) })),
     ),
     ...Object.entries(commands).map(([name, file]) => ({
-      source: join(repo, "tools", file),
+      source: join(repo, file),
       destination: join(home, ".local", "bin", name),
     })),
   ];
@@ -290,10 +261,22 @@ function main(): void {
 
   const managed = (target: string, source: string) =>
     target === source ||
+    (source === join(repo, commands.hafez) && target === join(repo, "tools/hafez.ts")) ||
     (dirname(source) === join(repo, "skills") &&
       target === join(legacy, "skills", basename(source)));
 
   const removals: string[] = [];
+
+  for (const name of ["recall", "tasks-index"]) {
+    const path = join(home, ".local", "bin", name);
+
+    if (
+      present(path) &&
+      lstatSync(path).isSymbolicLink() &&
+      resolve(dirname(path), readlinkSync(path)) === join(repo, "tools", name + ".ts")
+    )
+      removals.push(path);
+  }
 
   for (const base of destinations) {
     if (!present(base) || !lstatSync(base).isDirectory()) continue;
@@ -399,26 +382,12 @@ function main(): void {
     removals.push(oldHook);
   }
 
-  const vault = join(home, ".agents");
-  const metadata = join(vault, ".git");
-
-  const verify = () => {
-    const root = execFileSync("git", ["-C", vault, "rev-parse", "--show-toplevel"], {
-      encoding: "utf8",
-    }).trim();
-
-    if (realpathSync(root) !== realpathSync(vault)) throw new Error("Unexpected vault root");
-  };
-
-  if (present(metadata)) verify();
-  else {
-    console.log("initialize local Git history in " + vault);
-
-    if (!options.has("--dry-run")) {
-      execFileSync("git", ["init", "-q", "-b", "main", vault]);
-      verify();
-    }
-  }
+  // Hafez owns its vault format and bootstrapping. Run after all destination checks.
+  execFileSync(
+    process.execPath,
+    [join(repo, commands.hafez), "init", ...(options.has("--dry-run") ? ["--dry-run"] : [])],
+    { stdio: "inherit" },
+  );
 
   for (const destination of removals) {
     console.log(`remove retired link ${destination}`);
@@ -439,7 +408,6 @@ function main(): void {
     }
   }
 
-  seedVault(join(home, ".agents"), !options.has("--dry-run"));
   retireBudgetHook(settingsPath, settings, !options.has("--dry-run"));
   linkClaudeMemory(home, !options.has("--dry-run"));
 }
