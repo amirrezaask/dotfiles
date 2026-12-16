@@ -14,7 +14,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { homedir } from "node:os";
-import { basename, dirname, join, resolve } from "node:path";
+import { basename, dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const repo = realpathSync(join(dirname(fileURLToPath(import.meta.url)), ".."));
@@ -261,6 +261,10 @@ function main(): void {
 
   const managed = (target: string, source: string) =>
     target === source ||
+    target === join(home, "dev", "AGENTS.md", relative(repo, source)) ||
+    (names.includes("design") &&
+      source === join(repo, "skills", "anthropic-design") &&
+      target === join(home, "dev", "designDNA", "skills", "anthropic-design")) ||
     (source === join(repo, commands.hafez) && target === join(repo, "tools/hafez.ts")) ||
     (dirname(source) === join(repo, "skills") &&
       target === join(legacy, "skills", basename(source)));

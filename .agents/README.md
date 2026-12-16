@@ -9,6 +9,7 @@ Claude-styled HTML with `md <file.md>`.
 
 | Skill | Task trigger |
 | --- | --- |
+| `design` | Anthropic, OpenAI and Vice Mobile guides, tokens and shadcn registry |
 | `hafez` | Shared memory, project context, ranked search and versioned updates |
 | `review` | Report verified findings for reviews and audits. Apply scoped fixes for maintenance, hardening or review-and-fix requests. |
 | `performance` | Systems, browser, and GPU performance investigations and optimization |
@@ -135,7 +136,7 @@ including `change-review`, `maintenance` and `resource-bounded-runs`. Other reti
 skill links are cleaned only on a full install. Known skill links from `~/dev/Amirreza.md` also migrate. Unrelated files,
 directories, and symlinks are preserved; collisions fail preflight before changes.
 
-Anthropic design lives in [designDNA](https://github.com/amirrezaask/designDNA/tree/main/skills/anthropic-design). Install it separately from that repository.
+The [design skill](skills/design/SKILL.md) replaces the former designDNA installation.
 
 ## Maintain
 

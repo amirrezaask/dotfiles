@@ -4,7 +4,7 @@ A shadcn theme inspired by the iFruit interface on Jason and Lucia’s phones in
 
 ## Open the interactive preview
 
-From the repository root, run the following commands.
+From the design skill directory, run the following commands.
 
 ```sh
 cd examples/vice
@@ -19,14 +19,14 @@ Each screen is an independent demo. Switching apps resets local data. The Jason 
 
 ## Install
 
-Build the registry with `npm ci && npm run build` in the repository root. In a Tailwind v4 shadcn project using CSS variables, choose one command.
+Build the registry with `npm ci && npm run build` in the design skill directory. In a Tailwind v4 shadcn project using CSS variables, choose one command.
 
 ```sh
 # Theme only
-npx shadcn add /path/to/designDNA/dist/registry/vice-theme.json
+npx shadcn add /path/to/dotfiles/.agents/skills/design/dist/registry/vice-theme.json
 
 # Theme plus Button, Input, Progress and Switch
-npx shadcn add /path/to/designDNA/dist/registry/vice.json
+npx shadcn add /path/to/dotfiles/.agents/skills/design/dist/registry/vice.json
 ```
 
 Import the stylesheet after your global styles. Apply the class to the document root when using portaled menus or dialogs.

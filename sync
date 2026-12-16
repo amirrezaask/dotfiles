@@ -6,10 +6,20 @@ DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 XDG_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}"
 INSTALL_PLATFORM=false
 FORCE=false
+AGENTS=false
+DSH=false
+STANDARD=true
+CHECK=false
+DRIFT=0
 
 usage() {
 	cat <<'EOF'
-Usage: ./sync [--with-platform] [--force]
+Usage: ./sync [--agents | --dsh | --all] [--check] [--with-platform] [--force]
+
+  --agents         Install global instructions, skills and tools.
+  --dsh            Prepare DSH and migrate existing plugin links.
+  --all            Include standard dotfiles, agents and DSH.
+  --check          Report drift without writing (all groups by default).
 
   --with-platform  Install Fish and Rust if they are missing.
   --force          Replace conflicting files instead of stopping safely.
@@ -41,6 +51,10 @@ detect_os() {
 for arg in "$@"; do
 	case "$arg" in
 		--with-platform) INSTALL_PLATFORM=true ;;
+		--agents) AGENTS=true; STANDARD=false ;;
+		--dsh) DSH=true; STANDARD=false ;;
+		--all) AGENTS=true; DSH=true; STANDARD=true ;;
+		--check) CHECK=true ;;
 		--force) FORCE=true ;;
 		-h | --help)
 			usage
@@ -52,6 +66,42 @@ for arg in "$@"; do
 			;;
 	esac
 done
+
+if [[ "$CHECK" == true && "$STANDARD" == true ]]; then
+	AGENTS=true
+	DSH=true
+fi
+
+prepare_package() {
+	local dir="$1"
+	if [[ "$CHECK" == true ]]; then
+		if [[ ! -d "$dir/node_modules" ]]; then
+			warn "missing dependencies: $dir"
+			DRIFT=1
+		fi
+	else
+		npm --prefix "$dir" ci --no-fund --no-audit
+	fi
+}
+
+if [[ "$AGENTS" == true ]]; then
+	prepare_package "$DOTFILES_DIR/.agents"
+	if [[ "$CHECK" == true ]]; then
+		if ! report="$(node "$DOTFILES_DIR/.agents/tools/install.ts" --dry-run)"; then DRIFT=1; fi
+		if [[ -n "$report" ]]; then printf '%s\n' "$report"; DRIFT=1; fi
+	else
+		node "$DOTFILES_DIR/.agents/tools/install.ts"
+	fi
+fi
+if [[ "$DSH" == true ]]; then
+	prepare_package "$DOTFILES_DIR/dsh"
+	if [[ "$CHECK" == true ]]; then
+		node "$DOTFILES_DIR/dsh/tools/relink.ts" --check || DRIFT=1
+	else
+		node "$DOTFILES_DIR/dsh/tools/relink.ts"
+	fi
+fi
+if [[ "$STANDARD" != true ]]; then exit "$DRIFT"; fi
 
 OS="$(detect_os)"
 printf 'Detected OS: %s\n' "$OS"
@@ -108,6 +158,7 @@ unlink_config() {
 	local source="$1"
 	local target="$2"
 	if [[ -L "$target" && "$(readlink "$target")" == "$source" ]]; then
+		if [[ "$CHECK" == true ]]; then warn "obsolete: $target"; DRIFT=1; return; fi
 		rm -- "$target"
 		printf 'removed %s\n' "$target"
 	fi
@@ -118,6 +169,7 @@ link_config() {
 	local target="$2"
 
 	if [[ ! -e "$source" && ! -L "$source" ]]; then
+		if [[ "$CHECK" == true ]]; then DRIFT=1; fi
 		warn "skipping missing source: $source"
 		return
 	fi
@@ -126,6 +178,8 @@ link_config() {
 		printf 'ok      %s\n' "$target"
 		return
 	fi
+
+	if [[ "$CHECK" == true ]]; then warn "drift: $target -> $source"; DRIFT=1; return; fi
 
 	if [[ -e "$target" || -L "$target" ]]; then
 		if [[ "$FORCE" != true ]]; then
@@ -144,7 +198,7 @@ link_config() {
 	printf 'linked  %s -> %s\n' "$target" "$source"
 }
 
-if [[ "$INSTALL_PLATFORM" == true ]]; then
+if [[ "$INSTALL_PLATFORM" == true && "$CHECK" != true ]]; then
 	install_platform
 fi
 
@@ -164,7 +218,6 @@ unlink_config "$DOTFILES_DIR/nushell" "$XDG_CONFIG/nushell"
 link_config "$DOTFILES_DIR/ideavimrc/ideavimrc" "$HOME/.ideavimrc"
 link_config "$DOTFILES_DIR/herdr/config.toml" "$XDG_CONFIG/herdr/config.toml"
 link_config "$DOTFILES_DIR/pi/image-attachments.ts" "$HOME/.pi/agent/extensions/image-attachments.ts"
-link_config "$DOTFILES_DIR/pi/pierre-changes" "$HOME/.pi/agent/extensions/pierre-changes"
 link_config "$DOTFILES_DIR/pi/codex-mux" "$HOME/.pi/agent/extensions/codex-mux"
 link_config "$DOTFILES_DIR/pi/session-web" "$HOME/.pi/agent/extensions/pi-session-web"
 
@@ -187,3 +240,5 @@ else
 		link_config "$DOTFILES_DIR/code/keybindings.json" "$XDG_CONFIG/$app/User/keybindings.json"
 	done
 fi
+
+exit "$DRIFT"

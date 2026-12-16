@@ -32,14 +32,14 @@ Handle self-contained work directly. Keep complex reasoning, architecture, decis
 
 ## Skill ownership
 
-- Keep each skill self-contained under `skills/<name>/`. The skill owns its scripts, CLI tools, dependency manifests, tests, benchmarks, references and assets. Reserve root `tools/` for shared infrastructure and general-purpose utilities. Verify each skill works when copied outside the repository.
+- Keep each skill self-contained under `.agents/skills/<name>/` in dotfiles. The skill owns its scripts, CLI tools, dependency manifests, tests, benchmarks, references and assets. Reserve `.agents/tools/` for shared infrastructure and general-purpose utilities. Verify each skill works when copied outside the repository.
 
 ## Delivery
 
 - Keep the primary checkout on `main` or `master`. Start each session from that branch in a clean worktree under the project’s `.worktrees/` directory. Prefix branches with `feat-` or `fix-`.
 - Prefer TypeScript for new projects unless another language better fits the task.
 - For TypeScript projects, prefer Oxlint and Oxfmt with [anti-slop](https://github.com/dmmulroy/anti-slop). Preserve existing project conventions.
-- For frontends, prefer shadcn. Check designDNA and ask AMIRREZA which design language to use. Make every app responsive on mobile and desktop.
+- For frontends, prefer shadcn. Use the `design` skill and ask AMIRREZA which design language to use. Make every app responsive on mobile and desktop.
 - For every task, check regressions first, then correctness and quality. Run cheap checks during implementation. Only the main session runs expensive checks after completing the full scope.
 - Reuse dependencies and large assets across worktrees. Check available disk before large copies or builds. Avoid duplicating generated artifacts.
 - Bound heavy operations by time, disk and total process-tree memory. Clean up processes you start, including on failure or cancellation. Leave unrelated processes alone.

@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "../../registry/vice/tokens.css";
+@import "../../languages/vice/tokens.css";
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

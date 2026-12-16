@@ -12,6 +12,21 @@ Personal configuration for Neovim, Rex, Ghostty, Kitty, Alacritty, tmux, Fish, V
 
 Use Fish 3.6 or newer. `./sync --with-platform` installs Fish and Rust if missing, using Homebrew on macOS and the available system package manager on Linux. For a terminal that uses your login shell, set it with `chsh -s "$(command -v fish)"` from a POSIX shell once Fish is listed in `/etc/shells`.
 
+## Agents and DeepSeek Harness
+
+Use Node.js 24+ and npm for these optional groups. Run from the permanent checkout, since installed links point here.
+
+| Command | Scope |
+| --- | --- |
+| `./sync --agents` | Install [instructions and tools](.agents/README.md) and individual skills, including [design](.agents/skills/design/SKILL.md). |
+| `./sync --dsh` | Install DSH tooling and relocate existing plugin links from `~/dev/amirreza-dsh`. |
+| `./sync --all` | Apply both groups and standard configuration. |
+| `./sync --check` | Inspect all groups without writing. Returns nonzero on drift. Combine with `--agents` or `--dsh` to narrow the check. |
+
+The root `AGENTS.md` points to `.agents/AGENTS.md`. Keep `~/.agents/` as its own Git repository. The installer links individual files and skills into it and preserves the Hafez memory vault and third-party skills. Never link the whole directory.
+
+For a new DSH profile or a full restore, follow the [DSH instructions](dsh/README.md) from `dsh/`. Sync leaves profile selection and provider settings alone. See [application themes](themes/README.md) for Chrome and Rex.
+
 ## Rex
 
 `./sync` links the entire `rex/` directory, so edits to `~/.config/rex/init.lua` are already in this checkout. Rex stores its macOS settings separately. Use Python 3 and the following commands from the repository root.

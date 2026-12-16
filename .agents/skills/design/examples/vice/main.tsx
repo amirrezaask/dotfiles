@@ -37,7 +37,7 @@ import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Progress } from "./ui/progress";
 import { Switch } from "./ui/switch";
-import css from "../../registry/vice/tokens.css?raw";
+import css from "../../languages/vice/tokens.css?raw";
 import "./style.css";
 
 const apps = {

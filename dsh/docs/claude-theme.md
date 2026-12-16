@@ -3,7 +3,7 @@
 ## Intent
 
 AMIRREZA asked to restyle DeepSeek Harness as a clone of the Anthropic Claude
-desktop app in design, tokens and colors, using the `anthropic-design` skill. He
+desktop app in design, tokens and colors, using the `design` (Anthropic) skill. He
 chose:
 
 1. **Scope** — tokens plus core chrome, not a rebuild of every surface.
@@ -183,7 +183,7 @@ keeps the DSH layout or stock behaviour, and why:
 
 ## Values
 
-The palette follows the `anthropic-design` skill's **product register** as shipped in Claude
+The palette follows the `design` (Anthropic) skill's **product register** as shipped in Claude
 desktop 6.28899.6 (`fizzy-lake`): the conversation column is Surface 1, the window ground
 shows behind panels, the sidebar sits on its own step, and cards/composer are Surface 2.
 Text is one ink at 90/60/47 percent on light and 93/57/40 on dark. The type scale, radii

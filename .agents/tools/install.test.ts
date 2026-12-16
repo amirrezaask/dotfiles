@@ -173,7 +173,8 @@ test("removes any retired old-source skill link but preserves unrelated links an
     symlinkSync(design, join(base, "anthropic-design"));
     mkdirSync(join(base, "typescript-performance"));
     assert.equal(invoke(home).status, 0);
-    assert.equal(readlinkSync(join(base, "anthropic-design")), design);
+    assert.throws(() => lstatSync(join(base, "anthropic-design")));
+    assert.equal(readlinkSync(join(base, "design")), join(root, "skills", "design"));
     assert.throws(() => lstatSync(join(base, "code-style")));
     assert.equal(
       readlinkSync(join(base, "poweruser-usability")),
@@ -518,4 +519,18 @@ test("selected installs migrate Hafez and retire only owned command links", () =
     assert.equal(invoke(home).status, 0);
     assert.equal(readlinkSync(join(bin, "recall")), join(home, "foreign"));
     assert.equal(readFileSync(join(bin, "tasks-index"), "utf8"), "mine");
+  }));
+
+test("migrates only matching links from the former AGENTS.md checkout", () =>
+  isolated((home) => {
+    const base = join(home, ".agents");
+    const old = join(home, "dev", "AGENTS.md");
+    mkdirSync(join(base, "skills"), { recursive: true });
+    symlinkSync(join(old, "AGENTS.md"), join(base, "AGENTS.md"));
+    symlinkSync(join(old, "skills", "review"), join(base, "skills", "review"));
+    assert.equal(invoke(home, "--dry-run").status, 0);
+    assert.equal(readlinkSync(join(base, "AGENTS.md")), join(old, "AGENTS.md"));
+    assert.equal(invoke(home).status, 0);
+    assert.equal(readlinkSync(join(base, "AGENTS.md")), join(root, "AGENTS.md"));
+    assert.equal(readlinkSync(join(base, "skills", "review")), join(root, "skills", "review"));
   }));

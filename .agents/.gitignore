@@ -6,3 +6,9 @@ docs/reports/**/*.json
 docs/reports/**/*.log
 docs/reports/**/*.png
 .server.mjs
+
+# Local Hafez vault state belongs in ~/.agents only.
+/memory/
+/projects/
+/.obsidian/
+/.skill-lock.json

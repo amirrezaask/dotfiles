@@ -1,6 +1,6 @@
 # Amirreza’s DeepSeek Harness setup
 
-This repo is a collection of DeepSeek Harness profiles and reusable plugins. The `agent-board` profile replaces the entire DSH window with a full-window Kanban board for agents. The `web` profile keeps the normal conversation UI with Core UI, Core Animations, Codex Usage, Session Spotlight, the Claude desktop theme, a Monaco sidebar editor with TypeScript, CSS, JSON and HTML language servers, and whole-interface desktop zoom. Both use the Web template, which shares its UI bundle with Desktop. The repo does not sync changes made in the running app back to Git.
+Run these commands from `dsh/`. The `web` profile keeps the normal conversation UI with Core UI, Core Animations, Codex Usage, Session Spotlight, the Claude desktop theme, a Monaco sidebar editor with TypeScript, CSS, JSON and HTML language servers, and whole-interface desktop zoom. It uses the Web template, which shares its UI bundle with Desktop. The repo does not sync changes made in the running app back to Git.
 
 ## Install into Desktop (optional)
 
@@ -11,7 +11,7 @@ npm ci
 npm run restore:desktop
 ```
 
-The shortcut restores the saved `web` profile to the built-in `desktop` target; it is equivalent to `npm run restore -- web --target desktop --override`. `npm run restore:web` restores the same profile to the built-in `web` target. To install the full-window agent board instead, quit DeepSeek Harness and run `npm run restore:agent-board` (or `npm run restore -- agent-board --target desktop --override`).
+The shortcut restores the saved `web` profile to the built-in `desktop` target; it is equivalent to `npm run restore -- web --target desktop --override`. `npm run restore:web` restores the same profile to the built-in `web` target.
 
 Fully quit DeepSeek Harness Desktop before restoring `desktop`, and run the command in an external terminal. No Plugins UI or first launch is needed. Start Desktop again after the command succeeds. The plugin bundles are linked to this checkout; keep it in place, or rerun the restore from its new location.
 
@@ -23,7 +23,6 @@ The personal profile intentionally preserves the current **full-access, no-appro
 
 ```sh
 npm run preview -- web
-npm run preview -- agent-board
 ```
 
 This restores a Web-based profile in a fresh temporary DSH home, starts it on a free local port, and opens the default browser. Press Ctrl+C in the terminal to stop DSH and remove its temporary profile, sessions, and settings. Closing the browser tab alone does not stop the server. Add `--no-open` to skip opening the browser and use the URL printed by DSH instead.

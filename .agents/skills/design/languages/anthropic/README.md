@@ -1,8 +1,3 @@
----
-name: anthropic-design
-description: Design or restyle UI in Anthropic's design language, the look and feel of the Claude apps and anthropic.com. Covers tokens, type, elevation, motion and component specs, with runnable web (CSS, Tailwind, React) and Rust GPUI examples. Use when the user wants a Claude-like, Claude-style or Anthropic-style interface, mentions Clay or the Anthropic fonts, or styles a GPUI app to match Claude.
----
-
 # Anthropic design language
 
 The language is calm on purpose. The interface recedes so the conversation, the
@@ -112,4 +107,4 @@ Load only what the task needs.
 
 ## Optional shadcn/ui components
 
-For projects using shadcn/ui, the [designDNA component registry](https://github.com/amirrezaask/designDNA#shadcn-components) is an optional source of ready-made components. This skill's guidance and examples remain usable on their own if the registry is unavailable.
+For projects using shadcn/ui, the [designDNA component registry](../../README.md#shadcn-components) is an optional source of ready-made components. This skill's guidance and examples remain usable on their own if the registry is unavailable.
