@@ -1,0 +1,31 @@
+{
+  "name": "amirreza-agent-instructions",
+  "private": true,
+  "workspaces": [
+    "skills/hafez"
+  ],
+  "type": "module",
+  "scripts": {
+    "install:agents": "node tools/install.ts",
+    "check:skills": "node tools/validate-skills.ts",
+    "lint": "NODE_OPTIONS=\"--import tsx\" oxlint tools skills/hafez/scripts skills/hafez/tests && oxfmt --check tools skills/hafez/scripts skills/hafez/tests package.json .oxlintrc.json",
+    "test": "node --test tools/install.test.ts tools/md.test.ts tools/obsidian.test.ts && npm test --workspace hafez",
+    "check:types": "tsc --noEmit --strict --types node --esModuleInterop --module nodenext --target es2023 --allowImportingTsExtensions tools/*.ts skills/hafez/scripts/*.ts skills/hafez/tests/*.ts"
+  },
+  "dependencies": {
+    "effect": "4.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.5",
+    "gray-matter": "^4.0.3",
+    "marked": "^17.0.6",
+    "oxfmt": "0.75.0",
+    "oxlint": "1.90.0",
+    "oxlint-plugin-anti-slop": "https://codeload.github.com/dmmulroy/anti-slop/tar.gz/13909c9e07590f5a85d93c62712259fe14a883f7",
+    "tsx": "4.23.15",
+    "typescript": "^7.0.2"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}
