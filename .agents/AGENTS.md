@@ -46,6 +46,17 @@ Handle self-contained work directly. Keep complex reasoning, architecture, decis
 - Commit each round. Cite the intent and plan documents when available. Otherwise, echo the request.
 - Leave no unused files. Clean up your own scratch files, `.work` artifacts and stray processes. Remove your worktrees once changes reach the target branch.
 
+## Rust
+
+- Prefer simple, idiomatic Rust. Model invariants with types and keep APIs small.
+- Avoid unnecessary clones, copies, allocations, abstractions and dependencies.
+- Isolate unsafe code and document safety invariants.
+- When setting up Rust projects, resolve the symlink at `~/.agents/AGENTS.md` and merge the adjacent `templates/rust-lints.toml` into Cargo.toml. Centralize shared dependencies and lints at the workspace root.
+- Fix warnings at the source. Justify narrow lint exceptions.
+- Use rustfmt, Clippy (`-D warnings`), cargo-nextest, cargo-machete and cargo-deny. Run doctests separately with `cargo test --doc`.
+- Measure before optimizing. Use Criterion for benchmarks, samply for CPU profiling and dhat for allocation profiling.
+- Add regression tests for bugs. Run targeted checks during development and full workspace checks before delivery.
+
 ## Compaction
 
 Keep the goal, approved intent, design and plan paths, decisions and reasons, changed files and next step. Omit tangents and dead ends.

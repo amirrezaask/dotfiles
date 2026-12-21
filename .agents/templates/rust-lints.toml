@@ -1,0 +1,20 @@
+# Merge into the root Cargo.toml. In every member (including a root package),
+# add [lints] with workspace = true. For a standalone package, replace
+# [workspace.lints.*] with [lints.*] and omit workspace inheritance.
+# Preserve stricter settings. Run cargo clippy --workspace --all-targets -- -D warnings.
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+undocumented_unsafe_blocks = "deny"
+
+# Ownership and allocation
+redundant_clone = "warn"
+clone_on_copy = "warn"
+iter_overeager_cloned = "warn"
+unnecessary_to_owned = "warn"
+needless_pass_by_value = "warn"
+large_types_passed_by_value = "warn"
+assigning_clones = "warn"
